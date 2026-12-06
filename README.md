@@ -2,11 +2,11 @@
 
 Lo mismo que el starter original, pero CompilerV6 y DevBinaryV6 pasan a ~V7.
 
-![https://gitbanners.com/allnulled/moduler-v6-starter-v2.svg](Cabecera)
+![Cabecera](https://gitbanners.com/allnulled/moduler-v6-starter-v2.svg)
 
-![https://img.shields.io/badge/Std-V1-yellow?style=for-the-badge](Std)
-![https://img.shields.io/badge/Compiler-V7-yellow?style=for-the-badge](Compiler)
-![https://img.shields.io/badge/DevBinary-V7-yellow?style=for-the-badge](Devbinary)
+![Std](https://img.shields.io/badge/Std-V1-green?style=for-the-badge)
+![Compiler](https://img.shields.io/badge/Compiler-V7-green?style=for-the-badge)
+![Devbinary](https://img.shields.io/badge/DevBinary-V7-green?style=for-the-badge)
 
 ## Índices
 
