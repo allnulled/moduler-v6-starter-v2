@@ -1,7 +1,8 @@
 const secureBoot = 1;
 
 if (secureBoot) {
-  module.exports = async function (file, { rootFile, CompilerV7, DevBinaryV7 }) {
+  module.exports = async function (file, options) {
+    const { injections: { CompilerV7, DevBinaryV7 } } = options;
     const { AnsiProfiles, Performancer2 } = Std.all;
     let compilation, outputation;
     AnsiProfiles.as("silent").print(`[*] Std is being compiled...`);
@@ -12,9 +13,13 @@ if (secureBoot) {
       outputation = await compilation.out.toDirectory("dist/www/external/Std", "std-v2.dist");
     }
     AnsiProfiles.as("silent").print(`[*] Std was compiled at: @/dist/www/external/Std/std-v2.dist.js`);
+    Run_std_test: {
+      await require($moduler.normalizationOf("@/test/unit/std/run.js"))(options);
+    }
   };
 } else {
-  module.exports = async function (file, { rootFile, CompilerV7, DevBinaryV7 }) {
+  module.exports = async function (file, options) {
+    const { injections: { CompilerV7, DevBinaryV7 } } = options;
     const { AnsiProfiles, Performancer2 } = Std.all;
     const performancer = Performancer2.create("@/dev/reactors/compileStd.js");
     let compilation, outputation;

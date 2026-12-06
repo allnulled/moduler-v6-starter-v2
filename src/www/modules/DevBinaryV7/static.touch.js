@@ -11,7 +11,7 @@ static async touch (file, options) {
   } else {
     reactors = options.reactors;
   }
-  console.log("[*] Current reactors:", reactors);
+  // console.log("[*] Current reactors:", reactors);
   Validate_reactors: {
     $moduler.assert(Array.isArray(reactors), "Parameter «options.reactors» must be string or array on «DevBinaryV7.touch»");
     for(let index=0; index<reactors.length.length; index++) {

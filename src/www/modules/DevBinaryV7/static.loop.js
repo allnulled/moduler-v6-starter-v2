@@ -16,6 +16,9 @@ static loop (optionsBrute = {}) {
       staticUrlPrefix: "/",
       socketEvent: "filetouch",
       socketPayload: false,
+      onStart: null,
+      onBeforeChange: null,
+      onAfterChange: null,
     }, optionsBrute);
   }
   Validate_options: {
@@ -25,34 +28,11 @@ static loop (optionsBrute = {}) {
   Start_watcher: {
     info.print("[*] DevBinaryV7 looping on: " + options.target);
     const watcher = require("chokidar").watch(options.target);
-    watcher.on("change", (file) => this.touch(file, options));
+    watcher.on("change", async (file) => {
+      await Std.functions.triggerMethodIfExists(options, "onBeforeChange", { file, options, });
+      await this.touch(file, options);
+      await Std.functions.triggerMethodIfExists(options, "onAfterChange", { file, options, });
+    });
     return { watcher };
-    /*
-    Std.externals.Refrescador.run({
-      watch: [options.target],
-      port: 4004,
-      // Todas estas de selectores|reactores se eliminan:
-      extensions: ["html", "css", "js"].concat(options.extensions),
-      ignore: ["**node_modules**"],
-      ignoreCallback: __dirname + "/ignorer.js",
-      howeverListen: [],
-      message: "El tiempo de refrescar ha llegado",
-      messageFile: "TODO.md",
-      execute: ["echo 'hello from the trigger'", "node program.js @{refrescador.file}"],
-      executeCallback: ["file/from/cwd/target.js", ],
-      basedir: __dirname,
-      ////////////////////////////////////////////////////////
-      // Y las de server se mantienen:
-      payload: 'console.log("📟 Evento de refrescar activado");',
-      payloadFile: 'browser-payload.js',
-      serve: 'some/static/www',
-      urlPrefix: 'subpath/on/server',
-      staticPath: 'static/content',
-      bulletproof: false,
-      controllers: [__dirname + "/controller1.js"],
-      debounce: 50,
-      ...options,
-    })
-      //*/
   }
 }

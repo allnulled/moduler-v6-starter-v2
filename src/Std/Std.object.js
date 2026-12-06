@@ -71,7 +71,7 @@
     Std.all.DateFormatter = Std.classes.DateFormatter = $compiler.inject.source("./apis/time/DateFormatter/DateFormatter.class.js");
     Std.all.Timeout = Std.classes.Timeout = $compiler.inject.source("./apis/time/Timeout/Timeout.class.js");
     Std.all.Performancer = Std.classes.Performancer = $compiler.inject.source("./apis/time/Performancer/Performancer.class.js");
-    Std.all.Performancer2 = Std.classes.Performancer2 = $compiler.inject.source("./apis/time/Performancer2/Performancer2.class.js");
+    Std.all.Performancer3 = Std.classes.Performancer3 = $compiler.inject.source("./apis/time/Performancer3/Performancer3.class.js");
     Std.all.TryableProxy = Std.classes.TryableProxy = $compiler.inject.source("./apis/errors/TryableProxy/TryableProxy.class.js");
     Std.all.TryableInterface = Std.interfaces.TryableInterface = $compiler.inject.source("./apis/patterns/TryableInterface/TryableInterface.interface.js");
     Std.all.JsonStringifier = Std.classes.JsonStringifier = $compiler.inject.source("./apis/json/JsonStringifier/JsonStringifier.class.js");
@@ -118,6 +118,7 @@
     Std.all.Progresser = Std.classes.Progresser = $compiler.inject.source("./apis/debug/Progresser/Progresser.class.js");
     Std.all.Randomizer = Std.classes.Randomizer = $compiler.inject.source("./apis/random/Randomizer/Randomizer.class.js");
     Std.all.AnsiProfiles = Std.classes.AnsiProfiles = $compiler.inject.source("./apis/console/Ansi/AnsiProfiles.class.js");
+    Std.all.GlobUtils = Std.classes.GlobUtils = $compiler.inject.source("./apis/files/GlobUtils/GlobUtils.class.js");
   }
   Wave_6_Views_system: {
     External_Vue2_js: {
@@ -229,6 +230,10 @@
 
   Wave_22_Modules: {
     Std.all.ModuleLoader = Std.classes.ModuleLoader = $compiler.inject.source("./apis/modules/ModuleLoader/ModuleLoader.class.js");
+  }
+
+  Wave_23_Communications: {
+    $compiler.inject.source("./apis/communication/api.js");
   }
 
   Wave_95_Application_starter: {

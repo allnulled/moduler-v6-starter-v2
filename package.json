@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "up": "bash up.sh && node up-cleaner.js",
-    "loop": "node dev/run.js loop",
-    "console": "node dev/run.js console",
-    "test": "node dev/run.js test"
+    "up": "./dev/run github up",
+    "loop": "./dev/run loop",
+    "test": "./dev/run test",
+    "backup-generate": "./dev/run backup generate",
+    "backup-delete": "./dev/run backup clean"
   },
   "keywords": [],
   "author": "allnulled",
@@ -14,6 +15,11 @@
   "description": "",
   "devDependencies": {
     "chokidar": "^5.0.0",
-    "picomatch": "^4.0.7"
+    "express": "^5.3.0",
+    "picomatch": "^4.0.7",
+    "socket.io": "^4.8.4"
+  },
+  "dependencies": {
+    "cli-table3": "^0.6.5"
   }
 }

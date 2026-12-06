@@ -37,6 +37,9 @@ module.exports = $moduler.import([
       staticUrlPrefix: "/",
       socketEvent: "filetouch",
       socketPayload: false,
+      onStart: null,
+      onBeforeChange: null,
+      onAfterChange: null,
     }, optionsBrute);
   }
   Validate_options: {
@@ -46,35 +49,12 @@ module.exports = $moduler.import([
   Start_watcher: {
     info.print("[*] DevBinaryV7 looping on: " + options.target);
     const watcher = require("chokidar").watch(options.target);
-    watcher.on("change", (file) => this.touch(file, options));
+    watcher.on("change", async (file) => {
+      await Std.functions.triggerMethodIfExists(options, "onBeforeChange", { file, options, });
+      await this.touch(file, options);
+      await Std.functions.triggerMethodIfExists(options, "onAfterChange", { file, options, });
+    });
     return { watcher };
-    /*
-    Std.externals.Refrescador.run({
-      watch: [options.target],
-      port: 4004,
-      // Todas estas de selectores|reactores se eliminan:
-      extensions: ["html", "css", "js"].concat(options.extensions),
-      ignore: ["**node_modules**"],
-      ignoreCallback: __dirname + "/ignorer.js",
-      howeverListen: [],
-      message: "El tiempo de refrescar ha llegado",
-      messageFile: "TODO.md",
-      execute: ["echo 'hello from the trigger'", "node program.js @{refrescador.file}"],
-      executeCallback: ["file/from/cwd/target.js", ],
-      basedir: __dirname,
-      ////////////////////////////////////////////////////////
-      // Y las de server se mantienen:
-      payload: 'console.log("📟 Evento de refrescar activado");',
-      payloadFile: 'browser-payload.js',
-      serve: 'some/static/www',
-      urlPrefix: 'subpath/on/server',
-      staticPath: 'static/content',
-      bulletproof: false,
-      controllers: [__dirname + "/controller1.js"],
-      debounce: 50,
-      ...options,
-    })
-      //*/
   }
 }
   static async touch (file, options) {
@@ -90,7 +70,7 @@ module.exports = $moduler.import([
   } else {
     reactors = options.reactors;
   }
-  console.log("[*] Current reactors:", reactors);
+  // console.log("[*] Current reactors:", reactors);
   Validate_reactors: {
     $moduler.assert(Array.isArray(reactors), "Parameter «options.reactors» must be string or array on «DevBinaryV7.touch»");
     for(let index=0; index<reactors.length.length; index++) {
@@ -114,6 +94,21 @@ module.exports = $moduler.import([
     out = out.concat([ result ]);
   }
   return out;
+}
+  static injectStd () {
+  if(typeof Std !== "undefined") return Std;
+  return $moduler.import("@/dist/www/external/DevBinaryV7/dev-binary-v7.dist.last-backup.js");
+}
+  static requireFresh (file) {
+  delete require.cache[require("path").resolve(file)];
+  return require(file);
+}
+  static requireFreshFromSource (file, injections = {}) {
+  return new (async function() {}.constructor)(...Object.keys(injections), require("fs").readFileSync(file).toString());
+}
+  static callFreshFromSource (file, injections = {}) {
+  const callback = new (async function() {}.constructor)(...Object.keys(injections), require("fs").readFileSync(file).toString());
+  return callback(...Object.values(injections));
 }
 };
 });

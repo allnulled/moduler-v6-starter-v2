@@ -12,4 +12,8 @@ class ObjectUtils {
     return base;
   }
 
+  static mapEntries(obj, mapper) {
+    return Object.fromEntries(Object.entries(obj).map(mapper));
+  }
+
 }

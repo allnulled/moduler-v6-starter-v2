@@ -1,49 +1,44 @@
-module.exports = function (file, { DevBinaryV7, CompilerV7, Std }) {
+module.exports = function (file, options) {
+  const { injections } = options;
+  const { DevBinaryV7, CompilerV7, Std } = injections;
   const pathOf = {
     target: $moduler.rootdir,
-    liveReactor: $moduler.normalizationOf("@/dev/reactors/live.js"),
-    compileStdReactor: $moduler.normalizationOf("@/dev/reactors/compileStd.js"),
+    compileStd: $moduler.normalizationOf("@/dev/reactors/compileStd.js"),
+    testStd: $moduler.normalizationOf("@/dev/reactors/testStd.js"),
     compileCompilerV7: $moduler.normalizationOf("@/dev/reactors/compileCompilerV7.js"),
     compileDevBinaryV7: $moduler.normalizationOf("@/dev/reactors/compileDevBinaryV7.js"),
+    compileSettings: $moduler.normalizationOf("@/dev/reactors/compileSettings.js"),
+    consoleFile: $moduler.normalizationOf("@/dev/console.js"),
   };
-  const requireFresh = Std?.functions.requireNewly || function (file) {
-    delete require.cache[file];
-    return require(file);
+  const getContext = function(file) {
+    return {
+      rootFile: $moduler.rootdirOf(file),
+      __filename: file,
+      __dirname: require("path").dirname(file),
+      require: require,
+      injections,
+    };
   };
   return [{
-    from: "**/*",
-    do: function (file) {
-      const toucherFile = pathOf.liveReactor;
-      const toucher = requireFresh(toucherFile);
-      const rootFile = $moduler.rootdirOf(file);
-      toucher(file, { rootFile, DevBinaryV7, CompilerV7 });
-    }
+    from: "@/dev/console.js",
+    do: (file) => DevBinaryV7.requireFreshFromSource(file)(file, getContext(file)),
+  }, {
+    from: "@/dev/settings.js",
+    do: (file) => DevBinaryV7.requireFresh(pathOf.compileSettings)(file, getContext(file)),
   }, {
     from: "@/src/Std/**/*.{js,css,html}",
-    do: (file) => {
-      return requireFresh(pathOf.compileStdReactor)(file, {
-        rootFile: $moduler.rootdirOf(file),
-        DevBinaryV7,
-        CompilerV7
-      });
-    },
+    do: (file) => DevBinaryV7.requireFresh(pathOf.compileStd)(file, getContext(file)),
+  }, {
+    from: "@/test/unit/std/feature/**/*.js",
+    do: (file) => DevBinaryV7.requireFresh(pathOf.testStd)(file, getContext(file)),
   }, {
     from: "@/src/www/modules/CompilerV7/**/*.js",
-    do: (file) => {
-      return requireFresh(pathOf.compileCompilerV7)(file, {
-        rootFile: $moduler.rootdirOf(file),
-        DevBinaryV7,
-        CompilerV7
-      });
-    },
+    do: (file) => DevBinaryV7.requireFresh(pathOf.compileCompilerV7)(file, getContext(file)),
   }, {
     from: "@/src/www/modules/DevBinaryV7/**/*.js",
-    do: (file) => {
-      return requireFresh(pathOf.compileDevBinaryV7)(file, {
-        rootFile: $moduler.rootdirOf(file),
-        DevBinaryV7,
-        CompilerV7
-      });
-    },
+    do: (file) => DevBinaryV7.requireFresh(pathOf.compileDevBinaryV7)(file, getContext(file)),
+  }, {
+    from: "@/**/*.run.js",
+    do: (file) => DevBinaryV7.requireFreshFromSource(file)(file, getContext(file)),
   }];
 };

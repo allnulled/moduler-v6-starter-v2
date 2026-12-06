@@ -1,7 +1,7 @@
 {
   prototype: {
     get try() {
-      return new Std.classes.TryableProxy(this);
+      return this._tryable = this._tryable || new Std.classes.TryableProxy(this);
     }
   }
 }

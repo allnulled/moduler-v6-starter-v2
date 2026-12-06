@@ -599,7 +599,9 @@ async load(forceReload = false) {
     return this.data;
   }
   try {
-    const settings = await this.moduler.import("@/dist/www/dev/settings.dist.js");
+    // Antes:
+    // const settings = await this.moduler.import("@/dist/www/dev/settings.dist.js");
+    const settings = await this.moduler.import("@/dist/www/dev/settings/publicable.dist.js");
     return this.data = typeof settings === "function" ? await settings.call(this) : settings;
   } catch (error) {
     console.log("[!] Could not load settings because:", error);
@@ -1467,8 +1469,14 @@ static getEnvironmentDirectory() {
 static async bindToRefrescador() {
   if(!this.isBrowser) return -2;
   if(this.isGithubIo()) return -3;
-  await this.includeScript.try("/socket.io-client.js");
-  await this.includeScript.try("/client.js");
+  // Antes: {
+  //   await this.includeScript.try("./socket.io-client.js");
+  //   await this.includeScript.try("./client.js");
+  // }
+  Ahora: {
+    await this.includeScript.try("./dist/www/external/Socketio/client/socket.io.js");
+    await this.includeScript.try("./dist/www/external/Socketio/client/binder/localhost.js");
+  }
   return "bound successfully";
 }
   /**
@@ -2113,6 +2121,19 @@ setRootdir(rootdir) {
 normalizationOf(subpath) {
   this.assert(typeof subpath === "string", `Parameter «subpath» must be string on «ModulerV6.prototype.normalizationOf»`);
   return this._joinPaths((subpath.startsWith("./") && this.basedir) ? [this.basedir, subpath] : [subpath], "normalizationOf");
+}
+  /**
+ * @name ModulerV6.prototype.normalizationOfCollection
+ * @type 
+ * @description 
+ */
+normalizationOfCollection(collection) {
+  this.assert(typeof collection === "object", `Parameter «collection» must be object on «ModulerV6.prototype.normalizationOfCollection»`);
+  if(Array.isArray(collection)) {
+    return collection.map(it => this.normalizationOf(it));
+  } else {
+    return Object.fromEntries(Object.entries(collection).map(([key, it]) => ([key, this.normalizationOf(it)])));
+  }
 }
   /**
  * @name ModulerV6.prototype.basedirOf

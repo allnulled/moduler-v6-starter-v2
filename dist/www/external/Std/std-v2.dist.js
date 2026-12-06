@@ -13941,18 +13941,25 @@ $moduler.toolkit.makeInterface([
 
 };
     Std.all.Timeout = Std.classes.Timeout = class Timeout {
-  
+
   static {
     $moduler.toolkit.makeClass([
       // Std.interfaces.InstantiableInterface,
     ], this);
   }
-  
+
   static of(milliseconds) {
     Std.all.Tracer?.globalInstance.log("Std.classes.Timeout.of", arguments || []);;
     return new Promise((resolve) => {
       setTimeout(resolve, milliseconds);
     });
+  }
+
+  static between(minMilliseconds, maxMilliseconds) {
+    $moduler.assert(typeof minMilliseconds === "number" && Number.isFinite(minMilliseconds), "Required parameter «minMilliseconds» to be a finite number");
+    $moduler.assert(typeof maxMilliseconds === "number" && Number.isFinite(maxMilliseconds), "Required parameter «maxMilliseconds» to be a finite number");
+    $moduler.assert(minMilliseconds <= maxMilliseconds, "Parameter «minMilliseconds» cannot be greater than «maxMilliseconds»");
+    return this.of(minMilliseconds + Math.random() * (maxMilliseconds - minMilliseconds));
   }
 
 };
@@ -14039,167 +14046,117 @@ $moduler.toolkit.makeInterface([
     name: "Std.objects.GlobalPerformancer"
   });
 };
-    Std.all.Performancer2 = Std.classes.Performancer2 = class Performancer2 {
+    Std.all.Performancer3 = Std.classes.Performancer3 = class Performancer3 {
 
-  static create(title) {
-    return new this(title);
+  static create(...args) {
+    return new this(...args);
   }
 
-  static classes = {
-    Report: class PerformancerReport {
-      constructor(performancer) {
-        this.performancer = performancer;
-        this.metradata = this.performancer.collectMetrics();
-      }
-      print(options = null) {
-        if (options?.message) {
-          this.performancer.printMessage(Std.functions.classicStringFormat(message, { ...this.metradata }), this.metradata.name + ".print");
-        } else {
-          Std.classes.Printer.json(this.metradata);
-        }
-      }
-      replaceMetricsNodes(tree, callback, parent = null) {
-        const replacement = callback(tree, parent) ?? tree;
-        if (!replacement.children) {
-          replacement.children = tree.children;
-        }
-        for (let index = 0; index < tree.children.length; index++) {
-          const child = tree.children[index];
-          replacement.children[index] = this.replaceMetricsNodes(child, callback, tree);
-        }
-        return replacement;
-      }
-      printSummary1Replacer(it, parent, now) {
-        const { DateFormatter } = Std.all;
-        const start = it.start;
-        const stop = it.stop || now;
-        const took = start ? (stop - start) / 1000 : null;
-
-        let percentagePart = null;
-
-        if (parent?.start && start) {
-          const parentStart = parent.start;
-          const parentStop = parent.stop || now;
-          const parentTook = parentStop - parentStart;
-
-          if (parentTook > 0) {
-            const childStart = Math.max(start, parentStart);
-            const childStop = Math.min(stop, parentStop);
-            const childTook = Math.max(0, childStop - childStart);
-
-            percentagePart = Number((childTook / parentTook * 100).toFixed(2));
-          }
-        }
-
-        const data = {
-          name: it.name,
-          start: start ? DateFormatter.formatDate(start, { onError: () => "?" }) : "?",
-          stop: it.stop ? DateFormatter.formatDate(it.stop, { onError: () => "?" }) : "?",
-          took: took === null ? "?" : took.toFixed(3),
-          percentagePart
-        };
-
-        this.performancer.printMessage(
-          `${data.name} took ${data.took}s${percentagePart === null ? "" : ` (${percentagePart}%)`}`
-        );
-
-        return data;
-      }
-      printSummary1() {
-        const now = new Date();
-        const out = this.replaceMetricsNodes(this.metradata, this.printSummary1Replacer.bind(this));
-        console.log(out);
-        return out;
-      }
-      printSummary1_before_chatgpt() {
-        const tree = JSON.parse(JSON.stringify(this.metradata));
-        const { DateFormatter } = Std.all;
-        const replacer = it => {
-          const data = {
-            name: it.name,
-            stop: DateFormatter.formatDate(it.stop, { onError: err => "?" }),
-            start: DateFormatter.formatDate(it.start, { onError: err => "?" }),
-            took: (it.stop - it.start) || "?",
-          };
-          this.performancer.printMessage(`${data.name} took ${data.took}`);
-          data.children = it.children.map(replacer);
-          data.parent = it;
-          return data;
-        };
-        const out = this.replaceMetricsNodes(tree, replacer, true);
-        console.log(out);
-        Format_on_root: {
-          // @CHATGPT: aquí habría que mirar, de los children que están empezados, qué porcentaje, del tiempo del padre, llevan consumido, hasta el stop o hasta ahora.
-          // Y esa propiedad, ponerle: percentagePart
-          this.replaceMetricsNodes(out, it => {
-            // it.parent
-          })
-        }
-        return out;
-      }
-    }
+  static format = {
+    milliseconds: function (ms) {
+      return (parseFloat(ms) / 1000).toFixed(3);
+    },
+    percentage: function (percen) {
+      return `${percen.toFixed(2)}%`;
+    },
+    timeFormat: {
+      format: "mm:ss.xxx",
+    },
   };
 
-  constructor(title, parent = null) {
-    this.title = title;
+  static classes = {
+    Report: class Performancer3Report {
+      constructor(performancer) {
+        this.performancer = performancer;
+      }
+      print() {
+        return this.performancer.printMetrics();
+      }
+    },
+  };
+
+  constructor(name, parent = null) {
+    this.name = name;
     this.parent = parent;
-    this.children = [];
+    this.children = {};
+    if (parent) {
+      parent.children[name] = this;
+    }
     this.wasStarted = false;
     this.wasStopped = false;
-    if (parent) {
-      this.parent.children.push(this);
-    }
+    this.checkpoints = null;
+    this.isLogging = true;
   }
 
-  subcreate(title) {
-    return new this.constructor(title, this);
+  logging(isLogging = true) {
+    this.isLogging = isLogging;
+    return this;
   }
 
-  collectMetrics(now = this.wasStopped || new Date()) {
-    const metrics = [];
-    let pivot = this;
-    while (pivot) {
-      Collect_difference_in_chain: {
-        const diff = pivot.wasStarted ? now - pivot.wasStarted : null;
-        metrics.push([pivot.title, diff, { started: pivot.wasStarted, stopped: pivot.wasStopped }]);
-      }
-      Up_in_chain: {
-        pivot = pivot.parent;
-      }
+  task(name) {
+    return this.children[name] || new this.constructor(name, this);
+  }
+
+  areDates(...args) {
+    for (let index = 0; index < args.length; index++) {
+      const arg = args[index];
+      if (!(arg instanceof Date)) return false;
     }
-    return {
-      name: this.title,
-      metrics: metrics,
-      atMoment: now,
-      start: this.wasStarted,
-      stop: this.wasStopped,
-      children: this.children.map(child => child.collectMetrics()),
+    return true;
+  }
+
+  getMetrics_before() {
+    const isStopped = !!this.wasStopped;
+    const isStarted = !!this.wasStarted;
+    const firstMoment = isStarted ? this.wasStarted : new Date();
+    const lastMoment = isStopped ? this.wasStopped : new Date();
+    const metrics = {
+      since: firstMoment,
+      until: lastMoment,
+      points: [],
     };
+    let pivot = this;
+    let currentLevel = 1;
+    const selfDuration = lastMoment - this.wasStarted;
+    Iterating_parents:
+    while (pivot) {
+      if (!pivot.parent) break Iterating_parents;
+      const unit = { relation: `«${this.name}» in «${pivot.parent.name}» [L:${currentLevel++}]` };
+      unit.since = pivot.parent.wasStarted;
+      unit.until = lastMoment;
+      const hasLimits = this.areDates(unit.since, unit.until);
+      if (hasLimits) {
+        const parentheticalDuration = unit.until - unit.since;
+        unit.duration = this.constructor.format.milliseconds(parentheticalDuration);
+        unit.partiality = this.constructor.format.percentage(selfDuration / parentheticalDuration);
+      } else {
+        unit.duration = null;
+        unit.partiality = null;
+      }
+      metrics.points.unshift(unit);
+      pivot = pivot.parent;
+    }
+    return metrics;
   }
 
-  checkNotStopped(operation) {
-    $moduler.assert(false === this.wasStopped, `Cannot do operation «${operation}» once the performancer unit is stopped`);
-  }
-
-  start(msg = false) {
-    this.checkNotStopped("Performancer2.prototype.start");
-    const metradata = this.collectMetrics();
-    this.wasStarted = metradata.atMoment;
-    this.printMessage(Std.functions.classicStringFormat(msg, { ...metradata }), "start");
+  start() {
+    $moduler.assert(!this.wasStarted, `Cannot start performancer «${this.name}» because it was already started`);
+    $moduler.assert(!this.wasStopped, `Cannot start performancer «${this.name}» because it was already closed`);
+    this.wasStarted = new Date();
     return this;
   }
 
-  message(msg) {
-    const metradata = this.collectMetrics();
-    this.printMessage(Std.functions.classicStringFormat(msg, { ...metradata }), "message");
+  stop() {
+    $moduler.assert(this.wasStarted, `Cannot stop performancer «${this.name}» because it was not started yet`);
+    $moduler.assert(!this.wasStopped, `Cannot stop performancer «${this.name}» because it was already closed`);
+    this.wasStopped = new Date();
     return this;
   }
 
-  stop(msg = false) {
-    this.checkNotStopped("Performancer2.prototype.stop");
-    const metradata = this.collectMetrics();
-    this.wasStopped = metradata.atMoment;
-    this.printMessage(Std.functions.classicStringFormat(msg, { ...metradata }), "stop");
+  message(name) {
+    $moduler.assert(this.wasStarted, `Cannot add message to performancer «${this.name}» because it was not started yet`);
+    $moduler.assert(!this.wasStopped, `Cannot add message to performancer «${this.name}» because it was already closed`);
+    this.task(name).start().stop();
     return this;
   }
 
@@ -14207,43 +14164,133 @@ $moduler.toolkit.makeInterface([
     return new this.constructor.classes.Report(this);
   }
 
-  get uniqueId() {
-    const uid = [];
-    let pivot = this;
-    while (pivot) {
-      Collect_id: {
-        uid.unshift(pivot.title);
-      }
-      Up_in_chain: {
-        pivot = pivot.parent;
-      }
-    }
-    return uid.join("]+[");
-  }
+  styles = {
+    name: Std.objects.Ansi.style("greenBright"),
+    since: Std.objects.Ansi.style("cyanBright"),
+    until: Std.objects.Ansi.style("cyan"),
+    relation: Std.objects.Ansi.style("yellow"),
+    duration: Std.objects.Ansi.style("red"),
+    part: Std.objects.Ansi.style("redBright"),
+  };
 
-  getTime() {
-    $moduler.assert(this.wasStarted, `Cannot «Performancer2.prototype.getTime» because it was not started`);
-    return (new Date()) - this.wasStarted;
-  }
+  
+  // ------------------------------------------------------------
+  // 1. Recopilar métricas
+  // ------------------------------------------------------------
 
-  getParentheticalTime() {
-    const times = [];
+  getMetrics() {
     const now = new Date();
-    let pivot = this;
-    while (pivot) {
-      Collect_id: {
-        times.unshift(pivot.wasStarted);
+    const metrics = [];
+    const pending = [{ performancer: this, chain: [] }];
+    while(pending.length) {
+      const current = pending.pop();
+      const performancer = current.performancer;
+      const chain = [...current.chain, performancer];
+      const until = performancer.wasStopped || now;
+      const durations = [];
+      for(let index=0; index<chain.length; index++) {
+        const ancestor = chain[index];
+        if(!this.areDates(ancestor.wasStarted)) {
+          durations.push(null);
+          continue;
+        }
+        durations.push(until - ancestor.wasStarted);
       }
-      Up_in_chain: {
-        pivot = pivot.parent;
+      metrics.push({
+        name: performancer.name,
+        depth: chain.length - 1,
+        since: performancer.wasStarted,
+        until,
+        durations,
+      });
+      const children = Object.keys(performancer.children);
+      for(let index=children.length-1; index>=0; index--) {
+        pending.push({
+          performancer: performancer.children[children[index]],
+          chain,
+        });
       }
     }
-    return times.map(time => (time ? ((now - time) / 1000).toFixed(3) : null));
+    return metrics;
   }
 
-  printMessage(msg, actor = false) {
-    if (!msg) return;
-    console.log(`[pfmcr] [${this.uniqueId}] ${actor ? '[' + actor + '] ' : ''}[+${this.getParentheticalTime().join("] [+")}] ${msg}`);
+  // ------------------------------------------------------------
+  // 2. Obtener jerarquía
+  // ------------------------------------------------------------
+
+  getHierarchy(metrics = this.getMetrics()) {
+    const hierarchy = [];
+    for(let index=0; index<metrics.length; index++) {
+      const metric = metrics[index];
+      const level = metric.depth;
+      if(!hierarchy[level]) {
+        hierarchy[level] = [];
+      }
+      if(!hierarchy[level].includes(metric.name)) {
+        hierarchy[level].push(metric.name);
+      }
+    }
+    return hierarchy;
+  }
+
+  // ------------------------------------------------------------
+  // 3. Imprimir jerarquía
+  // ------------------------------------------------------------
+
+  printHierarchy(hierarchy = this.getHierarchy()) {
+    let out = "";
+    for(let index=hierarchy.length-1; index>=0; index--) {
+      const item = hierarchy[index];
+      if(!item) continue;
+      out += `L${index} = ${hierarchy[index].join(" | ")}\n`;
+    }
+    console.log(out);
+    return out;
+  }
+
+  // ------------------------------------------------------------
+  // 4. Imprimir métricas
+  // ------------------------------------------------------------
+
+  printMetrics() {
+    const Table = require("cli-table3");
+    const metrics = this.getMetrics();
+    const hierarchy = this.getHierarchy(metrics);
+    const table = new Table({
+      head: [],
+      style: {
+        head: ["cyan"],
+      },
+    });
+    let maxDepth = hierarchy.length;
+    for(let index=0; index<maxDepth; index++) {
+      table.options.head.push(`L${index}`);
+    }
+    table.options.head.push("Tarea");
+    for(let index=0; index<metrics.length; index++) {
+      const metric = metrics[index];
+      const row = [];
+      for(let level=0; level<maxDepth; level++) {
+        const duration = metric.durations[level];
+        if(duration === undefined || duration === null) {
+          row.push("—");
+        } else {
+          row.push(`${duration}`);
+        }
+      }
+      row.push(metric.name);
+      table.push(row);
+    }
+    console.log("\n[perf] Jerarquía:\n");
+    this.printHierarchy(hierarchy);
+    console.log("[perf] Métricas:\n");
+    console.log(table.toString());
+    return {
+      hierarchy,
+      metrics,
+      table: table,
+      text: table.toString(),
+    };
   }
 
 };
@@ -14272,7 +14319,7 @@ $moduler.toolkit.makeInterface([
     Std.all.TryableInterface = Std.interfaces.TryableInterface = {
   prototype: {
     get try() {
-      return new Std.classes.TryableProxy(this);
+      return this._tryable = this._tryable || new Std.classes.TryableProxy(this);
     }
   }
 };
@@ -14856,6 +14903,10 @@ $moduler.toolkit.makeInterface([
       }
     }
     return base;
+  }
+
+  static mapEntries(obj, mapper) {
+    return Object.fromEntries(Object.entries(obj).map(mapper));
   }
 
 };
@@ -16236,6 +16287,74 @@ $moduler.toolkit.makeInterface([
     this.set("silent", "blackBright");
     this.set("silent:1", "blackBright,underline");
   }
+};
+    Std.all.GlobUtils = Std.classes.GlobUtils = class GlobUtils {
+
+  static isMatch(file, patterns) {
+    const picomatch = require("picomatch");
+    const matcher = picomatch(patterns);
+    return matcher(file);
+  }
+
+  static async find_previous(patterns, basedir = $moduler.rootdir, ignored = ["**/node_modules"]) {
+    CHATGPT_WRITTEN: {
+      const fs = require("fs").promises;
+      const path = require("path");
+      const found = [];
+      const pending = [path.resolve(basedir)];
+      while (pending.length) {
+        const directory = pending.pop();
+        const entries = await fs.readdir(directory, { withFileTypes: true });
+        for (const entry of entries) {
+          const filepath = path.join(directory, entry.name);
+          if (entry.isDirectory()) {
+            pending.push(filepath);
+            continue;
+          }
+          const relative = path.relative(basedir, filepath);
+          if (this.isMatch(relative, patterns)) {
+            found.push(filepath);
+          }
+        }
+      }
+    }
+    return found;
+  }
+
+  static async find(patterns, basedir = $moduler.rootdir, ignored = ["**/node_modules"]) {
+    CHATGPT_WRITTEN: {
+      const fs = require("fs").promises;
+      const path = require("path");
+      const root = path.resolve(basedir);
+      const found = [];
+      const pending = [root];
+
+      while (pending.length) {
+        const directory = pending.pop();
+        const entries = await fs.readdir(directory, { withFileTypes: true });
+
+        for (const entry of entries) {
+          const filepath = path.join(directory, entry.name);
+          const relative = path.relative(root, filepath).replace(/\\/g, "/");
+
+          if (this.isMatch(relative, ignored)) continue;
+
+          if (entry.isDirectory()) {
+            pending.push(filepath);
+            continue;
+          }
+
+          const isFound = this.isMatch(relative, patterns);
+          if (entry.isFile() && isFound) {
+            found.push(filepath);
+          }
+        }
+      }
+      return found;
+    }
+
+  }
+
 };
   }
   Wave_6_Views_system: {
@@ -32468,6 +32587,77 @@ $moduler.toolkit.makeInterface([
   static load(id) {
     $moduler.assert(id in this.loaders, `Module «${id}» has not a loader candidate on «ModuleLoader.load»`);
     return this.loaders[id]();
+  }
+};
+  }
+
+  Wave_23_Communications: {
+    const Reactivity = Std.functions.IntrospectableInterfaceFactory(
+  "reactivity",
+  "getReaction",
+  "setReaction",
+  "hasReaction",
+  "deleteReaction",
+  "initializeReaction",
+  "listReactions",
+  "onRegisterReaction",
+  "onUnregisterReaction",
+  "/",
+  "prototype",
+);
+
+Object.assign(Reactivity.prototype, {
+  rememberTo(action, reaction) {},
+  forgetTo(action) {},
+});
+
+const SocketioServer = {
+  prototype: {
+    _bindEvents() {},
+    _startServer() {},
+    async start() {
+      await this._bindEvents();
+      await this._startServer();
+    },
+    get connected() {},
+    broadcast() {},
+    stop() {},
+  }
+};
+const SocketioClient = {
+  prototype: {
+    _bindEvents() {},
+    _startSocket() {},
+    connect() {
+      this._bindEvents();
+      this._startSocket();
+    },
+    emit() {},
+    disconnect() {},
+  }
+};
+
+class Tower {
+  static {
+    $moduler.toolkit.makeClass([
+      Reactivity,
+      SocketioServer,
+    ], this);
+  }
+  constructor() {
+    this.reactivity = {};
+  }
+}
+
+class Pawn {
+  static {
+    $moduler.toolkit.makeClass([
+      Reactivity,
+      SocketioClient,
+    ], this);
+  }
+  constructor() {
+    this.reactivity = {};
   }
 };
   }
