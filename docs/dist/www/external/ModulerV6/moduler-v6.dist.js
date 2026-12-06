@@ -599,7 +599,9 @@ async load(forceReload = false) {
     return this.data;
   }
   try {
-    const settings = await this.moduler.import("@/dist/www/dev/settings.dist.js");
+    // Antes:
+    // const settings = await this.moduler.import("@/dist/www/dev/settings.dist.js");
+    const settings = await this.moduler.import("@/dist/www/dev/settings/publicable.dist.js");
     return this.data = typeof settings === "function" ? await settings.call(this) : settings;
   } catch (error) {
     console.log("[!] Could not load settings because:", error);
@@ -1467,9 +1469,13 @@ static getEnvironmentDirectory() {
 static async bindToRefrescador() {
   if(!this.isBrowser) return -2;
   if(this.isGithubIo()) return -3;
-  Antes: {
-    await this.includeScript.try("/socket.io-client.js");
-    await this.includeScript.try("/client.js");
+  // Antes: {
+  //   await this.includeScript.try("./socket.io-client.js");
+  //   await this.includeScript.try("./client.js");
+  // }
+  Ahora: {
+    await this.includeScript.try("./dist/www/external/Socketio/client/socket.io.js");
+    await this.includeScript.try("./dist/www/external/Socketio/client/binder/localhost.js");
   }
   return "bound successfully";
 }
@@ -2522,7 +2528,8 @@ static globalInstance = new this();
  */
 static isLoaded = (async () => {
   En_paralelo: {
-    this.bindToRefrescador();
+    // @BASTA: se ANULA el bindeo automático, se hace manual, moduler no es para esto
+    // this.bindToRefrescador();
   }
   await this.globalInstance.runtime.load();
   this.onLoaded.resolve();

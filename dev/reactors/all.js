@@ -8,6 +8,7 @@ module.exports = function (file, options) {
     compileCompilerV7: $moduler.normalizationOf("@/dev/reactors/compileCompilerV7.js"),
     compileDevBinaryV7: $moduler.normalizationOf("@/dev/reactors/compileDevBinaryV7.js"),
     compileSettings: $moduler.normalizationOf("@/dev/reactors/compileSettings.js"),
+    compileGithubPagesDocs: $moduler.normalizationOf("@/dev/reactors/compileGithubPagesDocs.js"),
     consoleFile: $moduler.normalizationOf("@/dev/console.js"),
   };
   const getContext = function(file) {
@@ -40,5 +41,8 @@ module.exports = function (file, options) {
   }, {
     from: "@/**/*.run.js",
     do: (file) => DevBinaryV7.requireFreshFromSource(file)(file, getContext(file)),
+  }, {
+    from: "@/dist/**/*.js",
+    do: (file) => DevBinaryV7.requireFresh(pathOf.compileGithubPagesDocs)(file, getContext(file)),
   }];
 };

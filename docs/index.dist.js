@@ -7,4 +7,6 @@
 
   console.log(Std);
 
+  document.body.textContent = "ok, en progreso.";
+
 })();

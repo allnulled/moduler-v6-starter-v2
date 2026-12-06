@@ -2528,7 +2528,8 @@ static globalInstance = new this();
  */
 static isLoaded = (async () => {
   En_paralelo: {
-    this.bindToRefrescador();
+    // @BASTA: se ANULA el bindeo automático, se hace manual, moduler no es para esto
+    // this.bindToRefrescador();
   }
   await this.globalInstance.runtime.load();
   this.onLoaded.resolve();
