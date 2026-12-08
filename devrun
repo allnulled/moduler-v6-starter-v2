@@ -1,0 +1,5 @@
+#!/usr/bin/env node
+
+const run = require(`${__dirname}/dev/run.js`);
+
+module.exports = run();

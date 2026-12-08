@@ -15,6 +15,7 @@ module.exports = globalThis.Std || $moduler.export("#Std", [], async function([]
    *    - ./Std.object.js
    * 
    */
+  /*$.compiler.inject.source("@/src/Std/Std.css")*/
   const [peggyjs, picomatch] = await Promise.all([
     (function({ module, exports, $localModuler }) {
   return $moduler.releaseFile("@/src/www/external/pegjs/peggyjs.object.js", arguments[0], (function() {
@@ -14319,7 +14320,7 @@ $moduler.toolkit.makeInterface([
     Std.all.TryableInterface = Std.interfaces.TryableInterface = {
   prototype: {
     get try() {
-      return new Std.classes.TryableProxy(this);
+      return this._tryable = this._tryable || new Std.classes.TryableProxy(this);
     }
   }
 };
@@ -32591,6 +32592,89 @@ $moduler.toolkit.makeInterface([
 };
   }
 
+  Wave_23_Communications: {
+    // $ compiler.inject.source("./apis/communication/api.js");
+    Std.all.DevServer = Std.classes.DevServer = class DevServer {
+  static {
+    $moduler.toolkit.makeClass([
+      Std.interfaces.InstantiableInterface,
+    ], this);
+  }
+  static start(settingsOverrider = {}) {
+    return new Promise(async resolve => {
+      const { Ansi, AnsiProfiles } = Std.all;
+      const [silent] = AnsiProfiles.asList(["silent"]);
+      // console.clear();
+      silent.print("[*] New DevServer is being started...");
+      const devSettings = await $moduler.import("@/dev/settings.js");
+      const Settings = Object.assign({}, devSettings, settingsOverrider);
+      const express = require("express");
+      const http = require("http");
+      const socketio = require("socket.io");
+      const Application = express();
+      const Server = http.createServer(Application);
+      const SocketServer = new socketio.Server(Server, {
+        path: "/socket/entry",
+        cors: {
+          origin: "*"
+        }
+      });
+      const Decorators = [];
+      const DevServer = this.new.config({
+        Server,
+        SocketServer,
+        Application,
+        Decorators,
+        Settings,
+      });
+      Static_server: {
+        Decorators.push({
+          name: "Static Github Pages docs emulator",
+          onLoad() {
+            Application.use("/docs", express.static($moduler.normalizationOf("@/docs")));
+          },
+          onListening() {
+            console.log(` - Static site: ${Ansi.style("cyan").text(`http://127.0.0.1:${Settings.port}/docs/index.html`)}`);
+          }
+        });
+      }
+      Socket_server: {
+        Decorators.push({
+          name: "Socket.io server for interactive events",
+          onLoad() {
+            SocketServer.on("connection", (SocketClient) => {
+              Ansi.style("silent").print(`[*] New socket client connected: (${SocketClient.id})`);
+              SocketClient.on("message", (message) => {
+                Ansi.style("silent").print(`[*] Message sent from socket client: (${SocketClient.id}) ${message}`);
+                SocketServer.emit("message", message);
+              });
+              SocketClient.on("disconnect", () => {
+                Ansi.style("silent").print(`[*] Old socket client disconnected: (${SocketClient.id})`);
+              });
+            });
+          },
+          onListening() {
+            console.log(` - Socket.io:   ${Ansi.style("cyan").text(`http://127.0.0.1:${Settings.port}/socket/entry`)}`);
+          }
+        });
+      }
+      Mount_application: {
+        Decorators.forEach(it => it.onLoad());
+      }
+      Start_server: {
+        Server.listen(Settings.port, () => {
+          silent.print("[*] New server is running at port: " + Settings.port);
+          Decorators.forEach(it => it.onListening());
+          resolve(DevServer);
+        });
+      };
+    });
+
+
+  }
+};
+  }
+
   Wave_95_Application_starter: {
     Std.all.Launcher = Std.classes.Launcher = class Launcher {
   static {
@@ -32796,8 +32880,8 @@ $moduler.toolkit.makeInterface([
   },
   methods: {},
 });
-    Std.all.MainApplication = Std.views.MainApplication = Std.classes.ViewsRegistry.set("MainApplication", {
-  name: "MainApplication",
+    Std.all.StdAppType1 = Std.views.StdAppType1 = Std.classes.ViewsRegistry.set("StdAppType1", {
+  name: "StdAppType1",
   template: "<div>\n"
   + "    <div class=\"StaticApplicationLayer position_fixed inset_0\">\n"
   + "        <ApplicationBackgroundWidget />\n"
@@ -32806,10 +32890,10 @@ $moduler.toolkit.makeInterface([
   + "    </div>\n"
   + "</div>\n",
   created() {
-    Std.all.Tracer?.globalInstance.log("Std.views.MainApplication.created", arguments || []);;
+    Std.all.Tracer?.globalInstance.log("Std.views.StdAppType1.created", arguments || []);;
   },
   mounted() {
-    Std.all.Tracer?.globalInstance.log("Std.views.MainApplication.mounted", arguments || []);;
+    Std.all.Tracer?.globalInstance.log("Std.views.StdAppType1.mounted", arguments || []);;
     Std.classes.ApplicationStarter.events.onStarted.evaluateEventSync({ application: this });
     console.log("[*] Main application was started successfully.");
   },
@@ -32826,16 +32910,12 @@ $moduler.toolkit.makeInterface([
   },
 });
     Std.all.ApplicationStarter = Std.classes.ApplicationStarter = class ApplicationStarter {
-  
+  static globalFactory = Std.views.StdAppType1;
   static globalApplication = null;
-
-  static globalFactory = Std.views.MainApplication;
-
   static events = {
-    onStarted: new Std.classes.UniqueEvent("Std.views.MainApplication.static.events.onStarted"),
+    onStarted: new Std.classes.UniqueEvent("Std.classes.ApplicationStarter.events.onStarted"),
   };
-
-  static start() {
+  static start(targetElement = "#app") {
     Std.all.Tracer?.globalInstance.log("Std.classes.ApplicationStarter.start", arguments || []);;
     $moduler.assert(typeof Std.objects.GlobalApplication === "undefined", "Method «ApplicationStarter.start» can only be called once in a runtime but object «Std.objects.GlobalApplication» is already set");
     let promise, resolve, reject;
@@ -32855,6 +32935,7 @@ $moduler.toolkit.makeInterface([
     }
     Register_application_events_for_onStarted: {
       this.events.onStarted.addTrigger(parameters => {
+        console.log("[*] Application started successfully.");
       });
       this.events.onStarted.addTrigger(async function (parameters) {
         Resolve_method_promise: {
@@ -32873,13 +32954,12 @@ $moduler.toolkit.makeInterface([
       });
     }
     Mount_vue2_application: {
-      this.globalApplication.$mount("#app");
+      this.globalApplication.$mount(targetElement);
     }
     Return_promise_for_when_started: {
       return promise;
     }
   }
-
 };
   }
 

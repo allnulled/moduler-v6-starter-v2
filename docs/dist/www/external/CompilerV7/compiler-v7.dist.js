@@ -1490,9 +1490,11 @@ function peg$parse(input, options) {
             return require("fs").promises.writeFile($moduler.normalizationOf(fileBrute), this.channel[id].content, "utf8");
           },
           toDirectory(dir, filenameBrute) {
+            $moduler.assert(typeof dir === "string", "Method «CompilationOutput.prototype.toDirectory» requires arguments[0] to be string with the directory to write the output to.");
+            $moduler.assert(typeof filenameBrute === "string", "Method «CompilationOutput.prototype.toDirectory» requires arguments[1] to be string with the name of the file for default channels.");
             const fs = require("fs");
             const filename = filenameBrute.replace(/\.js$/g, "");
-            const filenames = Object.keys(this.channel).filter(id => id.startsWith("~."));
+            const filenames = Object.keys(this.channel);
             const files = [];
             const promises = filenames.reduce((out, id) => {
               const filepathBrute = $moduler._joinPaths([dir, id.replace("~", filename)])
@@ -1519,8 +1521,34 @@ function peg$parse(input, options) {
   }
 
 },
+            CompilationChannel: class CompilationChannel {
+
+  static {
+    $moduler.toolkit.makeClass([
+      {
+        static: {
+          create(...args) {
+            return new this(...args);
+          },
+        },
+        prototype: {
+          append(text) {
+            this.content += text;
+          }
+        },
+      },
+    ], this);
+  }
+
+  constructor(initialState, metadata) {
+    $moduler.assert(typeof metadata === "object", `CompilationState required metadata object`);
+    $moduler.assert(["compileTokens", "CompilationState.prototype.appendToChannel"].includes(metadata.from), `CompilationState can only be created «from=compileTokens» or «from=CompilationState.prototype.appendToChannel» but «${metadata.from}» was found instead on «CompilationState.constructor»`);
+    Object.assign(this, initialState);
+  }
+
+},
             CompilationState: class CompilationState {
-  
+
   static {
     $moduler.toolkit.makeClass([
       {
@@ -1544,6 +1572,18 @@ function peg$parse(input, options) {
             this.memory.textIndex = detoken.token.outerLocation[1];
           },
           appendToChannel(idBrute = null, text) {
+            const id = idBrute || this.memory.currentChannel;
+            const channel = this.output.channel;
+            // @CUIDADO!!! Aquí se crea un nuevo Channel
+            channel[id] = channel[id] || CompilerV7.prototype._classes.CompilationChannel.create({
+              content: ""
+            }, {
+              from: "CompilationState.prototype.appendToChannel"
+            });
+            // { content: "" };
+            channel[id].content += text;
+          },
+          appendToChannel_beforeChatgpt(idBrute = null, text) {
             let id, channel, content;
             Initialize_channel_and_content: {
               id = idBrute || this.memory.currentChannel;
@@ -1580,7 +1620,17 @@ function peg$parse(input, options) {
     const innerParameters = state.constructor.evaluateJs(`return [${innerCode}];`);
     const targetFileBrute = innerParameters[0];
     const compilation = await compiler.cloneForFile(state.input.file.path)._compileFile(targetFileBrute);
-    const replacement = compilation.out.channel[state.memory.fileChannel].content;
+    const currentChannel = state.memory.fileChannel;
+    const subChannels = Object.keys(compilation.out.channel).filter(id => id !== currentChannel);
+    // const superChannels = Object.keys(state.output.channel);
+    Iterating_subchannels:
+    for(let index=0; index<subChannels.length; index++) {
+      const subchannelId = subChannels[index];
+      if(subchannelId === currentChannel) continue Iterating_subchannels;
+      const subchannel = compilation.out.channel[subchannelId];
+      state.appendToChannel(subchannelId, subchannel.content);
+    }
+    const replacement = currentChannel in compilation.out.channel ? compilation.out.channel[currentChannel].content : "";
     return { token, replacedBy: replacement };
   }
 },
@@ -1691,6 +1741,7 @@ function peg$parse(input, options) {
             let fileExtension, state;
             Initialize_state: {
               fileExtension = require("path").extname(file);
+              // @IMPORTANTE!!
               state = this._classes.CompilationState.create({
                 input: {
                   file: {
@@ -1713,7 +1764,11 @@ function peg$parse(input, options) {
                 }, { from: "compileTokens" }),
               }, { from: "compileTokens" });
               state.memory.currentChannel = state.memory.fileChannel;
-              state.output.channel[state.memory.currentChannel] = { content: "" };
+              state.output.channel[state.memory.currentChannel] = this._classes.CompilationChannel.create({
+                content: ""
+              }, {
+                from: "compileTokens"
+              });
             }
             Degramme_tokens:
             for (let index = 0; index < tokens.length; index++) {
@@ -1726,7 +1781,7 @@ function peg$parse(input, options) {
             Formalize_output: {
               for (let index = 0; index < state.memory.detokenization.length; index++) {
                 const detoken = state.memory.detokenization[index];
-                state.appendToChannel(null, detoken.replacedBy || source.slice(...detoken.token.outerLocation));
+                state.appendToChannel(null, typeof detoken.replacedBy === "string" ? detoken.replacedBy : source.slice(...detoken.token.outerLocation));
               }
             }
             return { in: state.input, out: state.output, memory: state.memory, };

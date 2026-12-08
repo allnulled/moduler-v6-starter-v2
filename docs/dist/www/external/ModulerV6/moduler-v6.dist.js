@@ -192,6 +192,8 @@ static Runtime = class Runtime {
   static {
     // Con esto conseguimos cargar los settings en tanto que ModulerV6.globalInstance esté listo
     (async () => {
+      // Pos NUNCA MAIS:
+      return;
       await ModulerV6.onLoaded.promise;
       await Runtime.load();
       Runtime.onLoaded.resolve();
@@ -2527,11 +2529,15 @@ static globalInstance = new this();
  * @description 
  */
 static isLoaded = (async () => {
-  En_paralelo: {
-    // @BASTA: se ANULA el bindeo automático, se hace manual, moduler no es para esto
+  // @BASTA: se ANULA la carga de settings automática, se hace manual, moduler no es para esto
+  // @BASTA: se ANULA el bindeo automático, se hace manual, moduler no es para esto
+  return;
+  Carga_las_settings: {
+    await this.globalInstance.runtime.load();
+  }
+  Y_se_bindea_con_socketio: {
     // this.bindToRefrescador();
   }
-  await this.globalInstance.runtime.load();
   this.onLoaded.resolve();
 })();
   /**

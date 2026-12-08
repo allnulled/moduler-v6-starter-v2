@@ -32328,8 +32328,8 @@ $moduler.toolkit.makeInterface([
   },
   methods: {},
 });
-    Std.all.MainApplication = Std.views.MainApplication = Std.classes.ViewsRegistry.set("MainApplication", {
-  name: "MainApplication",
+    Std.all.StdAppType1 = Std.views.StdAppType1 = Std.classes.ViewsRegistry.set("StdAppType1", {
+  name: "StdAppType1",
   template: "<div>" + '\n'
  + "    <div class=\"StaticApplicationLayer position_fixed inset_0\">" + '\n'
  + "        <ApplicationBackgroundWidget />" + '\n'
@@ -32338,10 +32338,10 @@ $moduler.toolkit.makeInterface([
  + "    </div>" + '\n'
  + "</div>",
   created() {
-    Std.all.Tracer?.globalInstance.log("Std.views.MainApplication.created", arguments || []);;
+    Std.all.Tracer?.globalInstance.log("Std.views.StdAppType1.created", arguments || []);;
   },
   mounted() {
-    Std.all.Tracer?.globalInstance.log("Std.views.MainApplication.mounted", arguments || []);;
+    Std.all.Tracer?.globalInstance.log("Std.views.StdAppType1.mounted", arguments || []);;
     Std.classes.ApplicationStarter.events.onStarted.evaluateEventSync({ application: this });
     console.log("[*] Main application was started successfully.");
   },
@@ -32361,10 +32361,10 @@ $moduler.toolkit.makeInterface([
   
   static globalApplication = null;
 
-  static globalFactory = Std.views.MainApplication;
+  static globalFactory = Std.views.StdAppType1;
 
   static events = {
-    onStarted: new Std.classes.UniqueEvent("Std.views.MainApplication.static.events.onStarted"),
+    onStarted: new Std.classes.UniqueEvent("Std.views.StdAppType1.static.events.onStarted"),
   };
 
   static start() {

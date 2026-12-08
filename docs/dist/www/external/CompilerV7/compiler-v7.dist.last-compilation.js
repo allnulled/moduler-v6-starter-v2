@@ -1434,4 +1434,498 @@ function peg$parse(input, options) {
     return result;
   };
 
-  peg$result = 
+  peg$result = peg$startRuleFunction();
+
+  const peg$success = (peg$result !== peg$FAILED && peg$currPos === input.length);
+  function peg$throw() {
+    if (peg$result !== peg$FAILED && peg$currPos < input.length) {
+      peg$fail(peg$endExpectation());
+    }
+
+    throw peg$buildStructuredError(
+      peg$maxFailExpected,
+      peg$maxFailPos < input.length ? peg$getUnicode(peg$maxFailPos) : null,
+      peg$maxFailPos < input.length
+        ? peg$computeLocation(peg$maxFailPos, peg$maxFailPos + 1)
+        : peg$computeLocation(peg$maxFailPos, peg$maxFailPos)
+    );
+  }
+  if (options.peg$library) {
+    return /** @type {any} */ ({
+      peg$result,
+      peg$currPos,
+      peg$FAILED,
+      peg$maxFailExpected,
+      peg$maxFailPos,
+      peg$success,
+      peg$throw: peg$success ? undefined : peg$throw,
+    });
+  }
+  if (peg$success) {
+    return peg$result;
+  } else {
+    peg$throw();
+  }
+}
+
+  return root.CompilerV7Parser = {
+    StartRules: ["cv7_main_language", "cv7_templates_language", "cv7_forms_language"],
+    SyntaxError: peg$SyntaxError,
+    parse: peg$parse,
+  };
+})(globalThis),
+          _classes: {
+            CompilationOutput: class CompilationOutput {
+
+  static {
+    $moduler.toolkit.makeClass([
+      {
+        static: {
+          create(...args) {
+            return new this(...args);
+          },
+        },
+        prototype: {
+          fromChannelToFile(id, fileBrute) {
+            return require("fs").promises.writeFile($moduler.normalizationOf(fileBrute), this.channel[id].content, "utf8");
+          },
+          toDirectory(dir, filenameBrute) {
+            $moduler.assert(typeof dir === "string", "Method «CompilationOutput.prototype.toDirectory» requires arguments[0] to be string with the directory to write the output to.");
+            $moduler.assert(typeof filenameBrute === "string", "Method «CompilationOutput.prototype.toDirectory» requires arguments[1] to be string with the name of the file for default channels.");
+            const fs = require("fs");
+            const filename = filenameBrute.replace(/\.js$/g, "");
+            const filenames = Object.keys(this.channel);
+            const files = [];
+            const promises = filenames.reduce((out, id) => {
+              const filepathBrute = $moduler._joinPaths([dir, id.replace("~", filename)])
+              const filepath = $moduler.normalizationOf(filepathBrute);
+              const filecontent = this.channel[id].content;
+              const filepromise = filecontent ? fs.promises.writeFile(filepath, filecontent, "utf8") : new Promise((resolve, reject) => { resolve() });
+              const fileroot = $moduler.rootdirOf(filepath);
+              out[fileroot] = {
+                content: filecontent,
+                promise: filepromise,
+              };
+              return out;
+            }, {});
+            return { files, promises };
+          }
+        },
+      },
+    ], this);
+  }
+
+  constructor(initialState, metadata) {
+    $moduler.assert(metadata.from === "compileTokens", `CompilationState can only be created «from=compileTokens» but «${metadata.from}» was found instead on «CompilationState.constructor»`);
+    Object.assign(this, initialState);
+  }
+
+},
+            CompilationChannel: class CompilationChannel {
+
+  static {
+    $moduler.toolkit.makeClass([
+      {
+        static: {
+          create(...args) {
+            return new this(...args);
+          },
+        },
+        prototype: {
+          append(text) {
+            this.content += text;
+          }
+        },
+      },
+    ], this);
+  }
+
+  constructor(initialState, metadata) {
+    $moduler.assert(typeof metadata === "object", `CompilationState required metadata object`);
+    $moduler.assert(["compileTokens", "CompilationState.prototype.appendToChannel"].includes(metadata.from), `CompilationState can only be created «from=compileTokens» or «from=CompilationState.prototype.appendToChannel» but «${metadata.from}» was found instead on «CompilationState.constructor»`);
+    Object.assign(this, initialState);
+  }
+
+},
+            CompilationState: class CompilationState {
+
+  static {
+    $moduler.toolkit.makeClass([
+      {
+        static: {
+          create(...args) {
+            return new this(...args);
+          },
+          replaceTextRange(text, start, end, replacement) {
+            return text.slice(0, start) + replacement + text.slice(end);
+          },
+          evaluateJs(code) {
+            const callback = new Function(code);
+            return callback();
+          }
+        }
+      },
+      {
+        prototype: {
+          addDetoken(detoken) {
+            this.memory.detokenization.push(detoken);
+            this.memory.textIndex = detoken.token.outerLocation[1];
+          },
+          appendToChannel(idBrute = null, text) {
+            const id = idBrute || this.memory.currentChannel;
+            const channel = this.output.channel;
+            // @CUIDADO!!! Aquí se crea un nuevo Channel
+            channel[id] = channel[id] || CompilerV7.prototype._classes.CompilationChannel.create({
+              content: ""
+            }, {
+              from: "CompilationState.prototype.appendToChannel"
+            });
+            // { content: "" };
+            channel[id].content += text;
+          },
+          appendToChannel_beforeChatgpt(idBrute = null, text) {
+            let id, channel, content;
+            Initialize_channel_and_content: {
+              id = idBrute || this.memory.currentChannel;
+              channel = this.output.channel = this.output.channel || {};
+              content = channel[id].content || "";
+            }
+            Operate_with_content: {
+              content += text;
+            }
+            Change_content: {
+              channel[id].content = content;
+            }
+          },
+          get selectedChannel() {
+            return this.output.channel[this.memory.currentChannel];
+          }
+        }
+      }
+    ], this);
+  }
+
+  constructor(initialState, metadata) {
+    $moduler.assert(metadata.from === "compileTokens", `CompilationState can only be created «from=compileTokens» but «${metadata.from}» was found instead on «CompilationState.constructor»`);
+    Object.assign(this, initialState);
+  }
+
+},
+          },
+          _degrammerFor: {
+            "inject": {
+              source: {
+  async detokenize({ token, state, index, compiler}) {
+    const innerCode = state.input.source.slice(...token.innerLocation);
+    const innerParameters = state.constructor.evaluateJs(`return [${innerCode}];`);
+    const targetFileBrute = innerParameters[0];
+    const compilation = await compiler.cloneForFile(state.input.file.path)._compileFile(targetFileBrute);
+    const currentChannel = state.memory.fileChannel;
+    const subChannels = Object.keys(compilation.out.channel).filter(id => id !== currentChannel);
+    // const superChannels = Object.keys(state.output.channel);
+    Iterating_subchannels:
+    for(let index=0; index<subChannels.length; index++) {
+      const subchannelId = subChannels[index];
+      if(subchannelId === currentChannel) continue Iterating_subchannels;
+      const subchannel = compilation.out.channel[subchannelId];
+      state.appendToChannel(subchannelId, subchannel.content);
+    }
+    const replacement = currentChannel in compilation.out.channel ? compilation.out.channel[currentChannel].content : "";
+    return { token, replacedBy: replacement };
+  }
+},
+              string: {
+  async detokenize({ token, state, index, compiler}) {
+    const innerCode = state.input.source.slice(...token.innerLocation);
+    const innerParameters = state.constructor.evaluateJs(`return [${innerCode}];`);
+    const targetFileBrute = innerParameters[0];
+    const content = await compiler.moduler.cloneForFile(state.input.file.path)._readPath(targetFileBrute);
+    const replacement = compiler._stringifyAsReadableJs(content);
+    return { token, replacedBy: replacement };
+  }
+},
+              plain: {
+  async detokenize({ token, state, index, compiler}) {
+    const innerCode = state.input.source.slice(...token.innerLocation);
+    const innerParameters = state.constructor.evaluateJs(`return [${innerCode}];`);
+    const targetFileBrute = innerParameters[0];
+    const replacement = await compiler.moduler.cloneForFile(state.input.file.path)._readPath(targetFileBrute);
+    return { token, replacedBy: replacement };
+  }
+},
+              template: {
+  async detokenize({ token, state, index, compiler}) {
+    const innerCode = state.input.source.slice(...token.innerLocation);
+    const innerParameters = state.constructor.evaluateJs(`return [${innerCode}];`);
+    const targetFileBrute = innerParameters[0];
+    let replacement = "";
+    let templateSource = null;
+    Step_1_renderizar_plantilla: {
+      const subcompiler = compiler.cloneForFile(state.input.file.path);
+      Compilar_plantilla: {
+        const templateCompilation = await subcompiler._compileTemplateFile(targetFileBrute, innerParameters[1]);
+        // @ATENCION: solo se transmite el canal activo original:
+        templateSource = templateCompilation.out.channel[state.memory.fileChannel].content;
+      }
+      Compilar_fuente_resultante: {
+        const compilation = await subcompiler._compileSource(templateSource, state.input.file.path);
+        replacement = compilation.out.channel[state.memory.fileChannel].content;
+      }
+    }
+    return { token, replacedBy: replacement };
+  }
+},
+              action: {
+  async detokenize({ token, state, index, compiler}) {
+    const innerCode = state.input.source.slice(...token.innerLocation);
+    const innerParameters = state.constructor.evaluateJs(`return [${innerCode}];`);
+    const targetFileBrute = innerParameters[0];
+    let replacement = "";
+    Aqui_habria_otra_operacion_para_averiguar_el_replacement: {
+      // const compilation = await compiler.cloneForFile(state.input.file.path)._compile(targetFileBrute);
+      // const replacement = compilation.out.channel[state.memory.fileChannel].content;
+    }
+    return { token, replacedBy: replacement };
+  }
+},
+              module: {
+  async detokenize(context) {
+    const { token, state, index, compiler} = context;
+    const innerCode = state.input.source.slice(...token.innerLocation);
+    const innerParameters = state.constructor.evaluateJs(`return [${innerCode}];`);
+    const targetFileBrute = innerParameters[0];
+    $moduler.assert(!targetFileBrute.startsWith("."), `Instruction «$compiler.inject.modules» does not accept relative paths due to historically demonstrated unnecessary misunderstandings`);
+    const submoduler = compiler.moduler.cloneForFile(state.input.file.path);
+    const replacement = await submoduler._readPath(targetFileBrute);
+    return { token, replacedBy: compiler._wrapAsModule(replacement, targetFileBrute) };
+  }
+},
+              modules: {
+  async detokenize(context) {
+    const { token, state, index, compiler} = context;
+    const innerCode = state.input.source.slice(...token.innerLocation);
+    const innerParameters = state.constructor.evaluateJs(`return [${innerCode}];`);
+    const targetsCollection = innerParameters[0];
+    return { token, replacedBy: await compiler._wrapAsModulesCollection(targetsCollection, state.input.file.rootpath, context) };
+  }
+},
+            },
+            "template": {
+              value: {
+  async detokenize({ token, state, index, compiler}) {
+    return { token, replacedBy: "888" };
+  }
+},
+              block: {
+  async detokenize({ token, state, index, compiler}) {
+    return { token, replacedBy: "666" };
+  }
+},
+            },
+            "form": {
+              control: {
+  async detokenize({ token, state, index, compiler}) {
+    return { token };
+  }
+},
+            },
+            "plain": {
+              undefined: {
+                detokenize({ token }) {
+                  return { token };
+                }
+              }
+            }
+          },
+          _compileTokens: async function (tokens, { options, source, file }, rootState = null) {
+            let fileExtension, state;
+            Initialize_state: {
+              fileExtension = require("path").extname(file);
+              // @IMPORTANTE!!
+              state = this._classes.CompilationState.create({
+                input: {
+                  file: {
+                    path: file,
+                    rootpath: this.moduler.rootdirOf(file),
+                  },
+                  source: source,
+                  tokens: tokens,
+                  options: options,
+                },
+                memory: {
+                  textIndex: 0,
+                  tokenization: [],
+                  fileExtension: fileExtension,
+                  fileChannel: `~${fileExtension}`,
+                  detokenization: [],
+                },
+                output: this._classes.CompilationOutput.create({
+                  channel: {},
+                }, { from: "compileTokens" }),
+              }, { from: "compileTokens" });
+              state.memory.currentChannel = state.memory.fileChannel;
+              state.output.channel[state.memory.currentChannel] = this._classes.CompilationChannel.create({
+                content: ""
+              }, {
+                from: "compileTokens"
+              });
+            }
+            Degramme_tokens:
+            for (let index = 0; index < tokens.length; index++) {
+              const token = tokens[index];
+              $moduler.assert(token.grammar in this._degrammerFor, `Missing degrammer for «${token.grammar}» grammar on «CompilerV7.prototype._compileTokens»`);
+              const degrammer = this._degrammerFor[token.grammar][token.operation];
+              const detoken = await degrammer.detokenize({ token, state, index, compiler: this, });
+              state.addDetoken({ ...detoken, token });
+            }
+            Formalize_output: {
+              for (let index = 0; index < state.memory.detokenization.length; index++) {
+                const detoken = state.memory.detokenization[index];
+                state.appendToChannel(null, typeof detoken.replacedBy === "string" ? detoken.replacedBy : source.slice(...detoken.token.outerLocation));
+              }
+            }
+            return { in: state.input, out: state.output, memory: state.memory, };
+          },
+          _compileSource: async function (source, file, options = {}, rootState = null) {
+            $moduler.assert(typeof source === "string", "Parameter «source» must be string on «CompilerV7.prototype._compileSource»");
+            $moduler.assert(typeof file === "string", "Parameter «file» must be string on «CompilerV7.prototype._compileSource»");
+            const tokens = this._parser.parse(source);
+            return await this._compileTokens(tokens, { options, source, file }, rootState);
+          },
+          _compileFile: async function (fileBrute, options = {}, rootState = null) {
+            $moduler.assert(typeof fileBrute === "string", "Parameter «file» must be string on «CompilerV7.prototype._compileFile»");
+            const file = this.moduler.normalizationOf(fileBrute);
+            const source = await require("fs").promises.readFile(file, "utf8");
+            return await this._compileSource(source, file, options, rootState);
+          },
+
+          // TEMA TEMPLATES:
+          _compileTemplateSource: async function (templateSource, file, parameters = {}, options = {}, rootState = null) {
+            $moduler.assert(typeof templateSource === "string", "Parameter «templateSource» must be string on «CompilerV7.prototype._compileTemplate»");
+            $moduler.assert(typeof file === "string", "Parameter «file» must be string on «CompilerV7.prototype._compileTemplate»");
+            let newSource = "";
+            Digest_template: {
+              const tokens = this.parseTemplate(templateSource);
+              const sourceFactorySource = this._generateTemplateFunctionSourceFromTokens(tokens, templateSource);
+              const sourceFactory = new (async function() {}.constructor)(...Object.keys(parameters), sourceFactorySource);
+              newSource = await sourceFactory(...Object.values(parameters));
+            }
+            return await this._compileSource(newSource, file, options, rootState);
+          },
+          _compileTemplateFile: async function (fileBrute, parameters = {}, options = {}, rootState = null) {
+            $moduler.assert(typeof fileBrute === "string", "Parameter «file» must be string on «CompilerV7.prototype._compileTemplateFile»");
+            $moduler.assert(typeof options === "object", "Parameter «options» must be object on «CompilerV7.prototype._compileTemplateFile»");
+            $moduler.assert(typeof rootState === "object", "Parameter «file» must be string on «CompilerV7.prototype._compileTemplateFile»");
+            const file = this.moduler.normalizationOf(fileBrute);
+            const source = await require("fs").promises.readFile(file, "utf8");
+            return await this._compileTemplateSource(source, file, parameters, options, rootState);
+          },
+          _generateTemplateFunctionSourceFromTokens(tokens, templateSource) {
+            let out = "";
+            out += "  const __output = [];\n";
+            for (const token of tokens) {
+              const [start, end] = token.innerLocation || token.outerLocation;
+              switch (token.operation) {
+                case "block": {
+                  out += templateSource.slice(start, end) + "\n";
+                  break;
+                }
+                case "value": {
+                  out += `__output.push(String(${templateSource.slice(start, end)} ?? ""));\n`;
+                  break;
+                }
+                default: {
+                  out += `__output.push(${JSON.stringify(templateSource.slice(start, end))});\n`;
+                  break;
+                }
+              }
+            }
+            out += "  return __output.join('');\n";
+            return out;
+          },
+          _wrapAsModule(source, rootpath, modulerVarname = "$moduler") {
+            return [
+              `(function({ module, exports, $localModuler }) {`,
+              `  return ${modulerVarname}.releaseFile("${rootpath}", arguments[0], (function() {`,
+              `    ${source}`,
+              `  }).call(this));`,
+              `}).call(this, ${modulerVarname}.reserveFile("${rootpath}"))`,
+            ].join("\n");
+          },
+          async _wrapAsModulesCollection(collection, rootpath, context, modulerVarname = "$moduler") {
+            const { compiler, state } = context;
+            const submoduler = compiler.moduler.cloneForFile(state.input.file.path);
+            let out = "";
+            if(Array.isArray(collection)) {
+              for(let index=0; index<collection.length; index++) {
+                const file = collection[index];
+                if(index !== 0) out += ",\n";
+                const content = await submoduler._readPath(file);
+                out += this._wrapAsModule(content, rootpath, context, modulerVarname);
+              }
+              out = `Promise.all([\n${out}\n])`;
+            } else if(typeof collection === "object") {
+              for(let prop in collection) {
+                const file = collection[index];
+                if(index !== 0) out += ",\n";
+                const content = await submoduler._readPath(file);
+                out += `  ${prop}: ${this._wrapAsModule(content, rootpath, context, modulerVarname)}`;
+              }
+              out = `Promise.fromObject({ \n${out}\n })`;
+            } else throw new Error("Parameter «collection» must be array or object on syntax «$compiler.inject.modules»");
+            return out;
+          },
+          _stringifyAsReadableJs(text) {
+            let out = "";
+            const lines = text.split("\n");
+            for(let index=0; index<lines.length; index++) {
+              const line = lines[index];
+              if(index !== 0) out += "\n  + ";
+              out += JSON.stringify(line + "\n");
+            }
+            return out;
+          },
+
+          ///////////////////////////
+          // COMPILERV7 PUBLIC API //
+          ///////////////////////////
+
+          cloneForFile(targetFile) {
+            return new this.constructor({ moduler: $moduler.cloneForFile(targetFile), });
+          },
+          cloneForDirectory(targetFile) {
+            return new this.constructor({ moduler: $moduler.cloneForFile(require("path").dirname(targetFile)), });
+          },
+          parse(text, options = {}) {
+            return this._parser.parse(text, { ...options, startRule: "cv7_main_language", });
+          },
+          parseTemplate(text, options = {}) {
+            return this._parser.parse(text, { ...options, startRule: "cv7_templates_language", });
+          },
+          parseForm(text, options = {}) {
+            return this._parser.parse(text, { ...options, startRule: "cv7_forms_language", });
+          },
+          compile(...args) {
+            return this._compileFile(...args);
+          },
+          compileSource(...args) {
+            return this._compileSource(...args);
+          },
+          compileTemplate(...args) {
+            return this._compileTemplateFile(...args);
+          },
+          compileTemplateSource(...args) {
+            return this._compileTemplateSource(...args);
+          },
+
+        },
+      }
+    ], this);
+  }
+
+  constructor(defaultOptions = {}, defaultSettings = {}) {
+    Object.assign(this, {}, defaultOptions);
+  }
+
+};
+});

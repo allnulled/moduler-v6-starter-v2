@@ -3,14 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>allnulled | apps</title>
+    <title>allnulled | web applications</title>
 </head>
 <body>
+    <h2>Linkografía</h2>
+    <h4>Proyectos para usuario</h4>
+    <ol class="projects_list">
+        <li>
+            <div><a href="./dist/www/apps/filesystem-ui/index.html">FileSystemUI</a></div>
+            <ol class="group_1">
+                <li>Es una aplicación web dedicada a un sistema de ficheros.</li>
+                <li>Este sistema de ficheros es compartido por las demás aplicaciones, por lo cual si se rompe alguna cosa de otra aplicación por corrupción de la base de datos, siempre puedes venir aquí y arreglarlo. </li>
+                <li>Te permite acceder, modificar, eliminar, o incluso extender y ejecutar su js.</li>
+            </ol>
+        </li>
+        <li>
+            <div><a href="./dist/www/apps/calisthenically/index.html">Calisthenically</a></div>
+            <ol class="group_1">
+                <li>Es una aplicación web dedicada a la calistenia.</li>
+                <li>Los datos se basarán en el FileSystemUI.</li>
+            </ol>
+        </li>
+    </ol>
+    <h4>Proyectos para desarrollo</h4>
+    <ol class="projects_list">
+        <li>
+            <div><a href="https://github.com/allnulled">Repositorios de allnulled</a></div>
+            <ol class="group_1">
+                <li>Donde se guardan los proyectos y código.</li>
+            </ol>
+        </li>
+    </ol>
     <link rel="stylesheet" href="./index.dist.css" />
+    <script src="./dist/www/external/Vue2/vue2.dist.js"></script>
     <script src="./dist/www/external/ModulerV6/moduler-v6.dist.js"></script>
-    <script data-global-injection-id="ModulerV6 rootdir and basedir fix">
-        $moduler.rootdir = $moduler.basedir = window.location.href;
-    </script>
+    <script data-global-injection-id="ModulerV6 rootdir and basedir fix">$moduler.rootdir = $moduler.basedir = window.location.href;</script>
     <script src="./index.dist.js"></script>
 </body>
 </html>

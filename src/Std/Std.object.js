@@ -233,7 +233,8 @@
   }
 
   Wave_23_Communications: {
-    $compiler.inject.source("./apis/communication/api.js");
+    // $ compiler.inject.source("./apis/communication/api.js");
+    Std.all.DevServer = Std.classes.DevServer = $compiler.inject.source("./apis/communication/DevServer/DevServer.class.js");
   }
 
   Wave_95_Application_starter: {
@@ -241,7 +242,7 @@
     Std.all.FixedArea = Std.views.FixedArea = $compiler.inject.source("./apis/application/FixedArea/FixedArea.object.js");
     Std.all.FixedPanel = Std.views.FixedPanel = $compiler.inject.source("./apis/application/FixedPanel/FixedPanel.object.js");
     Std.all.FixedPanels = Std.views.FixedPanels = $compiler.inject.source("./apis/application/FixedPanels/FixedPanels.object.js");
-    Std.all.MainApplication = Std.views.MainApplication = $compiler.inject.source("./apis/application/MainApplication/MainApplication.object.js");
+    Std.all.StdAppType1 = Std.views.StdAppType1 = $compiler.inject.source("./apis/application/StdAppType1/StdAppType1.object.js");
     Std.all.ApplicationStarter = Std.classes.ApplicationStarter = $compiler.inject.source("./apis/application/ApplicationStarter/ApplicationStarter.class.js");
   }
 

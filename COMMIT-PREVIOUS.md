@@ -1,1 +1,1 @@
-sip.
+especificado settings y compile github pages docs folder, probando sistema landing y de rutas.

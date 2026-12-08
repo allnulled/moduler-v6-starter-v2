@@ -1,7 +1,7 @@
 module.exports = async function compileCommand({ parameters, SecureCompiler }) {
   
   // Get current version:
-  const CompilerV7 = await $moduler.import("@/dist/www/external/CompilerV7/compiler-v7.dist.js");
+  const CompilerV7 = await $moduler.import("@/dist/www/external/CompilerV7/compiler-v7.dist.safe-backup.001.js");
 
   const {
     Printer,
@@ -30,7 +30,7 @@ module.exports = async function compileCommand({ parameters, SecureCompiler }) {
     $moduler.assert(typeof target.output === "string", "Target requires output as string");
     const targetPath = $moduler._joinPaths([target.output, target.name + ".js"]);
 
-    Esto_es_mierda_para_parchear_que_el_devtooling_esta_en_desarrollo_tambien: {
+    Esto_es_caca_para_parchear_que_el_devtooling_esta_en_desarrollo_tambien: {
       if(target.isCompilationTool) {
         const content1 = await require("fs").promises.readFile($moduler.normalizationOf(target.input));
         const content2 = await SecureCompiler.resolveInjections(target.input, $moduler.rootdir);

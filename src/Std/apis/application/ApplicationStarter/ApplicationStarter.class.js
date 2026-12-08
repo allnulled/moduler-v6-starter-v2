@@ -1,14 +1,10 @@
 class ApplicationStarter {
-  
+  static globalFactory = Std.views.StdAppType1;
   static globalApplication = null;
-
-  static globalFactory = Std.views.MainApplication;
-
   static events = {
-    onStarted: new Std.classes.UniqueEvent("Std.views.MainApplication.static.events.onStarted"),
+    onStarted: new Std.classes.UniqueEvent("Std.classes.ApplicationStarter.events.onStarted"),
   };
-
-  static start() {
+  static start(targetElement = "#app") {
     $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.classes.ApplicationStarter.start"});
     $moduler.assert(typeof Std.objects.GlobalApplication === "undefined", "Method «ApplicationStarter.start» can only be called once in a runtime but object «Std.objects.GlobalApplication» is already set");
     let promise, resolve, reject;
@@ -28,6 +24,7 @@ class ApplicationStarter {
     }
     Register_application_events_for_onStarted: {
       this.events.onStarted.addTrigger(parameters => {
+        console.log("[*] Application started successfully.");
       });
       this.events.onStarted.addTrigger(async function (parameters) {
         Resolve_method_promise: {
@@ -46,11 +43,10 @@ class ApplicationStarter {
       });
     }
     Mount_vue2_application: {
-      this.globalApplication.$mount("#app");
+      this.globalApplication.$mount(targetElement);
     }
     Return_promise_for_when_started: {
       return promise;
     }
   }
-
 }

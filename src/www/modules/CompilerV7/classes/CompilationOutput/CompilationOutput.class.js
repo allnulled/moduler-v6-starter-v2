@@ -13,9 +13,11 @@ class CompilationOutput {
             return require("fs").promises.writeFile($moduler.normalizationOf(fileBrute), this.channel[id].content, "utf8");
           },
           toDirectory(dir, filenameBrute) {
+            $moduler.assert(typeof dir === "string", "Method «CompilationOutput.prototype.toDirectory» requires arguments[0] to be string with the directory to write the output to.");
+            $moduler.assert(typeof filenameBrute === "string", "Method «CompilationOutput.prototype.toDirectory» requires arguments[1] to be string with the name of the file for default channels.");
             const fs = require("fs");
             const filename = filenameBrute.replace(/\.js$/g, "");
-            const filenames = Object.keys(this.channel).filter(id => id.startsWith("~."));
+            const filenames = Object.keys(this.channel);
             const files = [];
             const promises = filenames.reduce((out, id) => {
               const filepathBrute = $moduler._joinPaths([dir, id.replace("~", filename)])

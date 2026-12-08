@@ -1,0 +1,67 @@
+@font-face {
+    font-family: TheGoodMonolith;
+    src: url("./dist/www/assets/fonts/TheGoodMonolith/TheGoodMonolith.ttf");
+}
+
+ol, ul {
+    margin: 0px;
+    padding: 0px;
+    padding-left: 22px;
+}
+
+html {
+    background-color: #99977a;
+    font-family: TheGoodMonolith;
+    font-size: 16px;
+    color: #fff;
+    text-shadow: 1px 1px 1px rgb(1, 10, 52);
+    font-weight: bold
+}
+
+a {
+    text-decoration: none;
+    color: rgb(122, 122, 199);
+}
+
+a:hover {
+    color: rgb(75, 75, 133);
+}
+
+a:visited {
+    color: rgb(46, 46, 65);
+}
+
+h4 {
+    font-size: 1.2em;
+    text-decoration: underline;
+}
+
+.group_1 {
+    font-size: 12px;
+    color: rgb(28, 69, 31);
+    text-shadow: none;
+
+    background-color: rgb(89, 89, 162, 0.7);
+    color: white;
+    border: 1px solid white;
+    box-shadow: 0 0 4px black;
+    border-radius: 3pt;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.projects_list {}
+.projects_list > li {
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+.projects_list > li > ol {
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+.projects_list > li > ol > li {
+    margin-top: 8px;
+}
+.projects_list > li > ol > li:first-child {
+    margin-top: 0px;
+}

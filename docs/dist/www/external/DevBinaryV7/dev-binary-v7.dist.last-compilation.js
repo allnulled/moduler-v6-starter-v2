@@ -19,7 +19,7 @@ module.exports = $moduler.import([
   return null;
 },
   };
-  static loop (optionsBrute = {}) {
+  static async loop (optionsBrute = {}) {
   let options;
   const [info, silent] = Std.classes.AnsiProfiles.as(["info","silent"]);
   Define_options: {
@@ -33,11 +33,10 @@ module.exports = $moduler.import([
       }],
       // Server options:
       port: 4004,
-      staticDirectory: "dist/www",
-      staticUrlPrefix: "/",
-      socketEvent: "filetouch",
-      socketPayload: false,
-      onStart: null,
+      staticDirectory: "@/dist/www",
+      staticSlug: "/docs",
+      socketsPath: "/socket/entry",
+      // @OK:
       onBeforeChange: null,
       onAfterChange: null,
     }, optionsBrute);
@@ -48,16 +47,30 @@ module.exports = $moduler.import([
   }
   Start_watcher: {
     info.print("[*] DevBinaryV7 looping on: " + options.target);
-    const watcher = require("chokidar").watch(options.target);
-    watcher.on("change", async (file) => {
-      await Std.functions.triggerMethodIfExists(options, "onBeforeChange", { file, options, });
-      await this.touch(file, options);
-      await Std.functions.triggerMethodIfExists(options, "onAfterChange", { file, options, });
-    });
-    return { watcher };
+    let ServerMetadata, Watcher;
+    let Server, SocketServer, Application, Decorators, Settings;
+    let Output;
+    Setup_server: {
+      ServerMetadata = await Std.classes.DevServer.start();
+      ({ Server, SocketServer, Application, Decorators, Settings } = ServerMetadata);
+    }
+    Setup_watcher: {
+      Watcher = require("chokidar").watch(options.target);
+      Watcher.on("change", async (file) => {
+        await Std.functions.triggerMethodIfExists(options, "onBeforeChange", { file, options, });
+        await this.touch(file, options, {
+          by: "DevBinary.loop",
+          forLoop: Output,
+          event: { file },
+        });
+        await Std.functions.triggerMethodIfExists(options, "onAfterChange", { file, options, });
+      });
+    }
+    Output = { Watcher, ...ServerMetadata };
+    return Output;
   }
 }
-  static async touch (file, options) {
+  static async touch (file, options, context = {}) {
   let out = [];
   const picomatch = require("picomatch");
   const rootFile = $moduler.rootdirOf(file);
@@ -87,7 +100,7 @@ module.exports = $moduler.import([
     if(!picomatch.isMatch(rootFile, ...(reactor.from ? [reactor.from] : []))) {
       continue Iterating_reactors;
     }
-    let result = reactor.do(file, options);
+    let result = reactor.do(file, options, context);
     if(reactor.isAsync) {
       result = await result;
     }

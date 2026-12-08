@@ -1,5 +1,5 @@
 class CompilationState {
-  
+
   static {
     $moduler.toolkit.makeClass([
       {
@@ -23,6 +23,18 @@ class CompilationState {
             this.memory.textIndex = detoken.token.outerLocation[1];
           },
           appendToChannel(idBrute = null, text) {
+            const id = idBrute || this.memory.currentChannel;
+            const channel = this.output.channel;
+            // @CUIDADO!!! Aquí se crea un nuevo Channel
+            channel[id] = channel[id] || CompilerV7.prototype._classes.CompilationChannel.create({
+              content: ""
+            }, {
+              from: "CompilationState.prototype.appendToChannel"
+            });
+            // { content: "" };
+            channel[id].content += text;
+          },
+          appendToChannel_beforeChatgpt(idBrute = null, text) {
             let id, channel, content;
             Initialize_channel_and_content: {
               id = idBrute || this.memory.currentChannel;

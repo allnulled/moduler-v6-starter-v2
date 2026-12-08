@@ -28,11 +28,13 @@ module.exports = async function dev_run_main (args = process.argv) {
     commandPath = `${__dirname}/runnable/${command.join("/")}/command.js`;
   }
 
-  Fetch_preloads: {
+  CARGA_PROBLEMATICA_CUIDADIO: {
     require(`${__dirname}/../dist/www/external/ModulerV6/moduler-v6.dist.js`);
     // Std_ = await require(`${__dirname}/../dist/www/external/Std/std-v2.dist.secure-backup.js`);
     // Std_ = await require(`${__dirname}/../dist/www/external/Std/std-v2.dist.backup-2026-10-22.23-12.js`);
-    Std_ = await require(`${__dirname}/../dist/www/external/Std/std-v2.dist.last-backup.js`);
+    // Std_ = await require(`${__dirname}/../dist/www/external/Std/std-v2.dist.last-backup.js`);
+    Std_ = await require(`${__dirname}/../docs/dist/www/external/Std/std-v2.dist.safe-backup.2026-11-07.09-57-000.js`);
+    Std_ = await require(`${__dirname}/../dist/www/external/Std/std-v2.dist.js`);
     CompilerV7 = await require(`${__dirname}/../dist/www/external/CompilerV7/compiler-v7.dist.last-backup.js`)
     DevBinaryV7 = await require(`${__dirname}/../dist/www/external/DevBinaryV7/dev-binary-v7.dist.last-backup.js`)
     utils = await require(`${__dirname}/runnable/utils/all.js`);

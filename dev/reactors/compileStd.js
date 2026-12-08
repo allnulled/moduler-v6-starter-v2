@@ -10,6 +10,7 @@ if (secureBoot) {
       compilation = await CompilerV7.compile("@/src/Std/Std.entry.js");
     }
     Output: {
+      console.log(compilation);
       outputation = await compilation.out.toDirectory("dist/www/external/Std", "std-v2.dist");
     }
     AnsiProfiles.as("silent").print(`[*] Std was compiled at: @/dist/www/external/Std/std-v2.dist.js`);

@@ -15,6 +15,8 @@ module.exports = globalThis.Std || $moduler.export("#Std", [], async function([]
    *    - ./Std.object.js
    * 
    */
+  /*$compiler.inject.source("@/src/Std/Std.md")*/
+  /*$compiler.inject.source("@/src/Std/Std.css")*/
   const [peggyjs, picomatch] = await Promise.all([
     $compiler.inject.module("@/src/www/external/pegjs/peggyjs.object.js"),
     $compiler.inject.module("@/src/external/picomatch/picomatch.entry.js"),

@@ -1,4 +1,4 @@
-static async touch (file, options) {
+static async touch (file, options, context = {}) {
   let out = [];
   const picomatch = require("picomatch");
   const rootFile = $moduler.rootdirOf(file);
@@ -28,7 +28,7 @@ static async touch (file, options) {
     if(!picomatch.isMatch(rootFile, ...(reactor.from ? [reactor.from] : []))) {
       continue Iterating_reactors;
     }
-    let result = reactor.do(file, options);
+    let result = reactor.do(file, options, context);
     if(reactor.isAsync) {
       result = await result;
     }

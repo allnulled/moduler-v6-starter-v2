@@ -31,6 +31,7 @@ class CompilerV7 {
           _parser: $compiler.inject.source("@/src/www/modules/CompilerV7/Parser/CompilerV7Parser.object.js"),
           _classes: {
             CompilationOutput: $compiler.inject.source("@/src/www/modules/CompilerV7/classes/CompilationOutput/CompilationOutput.class.js"),
+            CompilationChannel: $compiler.inject.source("@/src/www/modules/CompilerV7/classes/CompilationChannel/CompilationChannel.class.js"),
             CompilationState: $compiler.inject.source("@/src/www/modules/CompilerV7/classes/CompilationState/CompilationState.class.js"),
           },
           _degrammerFor: {
@@ -62,6 +63,7 @@ class CompilerV7 {
             let fileExtension, state;
             Initialize_state: {
               fileExtension = require("path").extname(file);
+              // @IMPORTANTE!!
               state = this._classes.CompilationState.create({
                 input: {
                   file: {
@@ -84,7 +86,11 @@ class CompilerV7 {
                 }, { from: "compileTokens" }),
               }, { from: "compileTokens" });
               state.memory.currentChannel = state.memory.fileChannel;
-              state.output.channel[state.memory.currentChannel] = { content: "" };
+              state.output.channel[state.memory.currentChannel] = this._classes.CompilationChannel.create({
+                content: ""
+              }, {
+                from: "compileTokens"
+              });
             }
             Degramme_tokens:
             for (let index = 0; index < tokens.length; index++) {
@@ -97,7 +103,7 @@ class CompilerV7 {
             Formalize_output: {
               for (let index = 0; index < state.memory.detokenization.length; index++) {
                 const detoken = state.memory.detokenization[index];
-                state.appendToChannel(null, detoken.replacedBy || source.slice(...detoken.token.outerLocation));
+                state.appendToChannel(null, typeof detoken.replacedBy === "string" ? detoken.replacedBy : source.slice(...detoken.token.outerLocation));
               }
             }
             return { in: state.input, out: state.output, memory: state.memory, };
