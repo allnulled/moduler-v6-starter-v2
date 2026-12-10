@@ -132,9 +132,9 @@ Std.classes.ViewsRegistry.set("DialogsPort", {
         } else throw new Error(`Parameter «config.visibility» must be string with «default|maximized|minimized» but «${config.size}» was found instead on «DialogsPort.prototype.synchronizeDialogBoundaries»`);
       }
     },
-    async answer(config) {
+    async answer(config, ...others) {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogsPort.methods.answer" });
-      const { promise } = await this.open(config);
+      const { promise } = await this.open(config, ...others);
       return await promise;
     },
     synchronizeThreads(thread = this.$locals.thread, collectedBrute = null) {

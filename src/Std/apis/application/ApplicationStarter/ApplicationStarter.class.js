@@ -4,7 +4,7 @@ class ApplicationStarter {
   static events = {
     onStarted: new Std.classes.UniqueEvent("Std.classes.ApplicationStarter.events.onStarted"),
   };
-  static start(targetElement = "#app") {
+  static start(targetElement = "#app", innerContent = "") {
     $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.classes.ApplicationStarter.start"});
     $moduler.assert(typeof Std.objects.GlobalApplication === "undefined", "Method «ApplicationStarter.start» can only be called once in a runtime but object «Std.objects.GlobalApplication» is already set");
     let promise, resolve, reject;
@@ -20,7 +20,9 @@ class ApplicationStarter {
     }
     Define_vue2_application: {
       $moduler.assert(!Std.objects.GlobalApplication, "ApplicationStarter.start can only be called once in a runtime");
-      Std.objects.GlobalApplication = this.globalApplication = new Std.externals.Vue2(this.globalFactory);
+      Std.objects.GlobalApplication = this.globalApplication = new Std.externals.Vue2(innerContent ? {
+        render: h => h(this.globalFactory, [ h("span", innerContent) ]),
+      } : this.globalFactory);
     }
     Register_application_events_for_onStarted: {
       this.events.onStarted.addTrigger(parameters => {

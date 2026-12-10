@@ -1,4 +1,10 @@
+:root {
+    --height_of_dialog_topbar_button: 14px;
+}
+
 .DialogView {
+    font-family: Arial;
+    font-size: 12px;
     position: fixed;
     /*border: var(--border_dark_concept_2);*/
     border: 1px solid #514c4c;
@@ -31,8 +37,10 @@
     border-bottom: var(--border_dark_concept_1);
     align-items: center;
     background: transparent;
+    background: rgba(0,0,0,0.6);
     color: black;
     user-select: none;
+    min-height: 20px;
 }
 .DialogView .dialog_title {
     flex: 100;
@@ -55,7 +63,7 @@
     flex: 1;
     display: flex;
     flex-direction: row;
-    padding: 4px;
+    padding: 1px;
     gap: 5px;
 }
 
@@ -68,12 +76,14 @@
 }
 .DialogView.is_focused .dialog_topbar_button {
     background-color: rgba(255,255,255,1);
+    width: var(--height_of_dialog_topbar_button);
+    height: var(--height_of_dialog_topbar_button);
 }
 .DialogView .dialog_topbar_button:hover {
     
 }
 .DialogView .dialog_body {
-    padding: 2px;
+    padding: 0px;
     background-color: var(--grey98);
     background: transparent;
     flex: 1;
@@ -97,6 +107,21 @@
     display: flex;
     justify-content: center;
     align-items: center;
+}
+.DialogView .dialog_body.is_absolute {
+    overflow: hidden;
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+.DialogView .dialog_body.is_absolute > div {
+    display: block;
+    position: absolute;
+    top: 0px;
+    bottom: 0px;
+    left: 0px;
+    right: 0px;
 }
 .DialogView .dialog_footer {
     background: transparent;

@@ -37,6 +37,7 @@ class IdbFilesystem {
       request.onerror = () => reject(request.error);
     });
     this.crud = new Std.classes.IdbCrud(this.db);
+    return this;
   }
 
   async unmount() {
@@ -61,6 +62,7 @@ class IdbFilesystem {
       path: file,
       type: "file",
       content,
+      last_modification: Std.classes.DateFormatter.formatDate(new Date(), { format: "YYYY/MM/dd hh:mm" }),
     });
   }
 
@@ -77,9 +79,12 @@ class IdbFilesystem {
     return !!entry && entry.type === "file";
   }
 
-  async readDirectory(dir) {
+  async readDirectory(dir = null, fullInfo = false) {
     const entries = await this.crud.getAll("files");
-    const nodes = entries.filter((entry) => {
+    if(entries.length === 0) return entries;
+    const filterFunction = dir === null ? (entry) => {
+      return !entry.path.includes("/");
+    } : (entry) => {
       const isSubdir = entry.path.startsWith(dir + "/");
       if (!isSubdir) return false;
       const extraPath = entry.path.replace(dir + "/", "");
@@ -88,11 +93,12 @@ class IdbFilesystem {
       const isItself = extraPath.length === 0;
       if (isItself) return false;
       return isSubdir && isImmediate && !isItself;
-    }).map(entry => this.basenameOf(entry.path));
+    };
+    const nodes = entries.filter(filterFunction);
     if ((nodes.length === 0) && (!await this.hasDirectory(dir))) {
       throw new Error(`IdbFilesystem.prototype.readDirectory cannot read directory because does not exist: ${dir}`);
     }
-    return nodes;
+    return fullInfo ? nodes : nodes.map(entry => this.basenameOf(entry.path));
   }
 
   async writeDirectory(dir) {
@@ -100,6 +106,7 @@ class IdbFilesystem {
     await this.crud.put("files", {
       path: dir,
       type: "directory",
+      last_modification: Std.classes.DateFormatter.formatDate(new Date(), { format: "YYYY/MM/dd hh:mm" }),
     });
   }
 
@@ -172,6 +179,13 @@ class IdbFilesystem {
     await this.copyDirectory(src, dst);
     await this.deleteDirectory(src);
     return true;
+  }
+
+  static {
+    this.globalInstance = this.$ = Std.objects.Idbfs = this.new;
+    if(Std.classes.Environmenter.isBrowser) {
+      this.onGloballyMounted = this.globalInstance.mount();
+    }
   }
 
 }

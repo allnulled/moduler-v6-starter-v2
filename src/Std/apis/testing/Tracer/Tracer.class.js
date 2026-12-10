@@ -7,6 +7,6 @@ class Tracer {
   }
   static globalInstance = this.$ = Std.objects.GlobalTracer = this.new.config({
     id: "main",
-    isTracing: false,
+    isTracing: true,
   });
 }

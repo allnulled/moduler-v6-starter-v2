@@ -31,6 +31,10 @@ Std.classes.ViewsRegistry.set("DialogView", {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogView.methods.openSubdialog" });
       return this.$locals.port.open(dialogData, this.thread);
     },
+    answerSubdialog(dialogData) {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogView.methods.answerSubdialog" });
+      return this.$locals.port.answer(dialogData, this.thread);
+    },
     focusMe(event) {
       if (this.$locals.port.isLastFocusedDialog(this)) return -1;
       if (event?.target.classList.contains("unfocusable")) return -2;
@@ -233,16 +237,38 @@ Std.classes.ViewsRegistry.set("DialogView", {
         }]);
       }
     },
+    getFocusFallback() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogView.methods.getFocusFallback" });
+      console.log("getFocusFallback debugging:");
+      if(this.thread.parent === Std.objects.GlobalThread) {
+        console.log("returns by 1");
+        return { commit: Std.functions.noop, };
+      }
+      const parentThread = this.thread.parent;
+      const matches = Std.classes.Dialogs.find(it => it.thread === parentThread);
+      if(!matches?.length) {
+        console.log("returns by 2");
+        return { commit: Std.functions.noop, };
+      }
+      const [parentDialog] = matches;
+      console.log("ok 3");
+      return { commit: () => parentDialog.focusMe() };
+    },
     accept(...args) {
-      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogView.methods.close" });
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogView.methods.accept" });
+      const focusFallback = this.getFocusFallback();
       this.thread.close();
       this.$locals.resolvable.resolve(args.length !== 0 ? args[0] : true);
+      focusFallback.commit();
       // @DONT: this.refreshPort();
     },
     close() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogView.methods.close" });
+      const focusFallback = this.getFocusFallback();
       this.thread.close();
       this.$locals.resolvable.resolve(null);
+      console.log()
+      focusFallback.commit();
       // @DONT: this.refreshPort();
     },
     refreshPort() {
@@ -283,8 +309,10 @@ Std.classes.ViewsRegistry.set("DialogView", {
           css += "is_scrollable";
         } else if (this.thread.layout === "centered") {
           css += "is_centered";
+        } else if (this.thread.layout === "absolute") {
+          css += "is_absolute" ;
         } else {
-          css += "is_scrollable";
+          css += `is_${this.thread.layout}`;
         }
       }
       return css;
@@ -306,7 +334,8 @@ Std.classes.ViewsRegistry.set("DialogView", {
     },
     layouts: {
       SCROLLABLE: "scrollable",
-      CENTER: "center",
+      CENTERED: "centered",
+      ABSOLUTE: "absolute",
     },
     buttons: {
       ACCEPT: [{

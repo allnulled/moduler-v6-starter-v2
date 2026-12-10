@@ -117,6 +117,20 @@
 .left_auto { left: auto; }
 .right_auto { right: auto; }
 
+/* GRID LAYOUT */
+
+.display_grid { display: grid; }
+
+/*
+
+CHULETA PARA STYLE: https://grid.malven.co/
+
+grid-template-columns: px | minmax() | fr | % | auto * number of rows | repeat(iterations, value)
+grid-template-rows: px | minmax() | fr | % | auto * number of rows | repeat(iterations, value)
+grid-row-gap: 
+grid-column-gap: 
+just: 
+
 /* SCROLLBARS */
 
 /* ------------------------------------------------------------
@@ -185,9 +199,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 12px;
-    min-height: 12px;
-    padding: 3px;
+    min-width: auto;
+    min-height: auto;
+    width: auto;
+    height: auto;
     background-color: var(--grey78);
     border: 1px solid transparent;
     border: 1px solid var(--grey53);
@@ -258,6 +273,12 @@
     border: 1px solid transparent;
 }
 
+/* BORDER */
+
+.border_radius_0 { border-radius: 0pt; }
+.border_none { border: none; }
+.border_transparent { border: 1px solid transparent; }
+
 /* TEXT */
 
 .text_align_left { text-align: left; }
@@ -267,6 +288,7 @@
 .nowrap { white-space: nowrap; }
 
 /* FLEX ASPECTS */
+
 .flex_align_start { align-items: start; }
 .flex_align_center { align-items: center; }
 .flex_align_end { align-items: end; }
@@ -280,30 +302,17 @@
     border-bottom: var(--border_light_concept_1);
 }
 
+/* WIDTH AND HEIGHT */
+
+.width_100 { width: 100%; }
+.width_auto { width: auto; }
+.height_100 { height: 100%; }
+.height_auto { height: auto; }
+
 /* FONT ASPECTS */
 
 .monospace { font-family: monospace; }
-
-/* INPUTS & TEXTAREAS */
-
-input {
-    height: 26px;
-    min-height: 26px;
-}
-
-input, textarea {
-    font-size: 10px;
-    border-radius: 3pt;
-    border: var(--border_dark_concept_1);
-    width: 100%;
-    box-sizing: border-box;
-    background-color: rgba(255,255,255,0.4);
-}
-
-textarea {
-    resize: vertical;
-    min-height: 210px;
-}
+.font_arial { font-family: Arial; }
 
 /* COMMON STATES */
 

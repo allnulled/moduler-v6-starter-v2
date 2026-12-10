@@ -1,0 +1,31 @@
+<div class="FilesystemButtonsArea View" :class="'orientation_' + orientation">
+    <div class="buttons_area" v-if="$locals.headConditions && $locals.tailConditions">
+        <div class="area_start">
+            <template v-for="button, buttonIndex in $locals.head">
+                <div class="button normal filesystem_util_button"
+                    v-if="$locals.headConditions && $locals.headConditions[buttonIndex]"
+                    v-bind:key="'head_button_' + buttonIndex"
+                    v-on:click="() => button.click()">
+                    <template v-if="button.text">{{ button.text }}</template>
+                    <template v-else-if="button.icon">
+                        <Icon :of="button.icon" />
+                    </template>
+                </div>
+            </template>
+        </div>
+        <div class="area_center"></div>
+        <div class="area_end">
+            <template v-for="button, buttonIndex in $locals.tail">
+                <div class="button normal filesystem_util_button"
+                    v-if="$locals.tailConditions && $locals.tailConditions[buttonIndex]"
+                    v-bind:key="'tail_button_' + buttonIndex"
+                    v-on:click="() => button.click()">
+                    <template v-if="button.text">{{ button.text }}</template>
+                    <template v-else-if="button.icon">
+                        <Icon :of="button.icon" />
+                    </template>
+                </div>
+            </template>
+        </div>
+    </div>
+</div>

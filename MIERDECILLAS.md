@@ -12,7 +12,7 @@
       - { dev/test, modules, types } sí se necesitan
 1.2. Pues limpiar esto, a saco.
 
-2. Lo del SecureCompiler era una improvisación in extremis, deberíamos ir guardando versiones seguras del dev tooling.
+2. Lo del SecureCompiler era una improvisación in extremis, deberíamos ir guardando versioneIs seguras del dev tooling.
 
 3. Esta cosa:
 
@@ -20,3 +20,5 @@
 3.2. de los **/*.rels.json 
 
 Todo esto fuera también.
+
+4. El foco de un subdiálogo, cuando este termina, no vuelve al diálogo padre. Es 1 línea, no sé exactly donde, pero 1 línea.

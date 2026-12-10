@@ -125,6 +125,7 @@
       if(typeof window === "undefined") break External_Vue2_js;
       if(typeof Vue2 !== "undefined") break External_Vue2_js;
       Std.externals.Vue2 = globalThis.Vue2 = $compiler.inject.plain("@/src/www/external/vue2/vue2.js");
+      $compiler.inject.source("./apis/views/directives/v-focus.directive.js");
     }
     Std.all.ViewsRegistry = Std.classes.ViewsRegistry = $compiler.inject.source("./apis/views/ViewsRegistry/ViewsRegistry.class.js");
     Std.all.ViewTraitsRegistry = Std.classes.ViewTraitsRegistry = $compiler.inject.source("./apis/views/ViewTraitsRegistry/ViewTraitsRegistry.class.js");
@@ -149,6 +150,9 @@
     Std.all.IdbCrud = Std.classes.IdbCrud = $compiler.inject.source("./apis/indexeddb/IdbCrud/IdbCrud.class.js");
     Std.all.IdbFilesystem = Std.classes.IdbFilesystem = $compiler.inject.source("./apis/files/IdbFilesystem/IdbFilesystem.class.js");
     Std.all.makeFunctionByProperties = Std.functions.makeFunctionByProperties = $compiler.inject.source("@/src/Std/apis/reflection/makeFunctionByProperties/makeFunctionByProperties.function.js");
+    Std.all.FilesystemButtonsArea = Std.views.FilesystemButtonsArea = $compiler.inject.source("./apis/files/views/FilesystemButtonsArea/FilesystemButtonsArea.object.js");
+    Std.all.FilesystemView = Std.views.FilesystemView = $compiler.inject.source("./apis/files/views/FilesystemView/FilesystemView.object.js");
+    Std.all.LocationBar = Std.views.LocationBar = $compiler.inject.source("./apis/files/views/LocationBar/LocationBar.object.js");
   }
   Wave_9_Abstractions: {
     Std.all.AbstractionUtils = Std.classes.AbstractionUtils = $compiler.inject.source("./apis/abstraction/AbstractionUtils/AbstractionUtils.class.js");

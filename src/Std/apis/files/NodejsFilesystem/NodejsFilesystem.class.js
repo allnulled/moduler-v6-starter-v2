@@ -44,9 +44,9 @@ class NodejsFilesystem {
     return require("fs").promises.lstat(file).then(stat => stat.isFile()).catch(error => false);
   }
 
-  readDirectory(dirBrute) {
-    const dir = $moduler.normalizationOf(dirBrute);
-    return require("fs").promises.readdir(dir);
+  readDirectory(dirBrute = null, fullInfo = false) {
+    const dir = dirBrute ? $moduler.normalizationOf(dirBrute) : require("path").parse(process.cwd()).root;
+    return require("fs").promises.readdir(dir, { withFileTypes: fullInfo });
   }
 
   writeDirectory(dirBrute) {

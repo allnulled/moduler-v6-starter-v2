@@ -45,6 +45,12 @@ module.exports = function (file, options) {
     from: "@/src/www/modules/DevBinaryV7/**/*.js",
     do: (file) => DevBinaryV7.requireFresh(pathOf.compileDevBinaryV7)(file, getContext(file)),
   }, {
+    from: "@/src/www/apps/calisthenically/**/*.{html,css,js}",
+    do: (file, options, context) => DevBinaryV7.requireFresh(pathOf.distributeAppOfCalisthenically)(file, getContext(file))
+  }, {
+    from: "@/src/www/apps/filesystem-ui/**/*.{html,css,js}",
+    do: (file, options, context) => DevBinaryV7.requireFresh(pathOf.distributeAppOfFileSystemUI)(file, getContext(file))
+  }, {
     from: "@/**/*.run.js",
     do: async (file) => {
       try {
@@ -64,15 +70,5 @@ module.exports = function (file, options) {
   }, {
     from: "@/docs/*",
     do: (file, options, context) => DevBinaryV7.requireFresh(pathOf.refreshBrowserByDevBinaryV7)(file, getContext(file, { context })),
-  }, {
-    from: "@/src/www/apps/calisthenically/**/*.{html,css,js}",
-    do: async (file, options, context) => {
-      await DevBinaryV7.requireFresh(pathOf.distributeAppOfCalisthenically)(file, getContext(file));
-    }
-  }, {
-    from: "@/src/www/apps/filesystem-ui/**/*.{html,css,js}",
-    do: async (file, options, context) => {
-      await DevBinaryV7.requireFresh(pathOf.distributeAppOfFileSystemUI)(file, getContext(file));
-    }
   },];
 };

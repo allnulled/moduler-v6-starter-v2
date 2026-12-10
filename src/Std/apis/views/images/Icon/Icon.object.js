@@ -20,7 +20,7 @@ Std.classes.ViewsRegistry.set("Icon", {
     },
     size: {
       type: String,
-      default: "24px"
+      default: "18px"
     }
   },
   created() {

@@ -1,0 +1,29 @@
+/* GLOBAL RESET */
+
+/* PAGE */
+
+html {
+    box-sizing: border-box;
+    font-family: Arial;
+}
+
+/* INPUTS & TEXTAREAS */
+
+input, textarea {
+    font-size: 10px;
+    border-radius: 3pt;
+    border: var(--border_dark_concept_1);
+    width: 100%;
+    box-sizing: border-box;
+    background-color: rgba(255,255,255,0.4);
+    outline: none;
+}
+
+input {
+    height: 26px;
+    min-height: 26px;
+}
+
+textarea {
+    resize: vertical;
+}

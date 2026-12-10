@@ -1,1 +1,1 @@
-especificado settings y compile github pages docs folder, probando sistema landing y de rutas.
+importante featyre, compilerV7 no soportaba multicanales, ahora Std ya expulsa un js, un css y un md incluso

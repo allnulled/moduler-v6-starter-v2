@@ -1,0 +1,49 @@
+<div class="FilesystemView View" v-if="$locals.fs && $locals.locationInfo">
+    <LocationBar ref="locationBar" :filesystem-view="this" />
+    <div class="flex_row height_100">
+        <FilesystemButtonsArea class="flex_1 area_left" ref="left" side="left" orientation="vertical" :filesystem-view="this"></FilesystemButtonsArea>
+        <div class="flex_100 flex_column">
+            <FilesystemButtonsArea class="flex_1 area_top" ref="top" side="top" orientation="horizontal" :filesystem-view="this"></FilesystemButtonsArea>
+            <template v-if="$locals.locationInfo.isFile">
+                <textarea class="flex_100 editor_textarea" :value="$locals.locationInfo.content" spellcheck="false" ref="editor_textarea"></textarea>
+            </template>
+            <div class="files_container" v-else-if="$locals.locationInfo.isDirectory">
+                <div class="files_table" ref="files_table">
+                    <div class="file_row" v-on:click="goUp" v-if="$locals.location !== null">
+                        <div class="file_column file_index">0</div>
+                        <div class="file_column file_icon">
+                            📄
+                            <!--Icon of="folder" size="12px" /-->
+                        </div>
+                        <div class="file_column file_button_to_select"></div>
+                        <div class="file_column file_name">..</div>
+                        <div class="file_column file_last_modification"></div>
+                        <div class="file_column file_button_to_delete"></div>
+                    </div>
+                    <div class="file_row" v-for="file, fileIndex in $locals.locationInfo.children"
+                        v-bind:key="'fsnode_child_' + fileIndex"
+                        v-on:click="() => setLocation(file.path)">
+                        <div class="file_column file_index">{{ fileIndex + 1 }}</div>
+                        <div class="file_column file_icon">
+                            {{ file.type === "file" ? "📄" : "📁" }}
+                            <!--Icon :of="file.type === 'file' ? 'file' : 'folder'" size="12px" /-->
+                        </div>
+                        <div class="file_column file_button_to_select" v-on:click="(event) => toggleSelected(file.path, fileIndex, event)">
+                            <div class="files_table_button button_to_select"
+                                :class="$locals.selected.includes(file.path) ? 'selected' : ''"></div>
+                        </div>
+                        <div class="file_column file_name">{{ getFilenameFromPath(file.path) }}</div>
+                        <div class="file_column file_last_modification">{{ file.last_modification }}</div>
+                        <div class="file_column file_button_to_delete" v-on:click="(event) => deleteNode(file.path, file.type, event)">
+                            <div class="files_table_button button_to_delete" style="padding-bottom:2px;color:white;">
+                                <Icon of="x" size="12px" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <FilesystemButtonsArea class="flex_1 area_bottom" ref="bottom" side="bottom" orientation="horizontal" :filesystem-view="this"></FilesystemButtonsArea>
+        </div>
+        <FilesystemButtonsArea class="flex_1 area_right" ref="right" side="right" orientation="vertical" :filesystem-view="this"></FilesystemButtonsArea>
+    </div>
+</div>
