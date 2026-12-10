@@ -1,1 +1,1 @@
-importante featyre, compilerV7 no soportaba multicanales, ahora Std ya expulsa un js, un css y un md incluso
+vista de filesystem con crear editar y eliminar nodos
