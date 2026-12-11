@@ -18,6 +18,11 @@ Std.classes.ViewsRegistry.set("StdAppType1", {
         writable: true,
         value: panels,
       });
+    },
+    getEnvironmentalClasses() {
+      return {
+        is_mobile_by_initial_width: window.innerWidth <= 546,
+      };
     }
   },
 })

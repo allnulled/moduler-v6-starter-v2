@@ -1,3 +1,30 @@
+1. [x] Poner botones más grandes
+   1. [x] hacer una saga css para móvil: .application.is_mobile .button.{normal, y los que afecte}
+   2. [x] usar el environmenter para meter .is_mobile en .application
+   3. [x] a partir de ahí, buscar un theme que unifique los cambios por el aspecto .is_mobile
+      1. [x] y ahí, atacas a los botones
+      2. [x] también: inputs, filas
+2. [ ] Cambiar la distribución de los layouts de los botones
+   1. [ ] area top se superpone a left y right
+   2. [ ] area top tiene en los extremos unos togglables
+      1. [ ] cada togglable muestra/tapa el área que le pertoca: left o right
+3. [ ] Responsividad en los diálogos basada en mediaqueries
+   1. [ ] necesitamos 1 botón para izquierda y 1 para derecha y el del menú de threads
+   2. [ ] necesitamos 1 vista que muestre los diálogos por el orden en el menú de threads
+   3. [ ] yo diría que ya está
+4. [ ] Mediante los menús contextuales de los botones del rectángulo del filesystem view, funcionalidades de:
+   1. [ ] renombrar (fichero o dir)
+   2. [ ] copiar selección (fichero, dir o mixto, si hay seleccionados)
+   3. [ ] cortar selección (fichero, dir o mixto, si hay seleccionados)
+   4. [ ] pegar en directorio (si hay copiados o cortados)
+   5. [ ] limpiar portapapeles (seleccionados, copiados y cortados)
+   6. [ ] nueva carpeta (sí, repetido)
+   7. [ ] nuevo fichero (sí, repetido)
+5. [ ] Cambiar de localización el botón de salir, separarlo del de guardar: poner en barra de izquierda, arriba
+   1. [ ] poner el de guardar en barra derecha arriba (2º)
+
+----
+
 1. [ ] Botones de añadir fichero y carpeta
    1. [ ] Basados en diálogos centrados y minimalistas
    2. [ ] Que usen el v-focus (si no hay, lo haces
@@ -21,3 +48,8 @@
       1. [ ] Con transparencia, por eso
    3. [ ] Que soporte barras separadoras
    4. [ ] Que soporte especificar un icono delante
+4. [ ] Botón de menú de threads que se pueda cambiar de posición: 
+   1. [ ] ponle del 1 en cuadrado de 1 a 9
+   2. [ ] a las otras 3 esquinas: 3 7 9
+   3. [ ] y a los 4 puntos intermedios: 2 4 6 8
+   4. [ ] el 5 no porque es el único que no es borde

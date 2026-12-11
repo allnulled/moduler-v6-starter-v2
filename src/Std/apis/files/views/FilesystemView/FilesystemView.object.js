@@ -19,106 +19,31 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
       selected: [],
       buttons: {
         top: {
-          head: [],
+          head: [
+            /* @commented $compiler.inject.source("./DefaultButtons/TogglePanelLeft.js") */
+            $compiler.inject.source("./DefaultButtons/GoUp.js"),
+          ],
+          tail: [
+            $compiler.inject.source("./DefaultButtons/SaveFile.js"),
+            $compiler.inject.source("./DefaultButtons/ToggleSidebars.js"),
+            /* @commented $compiler.inject.source("./DefaultButtons/TogglePanelRight.js") */
+          ],
+        },
+        left: {
+          head: [
+            
+          ],
+          tail: [],
+        },
+        right: {
+          head: [
+            $compiler.inject.source("./DefaultButtons/NewFile.js"),
+            $compiler.inject.source("./DefaultButtons/NewFolder.js"),
+          ],
           tail: [],
         },
         bottom: {
           head: [],
-          tail: [],
-        },
-        left: {
-          head: [],
-          tail: [],
-        },
-        right: {
-          head: [{
-            condition: function(fsview) {
-              return true;
-            },
-            icon: "menu",
-            click: Std.functions.noop,
-          }, {
-            condition: function(fsview) {
-              return fsview.$locals.locationInfo.isDirectory;
-            },
-            icon: "file-plus-corner",
-            click: async () => {
-              const filename = await Std.classes.Dialogs.findByElement(this.$el).answerSubdialog({
-                title: "Nuevo fichero",
-                template: `<div class="pad_2">
-                  <div>Nombre del nuevo fichero:</div>
-                  <input
-                    type="text"
-                    v-model="name"
-                    v-focus
-                    v-on:keydown.enter="() => $std.views.DialogView.static.findDialogFrom($el).accept(name)"
-                    v-on:keydown.esc="() => $std.views.DialogView.static.findDialogFrom($el).close()"
-                  />
-                  <div>Recuerda que estás en el directorio:</div>
-                  <input type="text" :value="currentDir" disabled="true" />
-                </div>`,
-                data: {
-                  name: "",
-                  currentDir: this.$locals.location || "/",
-                },
-                layout: "scrollable",
-                size: "small",
-                buttons: "Nuevo fichero=name|Cancelar@@close",
-              });
-              if(!filename) return;
-              const fullpath = $moduler._joinPaths(this.$locals.location ? [this.$locals.location, filename] : [filename]);
-              await this.$locals.fs.writeFile(fullpath, "");
-              await this.resetLocation();
-            },
-          }, {
-            condition: function(fsview) {
-              return fsview.$locals.locationInfo.isDirectory;
-            },
-            icon: "folder-plus",
-            click: async () => {
-              const filename = await Std.classes.Dialogs.findByElement(this.$el).answerSubdialog({
-                title: "Nueva carpeta",
-                template: `<div class="pad_2">
-                  <div>Nombre del nueva carpeta:</div>
-                  <input
-                    type="text"
-                    v-model="name"
-                    v-focus
-                    v-on:keydown.enter="() => $std.views.DialogView.static.findDialogFrom($el).accept(name)"
-                    v-on:keydown.esc="() => $std.views.DialogView.static.findDialogFrom($el).close()"
-                  />
-                  <div>Recuerda que estás en el directorio:</div>
-                  <input type="text" :value="currentDir" disabled="true" />
-                </div>`,
-                data: {
-                  name: "",
-                  currentDir: this.$locals.location || "/",
-                },
-                layout: "scrollable",
-                size: "small",
-                buttons: "Nueva carpeta=name|Cancelar@@close",
-              });
-              if(!filename) return;
-              const fullpath = $moduler._joinPaths(this.$locals.location ? [this.$locals.location, filename] : [filename]);
-              await this.$locals.fs.writeDirectory(fullpath, "");
-              await this.resetLocation();
-            },
-          }, {
-            condition: function(fsview) {
-              return fsview.$locals.locationInfo.isFile;
-            },
-            icon: "save",
-            click: async () => {
-              await this.$locals.fs.writeFile(this.$locals.location, this.$refs.editor_textarea.value);
-              this.goUp();
-            },
-          }, {
-            condition: function(fsview) {
-              return fsview.$locals.locationInfo.isFile;
-            },
-            icon: "x",
-            click: () => this.goUp(),
-          }],
           tail: [],
         },
       },
@@ -144,12 +69,15 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
       this.$refs.right?.refreshView();
     },
     resetLocation() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.resetLocation" });
       return this.setLocation(this.$locals.location);
     },
     getFilenameFromPath(filepath) {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.getFilenameFromPath" });
       return filepath.split("/").pop();
     },
     toggleSelected(fullpath, index = -1, event) {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.toggleSelected" });
       if(event) event.stopPropagation();
       const pos = this.$locals.selected.indexOf(fullpath);
       if(pos === -1) {
@@ -163,22 +91,55 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
         this.synchronizeFilesTableButton(index);
       }
     },
+    toggleSidePanel(side) {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.toggleSidePanel" });
+      return this.$refs[side].toggleSelf();
+    },
+    toggleSidePanels(shouldShow = undefined) {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.toggleSidePanel" });
+      const leftPanel = this.$refs.left;
+      const rightPanel = this.$refs.right;
+      if(true === shouldShow) {
+        leftPanel.showSelf();
+        rightPanel.showSelf();
+        return true;
+      } else if(false === shouldShow) {
+        leftPanel.hideSelf();
+        rightPanel.hideSelf();
+        return false;
+      } else if(typeof shouldShow === "undefined") {
+        const wasShown = !rightPanel.$el.classList.contains("not_shown");
+        if(wasShown) {
+          leftPanel.hideSelf();
+          rightPanel.hideSelf();
+        } else {
+          leftPanel.showSelf();
+          rightPanel.showSelf();
+        }
+        return wasShown;
+      } else throw new Error("Parameter «shouldShow» has formal requirements");
+    },
     async deleteNode(filepath, filetype, event) {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.deleteNode" });
       if(event) event.stopPropagation();
       await (filetype === "file" ? this.$locals.fs.try.deleteFile(filepath) : this.$locals.fs.try.deleteDirectory(filepath));
       return await this.resetLocation();
     },
     goUp() {
-      const upperDir = $moduler._joinPaths(this.$locals.location ? [this.$locals.location, ".."] : []);
-      return this.setLocation(upperDir || null);
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.goUp" });
+      const upperDir = this.$locals.location ? $moduler._joinPaths([this.$locals.location, ".."]) : null;
+      return this.setLocation(upperDir);
     },
     appendLocation(fragment) {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.appendLocation" });
       const currentLocation = this.$locals.location || "";
       const target = currentLocation ? currentLocation + "/" + fragment : fragment;
       return this.setLocation(target);
     },
-    async setLocation(newLocation) {
+    async setLocation(newLocationBrute) {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.setLocation" });
       let isFile, isDirectory, children, content;
+      const newLocation = newLocationBrute || null;
       const previousLocation = this.$locals.location;
       children = await this.$locals.fs.try.readDirectory(newLocation, true);
       if(Array.isArray(children)) {
@@ -223,7 +184,7 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
       return await this.refreshView();
     },
     synchronizeFilesTableButton(index) {
-      this.$refs.files_table.children[index].querySelector(".files_table_button").classList.toggle("selected");
+      this.$refs.files_table.children[index].querySelector(".files_table_button.button_to_select").classList.toggle("selected");
     },
     synchronizeLocationBarText() {
       this.$refs.locationBar?.refreshView();

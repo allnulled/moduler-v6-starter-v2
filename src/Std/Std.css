@@ -1,7 +1,7 @@
 /*$compiler.inject.source("@/src/Std/apis/styles/reset.css")*/
+/*$compiler.inject.source("@/src/Std/apis/styles/globals.css")*/
 /*$compiler.inject.source("@/src/Std/apis/styles/toolkit.css")*/
 /*$compiler.inject.source("@/src/Std/apis/styles/toolkit/controls.css")*/
-/*$compiler.inject.source("@/src/Std/apis/styles/globals.css")*/
 
 /*$compiler.inject.source("@/src/Std/apis/application/FixedArea/FixedArea.styles.css")*/
 /*$compiler.inject.source("@/src/Std/apis/application/FixedPanel/FixedPanel.styles.css")*/
@@ -9,6 +9,7 @@
 
 /*$compiler.inject.source("@/src/Std/apis/files/views/FilesystemView/FilesystemView.styles.css")*/
 /*$compiler.inject.source("@/src/Std/apis/files/views/FilesystemButtonsArea/FilesystemButtonsArea.styles.css")*/
+/*$compiler.inject.source("@/src/Std/apis/files/views/LocationBar/LocationBar.styles.css")*/
 
 /*$compiler.inject.source("@/src/Std/apis/views/dialogs/DialogsPort/DialogsPort.style.css")*/
 /*$compiler.inject.source("@/src/Std/apis/views/background/ApplicationBackgroundConfigurer/ApplicationBackgroundConfigurer.styles.css")*/
@@ -20,3 +21,5 @@
 /*$compiler.inject.source("@/src/Std/apis/views/development/LoremIpsum/LoremIpsum.styles.css")*/
 
 /*$compiler.inject.source("@/src/Std/apis/forms/types/TypesForm.styles.css")*/
+
+/*$compiler.inject.source("@/src/Std/apis/styles/mobile.css")*/

@@ -52,7 +52,19 @@ Std.classes.ViewsRegistry.set("FilesystemButtonsArea", {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemButtonsArea.methods.refreshView" });
       await this.synchronizeButtons();
       this.$forceUpdate(true);
-    }
+    },
+    showSelf() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemButtonsArea.methods.showSelf" });
+      return this.$el.classList.remove("not_shown");
+    },
+    hideSelf() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemButtonsArea.methods.hideSelf" });
+      return this.$el.classList.add("not_shown");
+    },
+    toggleSelf() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemButtonsArea.methods.toggleSelf" });
+      return this.$el.classList.toggle("not_shown");
+    },
   },
   static: {
     

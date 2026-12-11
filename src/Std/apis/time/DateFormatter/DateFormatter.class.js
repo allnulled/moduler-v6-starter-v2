@@ -20,7 +20,8 @@ class DateFormatter {
     }
     let out = format;
     out = out.replace("YYYY", this.padLeft(date.getFullYear(), 4));
-    out = out.replace("MM", this.padLeft(date.getMonth(), 2));
+    // @CUIDADO: siempre salida en formato humano el mes, +1
+    out = out.replace("MM", this.padLeft(date.getMonth() + 1, 2));
     out = out.replace("dd", this.padLeft(date.getDate(), 2));
     out = out.replace("hh", this.padLeft(date.getHours(), 2));
     out = out.replace("mm", this.padLeft(date.getMinutes(), 2));

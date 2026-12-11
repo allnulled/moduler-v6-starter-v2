@@ -43,10 +43,10 @@
                             <div class="dialog_title_text">{{ thread.title || thread.threadId || "no id found" }}</div>
                         </div>
                         <div class="dialog_topbar_buttons">
-                            <div v-if="thread.parent !== $window.Std.objects.GlobalThread"  class="dialog_topbar_button button flexible unbordered light focus_parent_button" v-on:click="focusParent"><Icon of="move-up-left" size="13px" ref="focus_parent_button" /></div>
-                            <div class="dialog_topbar_button button flexible unbordered light minimize_button" v-on:click="minimize"><Icon of="minus" size="13px" ref="minimize_button" /></div>
-                            <div class="dialog_topbar_button button flexible unbordered light maximize_button" v-on:click="toggleMaximize"><Icon of="maximize-2" size="13px" ref="maximize_button" /></div>
-                            <div class="dialog_topbar_button button flexible unbordered light exit_button" v-on:click="close"><Icon of="x" size="13px" ref="exit_button" /></div>
+                            <div v-if="thread.parent !== $window.Std.objects.GlobalThread"  class="dialog_topbar_button button flexible unbordered light focus_parent_button" v-on:click="focusParent"><Icon of="move-up-left" size="12px" ref="focus_parent_button" /></div>
+                            <div class="dialog_topbar_button button flexible unbordered light minimize_button" v-on:click="minimize"><Icon of="minus" size="12px" ref="minimize_button" /></div>
+                            <div class="dialog_topbar_button button flexible unbordered light maximize_button" v-on:click="toggleMaximize"><Icon of="maximize-2" size="12px" ref="maximize_button" /></div>
+                            <div class="dialog_topbar_button button flexible unbordered light exit_button" v-on:click="close"><Icon of="x" size="12px" ref="exit_button" /></div>
                         </div>
                     </div>
                 </div>
