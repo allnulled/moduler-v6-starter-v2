@@ -13942,6 +13942,10 @@ $moduler.toolkit.makeInterface([
     return out;
   }
 
+  static toHumanLastModification(dateTarget, dateOrigin = new Date()) {
+    return dateTarget;
+  }
+
 };
     Std.all.Timeout = Std.classes.Timeout = class Timeout {
 
@@ -30420,7 +30424,7 @@ $moduler.toolkit.makeInterface([
   name: "FilesystemButtonsArea",
   template: "<div class=\"FilesystemButtonsArea View\" :class=\"'orientation_' + orientation\">\n"
   + "    <div class=\"buttons_area\" v-if=\"$locals.headConditions && $locals.tailConditions\">\n"
-  + "        <div class=\"area_start\">\n"
+  + "        <div class=\"side_panel_area area_start\" v-if=\"$locals.head.length && $locals.headConditions.reduce((out, it) => out = out && it, true)\">\n"
   + "            <template v-for=\"button, buttonIndex in $locals.head\">\n"
   + "                <div class=\"button normal filesystem_util_button\"\n"
   + "                    :class=\"button.class || ''\"\n"
@@ -30434,8 +30438,8 @@ $moduler.toolkit.makeInterface([
   + "                </div>\n"
   + "            </template>\n"
   + "        </div>\n"
-  + "        <div class=\"area_center\"></div>\n"
-  + "        <div class=\"area_end\">\n"
+  + "        <div class=\"side_panel_area area_center\"><slot></slot></div>\n"
+  + "        <div class=\"side_panel_area area_end\">\n"
   + "            <template v-for=\"button, buttonIndex in $locals.tail\">\n"
   + "                <div class=\"button normal filesystem_util_button\"\n"
   + "                    :class=\"button.class || ''\"\n"
@@ -30523,44 +30527,46 @@ $moduler.toolkit.makeInterface([
     Std.all.FilesystemView = Std.views.FilesystemView = Std.classes.ViewsRegistry.set("FilesystemView", {
   name: "FilesystemView",
   template: "<div class=\"FilesystemView View\" v-if=\"$locals.fs && $locals.locationInfo\">\n"
-  + "    <LocationBar ref=\"locationBar\" :filesystem-view=\"this\" />\n"
-  + "    <FilesystemButtonsArea class=\"flex_1 area_top\" ref=\"top\" side=\"top\" orientation=\"horizontal\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
-  + "    <div class=\"flex_row height_100\">\n"
-  + "        <FilesystemButtonsArea class=\"flex_1 area_left not_shown\" ref=\"left\" side=\"left\" orientation=\"vertical\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
-  + "        <div class=\"flex_100 flex_column\">\n"
+  + "    <!--LocationBar ref=\"locationBar\" :filesystem-view=\"this\" /-->\n"
+  + "    <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_top\" ref=\"top\" side=\"top\" orientation=\"horizontal\" :filesystem-view=\"this\">\n"
+  + "        <LocationBar ref=\"locationBar\" :filesystem-view=\"this\" />\n"
+  + "    </FilesystemButtonsArea>\n"
+  + "    <div class=\"flex_row filesystem_files_area height_100\">\n"
+  + "        <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_left not_shown\" ref=\"left\" side=\"left\" orientation=\"vertical\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
+  + "        <div class=\"filesystem_viewer area_center\">\n"
   + "            <template v-if=\"$locals.locationInfo.isFile\">\n"
   + "                <textarea class=\"flex_100 editor_textarea\" :value=\"$locals.locationInfo.content\" spellcheck=\"false\" ref=\"editor_textarea\"></textarea>\n"
   + "            </template>\n"
   + "            <div class=\"files_container\" v-else-if=\"$locals.locationInfo.isDirectory\">\n"
   + "                <div class=\"files_table\" ref=\"files_table\">\n"
   + "                    <div class=\"file_row\" v-on:click=\"goUp\" v-show=\"false && $locals.locationInfo\">\n"
-  + "                        <div class=\"file_column file_index\"><div class=\"file_column_content\">0</div></div>\n"
+  + "                        <!--div class=\"file_column file_index\"><div class=\"file_column_content\">0</div></div-->\n"
   + "                        <div class=\"file_column file_icon\"><div class=\"file_column_content\">📄</div><!--Icon of=\"folder\" size=\"12px\" /--></div>\n"
-  + "                        <div class=\"file_column file_button_to_select\"><div class=\"file_column_content\"></div></div>\n"
+  + "                        <!--div class=\"file_column file_button_to_select\"><div class=\"file_column_content\"></div></div-->\n"
   + "                        <div class=\"file_column file_name\"><div class=\"file_column_content\">..</div></div>\n"
   + "                        <div class=\"file_column file_last_modification\"><div class=\"file_column_content\"></div></div>\n"
-  + "                        <div class=\"file_column file_button_to_delete\"><div class=\"file_column_content\"></div></div>\n"
+  + "                        <!--div class=\"file_column file_button_to_delete\"><div class=\"file_column_content\"></div></div-->\n"
   + "                    </div>\n"
   + "                    <div class=\"file_row\" v-for=\"file, fileIndex in $locals.locationInfo.children\"\n"
   + "                        v-bind:key=\"'fsnode_child_' + fileIndex\"\n"
   + "                        v-on:click=\"() => setLocation(file.path)\">\n"
-  + "                        <div class=\"file_column file_index\"><div class=\"file_column_content\">{{ fileIndex + 1 }}</div></div>\n"
+  + "                        <!--div class=\"file_column file_index\"><div class=\"file_column_content\">{{ fileIndex + 1 }}</div></div-->\n"
   + "                        <div class=\"file_column file_icon\"><div class=\"file_column_content\">{{ file.type === \"file\" ? \"📄\" : \"📁\" }}<!--Icon :of=\"file.type === 'file' ? 'file' : 'folder'\" size=\"12px\" /--></div></div>\n"
-  + "                        <div class=\"file_column file_button_to_select\" v-on:click=\"(event) => toggleSelected(file.path, fileIndex+1, event)\">\n"
+  + "                        <!--div class=\"file_column file_button_to_select\" v-on:click=\"(event) => toggleSelected(file.path, fileIndex+1, event)\">\n"
   + "                            <div class=\"file_column_content\">\n"
   + "                                <div class=\"files_table_button button_to_select\" :class=\"$locals.selected.includes(file.path) ? 'selected' : ''\"></div>\n"
   + "                            </div>\n"
-  + "                        </div>\n"
+  + "                        </div-->\n"
   + "                        <div class=\"file_column file_name\"><div class=\"file_column_content\">{{ getFilenameFromPath(file.path) }}</div></div>\n"
-  + "                        <div class=\"file_column file_last_modification\"><div class=\"file_column_content\">{{ file.last_modification }}</div></div>\n"
-  + "                        <div class=\"file_column file_button_to_delete\" v-on:click=\"(event) => deleteNode(file.path, file.type, event)\"><div class=\"file_column_content\"><div class=\"files_table_button button_to_delete\" style=\"color:white;\"><Icon of=\"x\" size=\"25px\" /></div></div></div>\n"
+  + "                        <div class=\"file_column file_last_modification\"><div class=\"file_column_content\">{{ $std.classes.DateFormatter.toHumanLastModification(file.last_modification) }}</div></div>\n"
+  + "                        <!--div class=\"file_column file_button_to_delete\" v-on:click=\"(event) => deleteNode(file.path, file.type, event)\"><div class=\"file_column_content\"><div class=\"files_table_button button_to_delete\" style=\"color:white;\"><Icon of=\"x\" size=\"25px\" /></div></div></div-->\n"
   + "                    </div>\n"
   + "                </div>\n"
   + "            </div>\n"
-  + "            <FilesystemButtonsArea class=\"flex_1 area_bottom\" ref=\"bottom\" side=\"bottom\" orientation=\"horizontal\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
   + "        </div>\n"
-  + "        <FilesystemButtonsArea class=\"flex_1 area_right not_shown\" ref=\"right\" side=\"right\" orientation=\"vertical\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
+  + "        <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_right not_shown\" ref=\"right\" side=\"right\" orientation=\"vertical\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
   + "    </div>\n"
+  + "    <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_bottom\" ref=\"bottom\" side=\"bottom\" orientation=\"horizontal\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
   + "</div>\n",
   props: {
     options: {
@@ -30593,7 +30599,7 @@ $moduler.toolkit.makeInterface([
 } */
             {
   condition: function (fsview) {
-    return fsview.$locals.location !== null;
+    return true; fsview.$locals.location !== null;
   },
   icon: "corner-left-up",
   click: () => this.goUp(),

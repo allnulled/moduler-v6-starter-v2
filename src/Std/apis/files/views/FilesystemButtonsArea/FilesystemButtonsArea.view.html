@@ -1,6 +1,6 @@
 <div class="FilesystemButtonsArea View" :class="'orientation_' + orientation">
     <div class="buttons_area" v-if="$locals.headConditions && $locals.tailConditions">
-        <div class="area_start">
+        <div class="side_panel_area area_start" v-if="$locals.head.length && $locals.headConditions.reduce((out, it) => out = out && it, true)">
             <template v-for="button, buttonIndex in $locals.head">
                 <div class="button normal filesystem_util_button"
                     :class="button.class || ''"
@@ -14,8 +14,8 @@
                 </div>
             </template>
         </div>
-        <div class="area_center"></div>
-        <div class="area_end">
+        <div class="side_panel_area area_center"><slot></slot></div>
+        <div class="side_panel_area area_end">
             <template v-for="button, buttonIndex in $locals.tail">
                 <div class="button normal filesystem_util_button"
                     :class="button.class || ''"

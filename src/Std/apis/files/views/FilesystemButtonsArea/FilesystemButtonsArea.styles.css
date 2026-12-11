@@ -4,42 +4,46 @@
     min-width: 38px;
     min-height: 38px;
     */
+    background-color: rgb(64, 64, 64);
     width: 100%;
 }
 .FilesystemButtonsArea.orientation_horizontal.not_shown {
-    min-height: 4px;
-    max-height: 4px;
+    min-height: 2px;
+    max-height: 2px;
 }
 .FilesystemButtonsArea.orientation_vertical.not_shown {
-    min-width: 4px;
-    max-width: 4px;
+    min-width: 2px;
+    max-width: 2px;
 }
 .FilesystemButtonsArea .area_start,
 .FilesystemButtonsArea .area_end {
     flex: 1;
     display: flex;
-    padding: 2px;
 }
 .FilesystemButtonsArea .area_center {
     flex: 100;
-    min-width: 4px;
-    min-height: 4px;
+    min-width: 2px;
+    min-height: 2px;
 }
 
 .FilesystemButtonsArea .filesystem_util_button {
     color: black;
     box-shadow: none;
-    background-color: #979797;
     border: none;
     border-radius: 50%;
     min-width: 38px;
     min-height: 38px;
 }
-.FilesystemButtonsArea .filesystem_util_button:hover {
-    background-color: rgb(186, 186, 186);
+.FilesystemButtonsArea .buttons_area > .side_panel_area > .filesystem_util_button {
+    background-color: #919191;
+    color: white;
 }
-.FilesystemButtonsArea .filesystem_util_button.selected {
+.FilesystemButtonsArea .buttons_area > .side_panel_area > .filesystem_util_button:hover {
+    background-color: #b7b7b7;
+}
+.FilesystemButtonsArea .buttons_area > .side_panel_area > .filesystem_util_button.selected  {
     box-shadow: inset 0 0 2px black;
+    color: #000 !important;
     background-color: #fff;
     border: none;
 }
@@ -47,8 +51,7 @@
 .FilesystemButtonsArea .buttons_area {
     display: flex;
 }
-.FilesystemButtonsArea .buttons_area > .area_start,
-.FilesystemButtonsArea .buttons_area > .area_end {
+.FilesystemButtonsArea .buttons_area > .side_panel_area {
     gap: 2px;
 }
 .FilesystemButtonsArea.orientation_horizontal .buttons_area {

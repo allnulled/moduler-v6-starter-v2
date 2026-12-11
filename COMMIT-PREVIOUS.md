@@ -1,1 +1,1 @@
-links en el readme
+botones para mobile

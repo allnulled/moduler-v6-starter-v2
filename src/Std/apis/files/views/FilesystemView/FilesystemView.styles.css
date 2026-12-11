@@ -4,24 +4,35 @@
     height: 100%;
 }
 
-.FilesystemView .area_top,
+.FilesystemView .filesystem_files_area {
+
+}
+
+/*.FilesystemView .area_top,
 .FilesystemView .area_bottom,
 .FilesystemView .area_left,
-.FilesystemView .area_right {
-    background-color: rgb(124, 124, 124);
+.FilesystemView .area_right*/
+.FilesystemView .side_panel_area {
+
 }
 
 .FilesystemView .area_top {
-    padding-top: 0px;
-    padding-bottom: 0px;
+    padding-top: 2px;
+    padding-bottom: 2px;
 }
 
 .FilesystemView .area_bottom {
     padding-top: 0px;
     padding-bottom: 0px;
 }
-
+.FilesystemView .filesystem_viewer {
+    box-shadow: inset 0 0 4px black;
+}
+.FilesystemView .area_center {
+    flex: 100;
+}
 .FilesystemView .area_left {
+    flex: 1;
     padding-top: 0px;
     padding-bottom: 0px;
 }
@@ -29,10 +40,16 @@
 .FilesystemView .area_right {
     padding-top: 0px;
     padding-bottom: 0px;
+    padding-left: 2px;
 }
 
-.FilesystemView .files_container,
+.FilesystemView .not_shown.area_right,
+.FilesystemView .not_shown.area_left {
+    padding-left: 0px;
+}
+
 .FilesystemView .editor_textarea {
+    width: 100%;
     height: 100%;
     background-color: rgba(255, 255, 255, 0.2);
     border-radius: 0pt;
@@ -41,9 +58,16 @@
     box-shadow: inset 0 0 2px black;
 }
 
+.FilesystemView .files_zone {
+    
+}
+.FilesystemView .files_container {
+    
+}
+
 .FilesystemView .files_table {
     display: grid;
-    grid-template-columns: min-content min-content min-content minmax(0, 1fr) min-content min-content;
+    grid-template-columns: min-content minmax(0, 1fr) min-content;
 }
 .FilesystemView .files_table > .file_row {
     display: contents;

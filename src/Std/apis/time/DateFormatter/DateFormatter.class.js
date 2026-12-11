@@ -30,4 +30,8 @@ class DateFormatter {
     return out;
   }
 
+  static toHumanLastModification(dateTarget, dateOrigin = new Date()) {
+    return dateTarget;
+  }
+
 }
