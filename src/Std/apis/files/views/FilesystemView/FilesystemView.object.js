@@ -53,6 +53,7 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
           head: [
             // @DESCARTADO toolbox, pero queda de ejemplo para siguientes: (parte 2)
             // $.compiler.inject.source("./DefaultButtons/CommonTools.js"),
+            // Solo directorio:
             $compiler.inject.source("./DefaultButtons/NewFile.js"),
             $compiler.inject.source("./DefaultButtons/NewFolder.js"),
             $compiler.inject.source("./DefaultButtons/Delete.js"),
@@ -60,6 +61,9 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
             $compiler.inject.source("./DefaultButtons/Copy.js"),
             $compiler.inject.source("./DefaultButtons/Cut.js"),
             $compiler.inject.source("./DefaultButtons/Rename.js"),
+            // Solo fichero:
+            // @commented: $.compiler.inject.source("./DefaultButtons/SaveFileAndReturn.js"),
+            $compiler.inject.source("./DefaultButtons/SaveFile.js"),
           ],
           tail: [],
         },
@@ -106,12 +110,12 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.getFilenameFromPath" });
       return filepath.split("/").pop();
     },
-    toggleSelected(fullpath, index = -1, event) {
+    toggleSelected(fileObject, index = -1, event) {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.toggleSelected" });
       if(event) event.stopPropagation();
-      const pos = this.$locals.selected.indexOf(fullpath);
+      const pos = this.$locals.selected.indexOf(fileObject);
       if(pos === -1) {
-        this.$locals.selected.push(fullpath);
+        this.$locals.selected.push(fileObject);
       } else {
         this.$locals.selected.splice(pos, 1);
       }

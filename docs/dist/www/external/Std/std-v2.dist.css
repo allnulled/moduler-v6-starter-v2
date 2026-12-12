@@ -517,9 +517,12 @@ just:
 
 .FixedArea .button {
   color: #333;
-  background-color: rgba(200,200,200,0.5);
+  background-color: #919191;
   border-radius: 50%;
   pointer-events: all;
+  min-width: 30px;
+  min-height: 30px;
+  margin-bottom: 3px;
 }
 .FixedPanel.direction_vertical {
     display: flex;
@@ -673,9 +676,12 @@ just:
 
 .FixedArea .button {
   color: #333;
-  background-color: rgba(200,200,200,0.5);
+  background-color: #919191;
   border-radius: 50%;
   pointer-events: all;
+  min-width: 30px;
+  min-height: 30px;
+  margin-bottom: 3px;
 }
 
 
@@ -852,7 +858,7 @@ just:
     min-width: 38px;
     min-height: 38px;
     */
-    background-color: rgb(64, 64, 64);
+    background-color: rgba(140, 140, 140, 0.7);
     width: 100%;
 }
 .FilesystemButtonsArea.orientation_horizontal.not_shown {
@@ -934,10 +940,15 @@ just:
 }
 
 .LocationBar input {
-    background-color: white;
+    background-color: transparent;
+    color: #a0a0a0;
+    color: #0800ff;
+    color: black;
     box-shadow: inset 0 0 2px black;
+    box-shadow: none;
     border: none;
     border-radius: 4pt;
+    text-align: right;
 }
 
 .DialogsPort {
@@ -1180,6 +1191,8 @@ just:
 }
 .DialogView .dialog_button {
     white-space: nowrap;
+    padding-left: 4px;
+    padding-right: 4px;
 }
 .DialogView .dialog_status_bar {
     display: flex;
@@ -1299,19 +1312,6 @@ just:
     text-shadow: 0 0 1px white;
 }
 
-.DialogsTreeNode .tree_padding {
-    padding-left: 12px;
-}
-
-.DialogsTreeNode .dialog_tree_node_row {
-    
-}
-
-.DialogsTreeNode.is_focused .dialog_tree_node_row .button.normal {
-    background-color: var(--grey35);
-    color: white;
-}
-
 /* REGLAS PARA LOS OVERFLOWS DE LOS DIÁLOGOS */
 
 .DialogView {
@@ -1372,6 +1372,32 @@ just:
   overflow: hidden;
 }
 
+.DialogsTreeNode .tree_padding {
+  padding-left: 12px;
+}
+
+.DialogsTreeNode .dialog_tree_node_row {}
+
+.DialogsTreeNode .dialog_tree_node_row .button.normal.open_dialog_button,
+.DialogsTreeNode .dialog_tree_node_row .button.normal.close_dialog_button {
+  min-height: 23px;
+  min-width: 22px;
+  text-align: left;
+  color: white;
+}
+.DialogsTreeNode .dialog_tree_node_row .button.normal.open_dialog_button {
+  justify-content: start;
+  padding-left: 4px;
+  color: black;
+}
+.DialogsTreeNode.is_focused .dialog_tree_node_row .button.normal.open_dialog_button {
+  background-color: var(--grey35);
+  color: white;
+}
+.DialogsTree {
+    padding: 2px;
+    padding-top: 1px;
+}
 .icon {
   width: 18px;
   height: 18px;

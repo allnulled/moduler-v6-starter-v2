@@ -30623,9 +30623,9 @@ $moduler.toolkit.makeInterface([
   + "                <div v-if=\"!$locals.locationInfo.children.length\" class=\"pad_4\">Nada todavía en: <span style=\"color: rgb(147, 147, 147)\">{{ $locals.location }}</span></div>\n"
   + "                <div class=\"files_table\" ref=\"files_table\" v-else>\n"
   + "                    <div class=\"file_row unselectable_text\" v-for=\"file, fileIndex in $locals.locationInfo.children\"\n"
-  + "                        :class=\"$locals.selected.includes(file.path) ? 'selected' : ''\"\n"
+  + "                        :class=\"$locals.selected.includes(file) ? 'selected' : ''\"\n"
   + "                        v-bind:key=\"'fsnode_child_' + fileIndex\"\n"
-  + "                        v-on:click=\"() => toggleSelected(file.path, fileIndex)\"\n"
+  + "                        v-on:click=\"() => toggleSelected(file, fileIndex)\"\n"
   + "                        v-on:dblclick=\"() => setLocation(file.path)\">\n"
   + "                        <div class=\"file_column file_icon\"><div class=\"file_column_content\">{{ file.type === \"file\" ? \"📄\" : \"📁\" }}</div></div>\n"
   + "                        <div class=\"file_column file_name\"><div class=\"file_column_content\">{{ getFilenameFromPath(file.path) }}</div></div>\n"
@@ -30696,6 +30696,7 @@ $moduler.toolkit.makeInterface([
           head: [
             // @DESCARTADO toolbox, pero queda de ejemplo para siguientes: (parte 2)
             // $.compiler.inject.source("./DefaultButtons/CommonTools.js"),
+            // Solo directorio:
             {
   condition: function (fsview, { syncEventContext }) {
     return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory;
@@ -30713,8 +30714,8 @@ $moduler.toolkit.makeInterface([
             v-on:keydown.enter="() => $std.views.DialogView.static.findDialogFrom($el).accept(name)"
             v-on:keydown.esc="() => $std.views.DialogView.static.findDialogFrom($el).close()"
           />
-          <div>Recuerda que estás en el directorio:</div>
-          <input type="text" :value="currentDir" disabled="true" />
+          <div class="pad_top_4">Recuerda que estás en el directorio:</div>
+          <input class="border_none" type="text" :value="currentDir" disabled="true" />
         </div>`,
       data: {
         name: "",
@@ -30739,17 +30740,17 @@ $moduler.toolkit.makeInterface([
     const filename = await Std.classes.Dialogs.findByElement(this.$el).answerSubdialog({
       title: "Nueva carpeta",
       template: `<div class="pad_2">
-        <div>Nombre de la nueva carpeta:</div>
-        <input
-          type="text"
-          v-model="name"
-          v-focus
-          v-on:keydown.enter="() => $std.views.DialogView.static.findDialogFrom($el).accept(name)"
-          v-on:keydown.esc="() => $std.views.DialogView.static.findDialogFrom($el).close()"
-        />
-        <div>Recuerda que estás en el directorio:</div>
-        <input type="text" :value="currentDir" disabled="true" />
-      </div>`,
+          <div>Nombre de la nueva carpeta:</div>
+          <input
+            type="text"
+            v-model="name"
+            v-focus
+            v-on:keydown.enter="() => $std.views.DialogView.static.findDialogFrom($el).accept(name)"
+            v-on:keydown.esc="() => $std.views.DialogView.static.findDialogFrom($el).close()"
+          />
+          <div class="pad_top_4">Recuerda que estás en el directorio:</div>
+          <input class="border_none" type="text" :value="currentDir" disabled="true" />
+        </div>`,
       data: {
         name: "",
         currentDir: this.$locals.location || "(root)",
@@ -30779,7 +30780,7 @@ $moduler.toolkit.makeInterface([
         <div>¿Estás seguro de eliminar los siguientes {{ selection.length }} ficheros o directorios?</div>
         <ol>
           <li v-for="file, fileIndex in selection" v-bind:key="'nodo_' + fileIndex">
-            {{ file }}
+            {{ file.type === 'file' ? '📄' : '📂' }} {{ file.path }}
           </li>
         </ol>
       </div>`,
@@ -30790,8 +30791,15 @@ $moduler.toolkit.makeInterface([
     });
     const confirmation = await subdialog.promise;
     if(confirmation === 1) {
+      const deletePromises = [];
       Eliminar_seleccion: {
-        // @TODO:
+        for(let index=0; index<selection.length; index++) {
+          const { path: filepath, type: filetype } = selection[index];
+          const action = filetype === "file" ? "deleteFile" : "deleteDirectory";
+          const promise = fsview.$locals.fs[action](filepath);
+          deletePromises.push(promise);
+        }
+        await Promise.all(deletePromises);
       }
     }
     fsview.clearSelectedRows();
@@ -30804,15 +30812,23 @@ $moduler.toolkit.makeInterface([
   },
   icon: "clipboard-paste",
   click: async ({ fsview, event, area }) => {
-    console.log(fsview.$locals.location);
-    console.log(fsview.$locals.copied.files);
     const isCut = fsview.$locals.copied.isCut;
     Copiar_o_mover_seleccion: {
       const allFiles = fsview.$locals.copied.files;
       const actionString = isCut ? "move" : "copy";
+      Iterating_files:
       for(let index=0; index<allFiles.length; index++) {
-        const file = allFiles[index];
+        const fileObject = allFiles[index];
+        const file = fileObject.path;
         const fileRow = await fsview.$locals.fs.crud.get("files", file);
+        if(!fileRow) {
+          console.log(`[*] File could not be pasted because it was not found: ${file}`);
+          continue Iterating_files;
+        }
+        if(fileRow.path === file) {
+          console.log(`[*] Same file will not do «${actionString}» and «paste»: ${file}`);
+          continue Iterating_files;
+        }
         const fileType = fileRow.type;
         const objectString = fileType === "file" ? "File" : "Directory";
         const methodName = `${actionString}${objectString}`;
@@ -30859,18 +30875,19 @@ $moduler.toolkit.makeInterface([
   icon: "text-cursor",
   click: async ({ fsview }) => {
     const selection = [].concat(fsview.$locals.selected);
-    const fileOrigin = selection[0];
+    const fileObject = selection[0];
+    const fileOrigin = fileObject.path;
     const fileParts = fileOrigin.split("/");
     const fsdialog = fsview.$locals.dynamicView.$attrs.dialog;
-    const fileObject = await fsview.$locals.fs.crud.get("files", fileOrigin);
     const methodName = fileObject.type === "file" ? "moveFile" : "moveDirectory";
+    const idiomaType = fileObject.type === 'file' ? 'fichero' : 'directorio';
     const subdialog = await fsdialog.openSubdialog({
-      title: `Renombrar ${ fileObject.type === 'file' ? 'fichero' : 'directorio' }`,
+      title: `Renombrar ${ idiomaType }`,
       template: `<div class="pad_4">
-        <div>Nuevo nombre para: </div>
-        <input v-model="currentName" v-focus ref="control" />
-        <div>Recuerda que hablamos de:</div>
-        <input disabled="true" :value="currentFile" />
+        <div>Nuevo nombre para el ${ idiomaType }: </div>
+        <input v-model="currentName" v-focus ref="control" v-on:keypress.enter="() => $std.views.DialogView.static.findDialogFrom($el).accept(currentName)" />
+        <div class="pad_top_4">Recuerda que hablamos de:</div>
+        <input class="border_none" disabled="true" :value="currentFile" />
       </div>`,
       data: { selection, currentName: fileParts.at(-1), cancel:0, currentFile: fileOrigin },
       mounted() {
@@ -30888,8 +30905,19 @@ $moduler.toolkit.makeInterface([
       const fileDir = fileParts.splice(0, fileParts.length-1).join("");
       const fileDestination = fileDir ? $moduler._joinPaths([fileDir, newName]) : newName;
       await fsview.$locals.fs[methodName](fileOrigin, fileDestination);
-      await fsview.refreshView();
+      await fsview.resetLocation();
     }
+  },
+},
+            // Solo fichero:
+            // @commented: $.compiler.inject.source("./DefaultButtons/SaveFileAndReturn.js"),
+            {
+  condition: function (fsview) {
+    return fsview.$locals.locationInfo.isFile;
+  },
+  icon: "save",
+  click: async () => {
+    await this.$locals.fs.writeFile(this.$locals.location, this.$refs.editor_textarea.value);
   },
 },
           ],
@@ -30938,12 +30966,12 @@ $moduler.toolkit.makeInterface([
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.getFilenameFromPath", arguments || []);;
       return filepath.split("/").pop();
     },
-    toggleSelected(fullpath, index = -1, event) {
+    toggleSelected(fileObject, index = -1, event) {
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.toggleSelected", arguments || []);;
       if(event) event.stopPropagation();
-      const pos = this.$locals.selected.indexOf(fullpath);
+      const pos = this.$locals.selected.indexOf(fileObject);
       if(pos === -1) {
-        this.$locals.selected.push(fullpath);
+        this.$locals.selected.push(fileObject);
       } else {
         this.$locals.selected.splice(pos, 1);
       }
@@ -32204,12 +32232,14 @@ $moduler.toolkit.makeInterface([
   + "        <template v-if=\"level\" v-for=\"it in new Array(level)\">\n"
   + "            <div class=\"flex_0 nowrap\" style=\"min-width: 8px;\" v-bind:key=\"it\"></div>\n"
   + "        </template>\n"
-  + "        <div class=\"button normal flex_100 flex_justify_start unfocusable\" v-on:click=\"goToDialog\">\n"
+  + "        <div class=\"button normal open_dialog_button flex_100 flex_justify_start unfocusable\" v-on:click=\"goToDialog\">\n"
   + "            <span ref=\"boundariesSignal\">{{ port.getDialogFromThread(thread)?.$locals.isMinimized ? \"🔹\" : \"🔷\"}}</span>\n"
   + "            <span>{{ thread.title || thread.threadId }}</span>\n"
   + "        </div>\n"
   + "        <div class=\"flex_1\">\n"
-  + "            <div class=\"button square unfocusable\" v-on:click=\"closeDialog\"> ✖️ </div>\n"
+  + "            <div class=\"button normal close_dialog_button unfocusable background_red_flat_1\" v-on:click=\"closeDialog\">\n"
+  + "                <Icon of=\"x\" size=\"22px\" />\n"
+  + "            </div>\n"
   + "        </div>\n"
   + "    </div>\n"
   + "</div>\n",
@@ -33497,7 +33527,7 @@ $moduler.toolkit.makeInterface([
   + "    <div v-for=\"button, buttonIndex in $locals.buttons\" v-bind:key=\"'button_' + buttonIndex\"\n"
   + "        class=\"button flexible\"\n"
   + "        v-on:click=\"button.click\">\n"
-  + "        <Icon v-if=\"button.icon\" :of=\"button.icon\" size=\"26px\" v-bind:key=\"'button_' + buttonIndex + '_icon_' + button.icon\" />\n"
+  + "        <Icon v-if=\"button.icon\" :of=\"button.icon\" size=\"22px\" v-bind:key=\"'button_' + buttonIndex + '_icon_' + button.icon\" />\n"
   + "        <span v-else-if=\"button.text\">{{ button.text }}</span>\n"
   + "    </div>\n"
   + "</div>\n",

@@ -17,6 +17,8 @@
 /*$compiler.inject.source("@/src/Std/apis/views/containers/ContextualView/ContextualView.style.css")*/
 /*$compiler.inject.source("@/src/Std/apis/views/dialogs/DialogsPort/DialogsPort.style.css")*/
 /*$compiler.inject.source("@/src/Std/apis/views/dialogs/DialogView/DialogView.style.css")*/
+/*$compiler.inject.source("@/src/Std/apis/views/dialogs/DialogsTreeNode/DialogsTreeNode.style.css")*/
+/*$compiler.inject.source("@/src/Std/apis/views/dialogs/DialogsTree/DialogsTree.style.css")*/
 /*$compiler.inject.source("@/src/Std/apis/views/images/Icon/Icon.style.css")*/
 /*$compiler.inject.source("@/src/Std/apis/views/development/LoremIpsum/LoremIpsum.styles.css")*/
 

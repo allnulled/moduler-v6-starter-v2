@@ -13,7 +13,7 @@
         <div>¿Estás seguro de eliminar los siguientes {{ selection.length }} ficheros o directorios?</div>
         <ol>
           <li v-for="file, fileIndex in selection" v-bind:key="'nodo_' + fileIndex">
-            {{ file }}
+            {{ file.type === 'file' ? '📄' : '📂' }} {{ file.path }}
           </li>
         </ol>
       </div>`,
@@ -24,8 +24,15 @@
     });
     const confirmation = await subdialog.promise;
     if(confirmation === 1) {
+      const deletePromises = [];
       Eliminar_seleccion: {
-        // @TODO:
+        for(let index=0; index<selection.length; index++) {
+          const { path: filepath, type: filetype } = selection[index];
+          const action = filetype === "file" ? "deleteFile" : "deleteDirectory";
+          const promise = fsview.$locals.fs[action](filepath);
+          deletePromises.push(promise);
+        }
+        await Promise.all(deletePromises);
       }
     }
     fsview.clearSelectedRows();

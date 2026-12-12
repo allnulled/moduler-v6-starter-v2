@@ -1,1 +1,1 @@
-estabilizando luk n fil mínimo. sin funciones aún.
+Primera versión parece funcional.

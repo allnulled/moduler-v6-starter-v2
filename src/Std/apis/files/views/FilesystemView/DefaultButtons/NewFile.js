@@ -15,8 +15,8 @@
             v-on:keydown.enter="() => $std.views.DialogView.static.findDialogFrom($el).accept(name)"
             v-on:keydown.esc="() => $std.views.DialogView.static.findDialogFrom($el).close()"
           />
-          <div>Recuerda que estás en el directorio:</div>
-          <input type="text" :value="currentDir" disabled="true" />
+          <div class="pad_top_4">Recuerda que estás en el directorio:</div>
+          <input class="border_none" type="text" :value="currentDir" disabled="true" />
         </div>`,
       data: {
         name: "",

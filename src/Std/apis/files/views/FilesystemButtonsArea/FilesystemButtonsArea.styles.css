@@ -4,7 +4,7 @@
     min-width: 38px;
     min-height: 38px;
     */
-    background-color: rgb(64, 64, 64);
+    background-color: rgba(140, 140, 140, 0.7);
     width: 100%;
 }
 .FilesystemButtonsArea.orientation_horizontal.not_shown {

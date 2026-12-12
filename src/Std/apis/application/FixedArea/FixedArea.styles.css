@@ -7,7 +7,10 @@
 
 .FixedArea .button {
   color: #333;
-  background-color: rgba(200,200,200,0.5);
+  background-color: #919191;
   border-radius: 50%;
   pointer-events: all;
+  min-width: 30px;
+  min-height: 30px;
+  margin-bottom: 3px;
 }

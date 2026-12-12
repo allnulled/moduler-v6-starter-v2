@@ -138,6 +138,8 @@
 }
 .DialogView .dialog_button {
     white-space: nowrap;
+    padding-left: 4px;
+    padding-right: 4px;
 }
 .DialogView .dialog_status_bar {
     display: flex;
@@ -255,19 +257,6 @@
     background: rgba(0,0,0,0.8);
     color: white;
     text-shadow: 0 0 1px white;
-}
-
-.DialogsTreeNode .tree_padding {
-    padding-left: 12px;
-}
-
-.DialogsTreeNode .dialog_tree_node_row {
-    
-}
-
-.DialogsTreeNode.is_focused .dialog_tree_node_row .button.normal {
-    background-color: var(--grey35);
-    color: white;
 }
 
 /* REGLAS PARA LOS OVERFLOWS DE LOS DIÁLOGOS */

@@ -1,1 +1,1 @@
-Primera versión parece funcional.
+fsview: ok no era funcional, pero arreglados los fallos, parece que ahora sí funcional

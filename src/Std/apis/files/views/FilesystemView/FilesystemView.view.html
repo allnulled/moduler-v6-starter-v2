@@ -12,9 +12,9 @@
                 <div v-if="!$locals.locationInfo.children.length" class="pad_4">Nada todavía en: <span style="color: rgb(147, 147, 147)">{{ $locals.location }}</span></div>
                 <div class="files_table" ref="files_table" v-else>
                     <div class="file_row unselectable_text" v-for="file, fileIndex in $locals.locationInfo.children"
-                        :class="$locals.selected.includes(file.path) ? 'selected' : ''"
+                        :class="$locals.selected.includes(file) ? 'selected' : ''"
                         v-bind:key="'fsnode_child_' + fileIndex"
-                        v-on:click="() => toggleSelected(file.path, fileIndex)"
+                        v-on:click="() => toggleSelected(file, fileIndex)"
                         v-on:dblclick="() => setLocation(file.path)">
                         <div class="file_column file_icon"><div class="file_column_content">{{ file.type === "file" ? "📄" : "📁" }}</div></div>
                         <div class="file_column file_name"><div class="file_column_content">{{ getFilenameFromPath(file.path) }}</div></div>
