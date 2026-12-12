@@ -1,12 +1,13 @@
 <div class="FilesystemButtonsArea View" :class="'orientation_' + orientation">
     <div class="buttons_area" v-if="$locals.headConditions && $locals.tailConditions">
-        <div class="side_panel_area area_start" v-if="$locals.head.length && $locals.headConditions.reduce((out, it) => out = out && it, true)">
+        <div class="side_panel_area area_start" v-if="$locals.head.length && $locals.headConditions.reduce((out, it) => out = out || it, true)">
             <template v-for="button, buttonIndex in $locals.head">
                 <div class="button normal filesystem_util_button"
                     :class="button.class || ''"
+                    :ref="'button_head_' + buttonIndex"
                     v-if="$locals.headConditions[buttonIndex]"
                     v-bind:key="'head_button_' + buttonIndex"
-                    v-on:click="event => button.click({ event, area: this, button, buttonIndex, part: 'head'})">
+                    v-on:click="event => button.click({ event, area: $locals.currentArea, button, buttonIndex, part: 'head', fsview: filesystemView })">
                     <template v-if="button.text">{{ button.text }}</template>
                     <template v-else-if="button.icon">
                         <Icon :of="button.icon" />
@@ -15,13 +16,14 @@
             </template>
         </div>
         <div class="side_panel_area area_center"><slot></slot></div>
-        <div class="side_panel_area area_end">
+        <div class="side_panel_area area_end" v-if="$locals.tail.length && $locals.tailConditions.reduce((out, it) => out = out || it, true)">
             <template v-for="button, buttonIndex in $locals.tail">
                 <div class="button normal filesystem_util_button"
                     :class="button.class || ''"
+                    :ref="'button_tail_' + buttonIndex"
                     v-if="$locals.tailConditions[buttonIndex]"
                     v-bind:key="'tail_button_' + buttonIndex"
-                    v-on:click="event => button.click({ event, area: this, button, buttonIndex, part: 'tail'})">
+                    v-on:click="event => button.click({ event, area: $locals.currentArea, button, buttonIndex, part: 'tail', fsview: filesystemView })">
                     <template v-if="button.text">{{ button.text }}</template>
                     <template v-else-if="button.icon">
                         <Icon :of="button.icon" />

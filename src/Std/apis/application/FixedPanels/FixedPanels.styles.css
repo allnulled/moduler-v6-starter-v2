@@ -1,5 +1,5 @@
 .FixedPanels {
-    --panel-size: 26px;
+    --panel-size: 36px;
     --panel-gap: 2px;
     position: absolute;
     inset: 0px;

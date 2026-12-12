@@ -9,7 +9,15 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
     driver: {
       type: Object,
       default: () => null,
-    }
+    },
+    dynamicView: {
+      type: Object,
+      default: () => null,
+    },
+    openedBy: {
+      type: String,
+      default: () => null,
+    },
   },
   created() {
     $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.created" });
@@ -17,28 +25,41 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
       mode: "explorer", // also: "file selector", "files selector", "directory selector",
       location: false, // 
       selected: [],
+      dynamicView: this.dynamicView,
+      dialog: this.dynamicView?.$attrs.dialog,
+      copied: {
+        files: [],
+        isCut: false,
+      },
       buttons: {
         top: {
           head: [
-            /* @commented $compiler.inject.source("./DefaultButtons/TogglePanelLeft.js") */
-            $compiler.inject.source("./DefaultButtons/GoUp.js"),
+            /* @commented $.compiler.inject.source("./DefaultButtons/TogglePanelLeft.js"), */
+            
           ],
           tail: [
-            $compiler.inject.source("./DefaultButtons/SaveFile.js"),
-            $compiler.inject.source("./DefaultButtons/ToggleSidebars.js"),
-            /* @commented $compiler.inject.source("./DefaultButtons/TogglePanelRight.js") */
+            /* @commented $.compiler.inject.source("./DefaultButtons/SaveFile.js"), */
+            /* @commented $.compiler.inject.source("./DefaultButtons/ToggleSidebars.js"), */
+            /* @commented $.compiler.inject.source("./DefaultButtons/TogglePanelRight.js"), */
           ],
         },
         left: {
           head: [
-            
+            $compiler.inject.source("./DefaultButtons/GoUp.js"),
           ],
           tail: [],
         },
         right: {
           head: [
+            // @DESCARTADO toolbox, pero queda de ejemplo para siguientes: (parte 2)
+            // $.compiler.inject.source("./DefaultButtons/CommonTools.js"),
             $compiler.inject.source("./DefaultButtons/NewFile.js"),
             $compiler.inject.source("./DefaultButtons/NewFolder.js"),
+            $compiler.inject.source("./DefaultButtons/Delete.js"),
+            $compiler.inject.source("./DefaultButtons/Paste.js"),
+            $compiler.inject.source("./DefaultButtons/Copy.js"),
+            $compiler.inject.source("./DefaultButtons/Cut.js"),
+            $compiler.inject.source("./DefaultButtons/Rename.js"),
           ],
           tail: [],
         },
@@ -53,9 +74,14 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
     } else {
       Std.classes.IdbFilesystem.onGloballyMounted.then(idbfs => {
         this.$locals.fs = idbfs;
-        this.setLocation(null);
+        this.setLocation(this.openedBy);
         return idbfs;
       });
+    }
+  },
+  mounted() {
+    Export_as_last_view: {
+      Std.classes.IdbFilesystem.lastView = this;
     }
   },
   methods: {
@@ -63,6 +89,10 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.refreshView" });
       this.$forceUpdate(true);
       this.$refs.locationBar?.refreshView();
+      this.refreshSidePanels();
+    },
+    refreshSidePanels() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.refreshSidePanels" });
       this.$refs.top?.refreshView();
       this.$refs.bottom?.refreshView();
       this.$refs.left?.refreshView();
@@ -89,6 +119,7 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
         this.refreshView();
       } else {
         this.synchronizeFilesTableButton(index);
+        this.refreshSidePanels();
       }
     },
     toggleSidePanel(side) {
@@ -129,6 +160,32 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.goUp" });
       const upperDir = this.$locals.location ? $moduler._joinPaths([this.$locals.location, ".."]) : null;
       return this.setLocation(upperDir);
+    },
+    findFirstButtonWhere(filter, sides = undefined, parts = undefined) {
+      if(!sides) sides = ["top","bottom","left","right"];
+      for(let indexSide=0; indexSide<sides.length; indexSide++) {
+        const side = sides[indexSide];
+        const match = this.$refs[side].findFirstButtonWhere(filter, parts);
+        if(match) return match;
+      }
+      return null;
+    },
+    toggleCommonTools(toState = undefined, elementShortcut = undefined) {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.toggleCommonTools" });
+      if(!(elementShortcut instanceof HTMLElement)) {
+        $moduler.assert(typeof elementShortcut === "undefined", "Parameter «elementShortcut» must be instance of HTMLElement or undefined on «FilesystemView.methods.toggleCommonTools»");
+        elementShortcut = this.$el.querySelector("toolbox_button");
+      }
+      if(typeof toState !== "boolean") {
+        $moduler.assert(typeof toState === "undefined", "Parameter «toState» must be boolean or undefined on «FilesystemView.methods.toggleCommonTools»");
+        toState = !elementShortcut.classList.contains("selected");
+      }
+      Change_button: {
+        elementShortcut.classList[toState ? "add" : "remove"]("selected");
+      }
+      Refresh_views: {
+        this.$refs.right.refreshView();
+      }
     },
     appendLocation(fragment) {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.appendLocation" });
@@ -184,11 +241,25 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
       return await this.refreshView();
     },
     synchronizeFilesTableButton(index) {
-      this.$refs.files_table.children[index].querySelector(".files_table_button.button_to_select").classList.toggle("selected");
+      this.$refs.files_table.children[index].classList.toggle("selected");
     },
     synchronizeLocationBarText() {
       this.$refs.locationBar?.refreshView();
-    }
+    },
+    clearSelectedRows() {
+      this.$locals.selected = [];
+      [...this.$el.querySelectorAll(".file_row.selected")].forEach(el => el.classList.remove("selected"));
+    },
+    
+    /* Funcionalidades extra: */
+
+    isToolboxEnabled() {
+      return true;
+      return $std.objects.Finders.firstCallDefinedOf([
+        () => this.$locals.cache.isToolboxEnabled,
+        () => this.$refs.right.findFirstButtonWhere(it => it.icon === "toolbox").element.classList.contains("selected")
+      ]);
+    },
   },
   static: {
     

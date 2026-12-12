@@ -298,9 +298,7 @@ just:
 
 /* STYLOGRAPHY */
 
-.underline_light_1 {
-    border-bottom: var(--border_light_concept_1);
-}
+.underline_light_1 { border-bottom: var(--border_light_concept_1); }
 
 /* WIDTH AND HEIGHT */
 
@@ -313,8 +311,21 @@ just:
 
 .monospace { font-family: monospace; }
 .font_arial { font-family: Arial; }
+.unselectable_text {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
 
 /* COMMON STATES */
+
+/* BACKGROUND COLORS */
+
+.background_red_flat_1 { background-color: #e16767 !important; }
+.button.background_red_flat_1:hover { background-color: rgb(213, 65, 65) !important; }
 
 /* ROTATION */
 

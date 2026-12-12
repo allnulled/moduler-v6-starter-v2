@@ -17,12 +17,12 @@
 }
 
 .FilesystemView .area_top {
-    padding-top: 2px;
+    padding-top: 0px;
     padding-bottom: 2px;
 }
 
 .FilesystemView .area_bottom {
-    padding-top: 0px;
+    padding-top: 2px;
     padding-bottom: 0px;
 }
 .FilesystemView .filesystem_viewer {
@@ -33,19 +33,36 @@
 }
 .FilesystemView .area_left {
     flex: 1;
-    padding-top: 0px;
-    padding-bottom: 0px;
 }
 
 .FilesystemView .area_right {
+    
+}
+
+.FilesystemView .area_right,
+.FilesystemView .area_left {
     padding-top: 0px;
     padding-bottom: 0px;
+    padding-right: 2px;
+    padding-left: 2px;
+}
+
+.FilesystemView .area_bottom {
+    padding-top: 2px;
+    padding-bottom: 0px;
+    padding-right: 2px;
+    padding-left: 2px;
+}
+.FilesystemView .area_top {
+    padding-top: 0px;
+    padding-bottom: 2px;
+    padding-right: 2px;
     padding-left: 2px;
 }
 
 .FilesystemView .not_shown.area_right,
 .FilesystemView .not_shown.area_left {
-    padding-left: 0px;
+    padding: 0px;
 }
 
 .FilesystemView .editor_textarea {
@@ -80,6 +97,7 @@
     border-bottom: 1px solid #cdcdcd;
     cursor: pointer;
     background-color: inherit;
+    user-select: none;
 }
 .FilesystemView .files_table > .file_row > .file_column.file_index {
     font-size: 10px;
@@ -117,11 +135,21 @@
 .FilesystemView .files_table > .file_row:hover > .file_column.file_name {
     text-shadow: 0 0 1px black;
 }
+/*
+.FilesystemView .files_table > .file_row > .file_column.file_name *::selection,
+.FilesystemView .files_table > .file_row > .file_column.file_name *::-moz-selection,
+.FilesystemView .files_table > .file_row > .file_column.file_name *::-webkit-selection {
+  background: #00000029;
+}
+*/
 .FilesystemView .files_table > .file_row:hover > .file_column.file_last_modification > .file_column_content {
     color: #4e1e1e;
 }
 .FilesystemView .files_table > .file_row > .file_column > .file_column_content {
     
+}
+.FilesystemView .files_table > .file_row.selected {
+    background-color: rgba(153, 153, 230, 0.3);
 }
 
 

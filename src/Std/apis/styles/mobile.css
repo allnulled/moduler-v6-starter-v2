@@ -11,3 +11,7 @@
     min-height: 38px;
     */
 }
+
+html, body {
+    overscroll-behavior: none;
+}

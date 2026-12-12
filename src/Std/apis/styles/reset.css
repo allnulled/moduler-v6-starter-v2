@@ -27,3 +27,10 @@ input {
 textarea {
     resize: vertical;
 }
+
+/* COMBOS */
+
+input, textarea, button {
+    padding-left: 6px;
+    padding-right: 6px;
+}

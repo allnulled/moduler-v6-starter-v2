@@ -239,19 +239,15 @@ Std.classes.ViewsRegistry.set("DialogView", {
     },
     getFocusFallback() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogView.methods.getFocusFallback" });
-      console.log("getFocusFallback debugging:");
       if(this.thread.parent === Std.objects.GlobalThread) {
-        console.log("returns by 1");
         return { commit: Std.functions.noop, };
       }
       const parentThread = this.thread.parent;
       const matches = Std.classes.Dialogs.find(it => it.thread === parentThread);
       if(!matches?.length) {
-        console.log("returns by 2");
         return { commit: Std.functions.noop, };
       }
       const [parentDialog] = matches;
-      console.log("ok 3");
       return { commit: () => parentDialog.focusMe() };
     },
     accept(...args) {

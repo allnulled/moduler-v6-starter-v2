@@ -57,10 +57,12 @@
 .FilesystemButtonsArea.orientation_horizontal .buttons_area {
     flex-direction: row;
     width: 100%;
+    min-height: 36px;
 }
 .FilesystemButtonsArea.orientation_vertical .buttons_area {
     flex-direction: column;
     height: 100%;
+    min-width: 36px;
 }
 
 .FilesystemButtonsArea.orientation_horizontal .area_start,

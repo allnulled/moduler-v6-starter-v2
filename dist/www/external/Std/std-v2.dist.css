@@ -27,6 +27,13 @@ input {
 textarea {
     resize: vertical;
 }
+
+/* COMBOS */
+
+input, textarea, button {
+    padding-left: 6px;
+    padding-right: 6px;
+}
 :root {
     --border_dark_concept_1: 1px solid var(--grey48);
     --border_dark_concept_2: 3px double var(--grey48);
@@ -455,9 +462,7 @@ just:
 
 /* STYLOGRAPHY */
 
-.underline_light_1 {
-    border-bottom: var(--border_light_concept_1);
-}
+.underline_light_1 { border-bottom: var(--border_light_concept_1); }
 
 /* WIDTH AND HEIGHT */
 
@@ -470,8 +475,21 @@ just:
 
 .monospace { font-family: monospace; }
 .font_arial { font-family: Arial; }
+.unselectable_text {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
 
 /* COMMON STATES */
+
+/* BACKGROUND COLORS */
+
+.background_red_flat_1 { background-color: #e16767 !important; }
+.button.background_red_flat_1:hover { background-color: rgb(213, 65, 65) !important; }
 
 /* ROTATION */
 
@@ -500,7 +518,7 @@ just:
 .FixedArea .button {
   color: #333;
   background-color: rgba(200,200,200,0.5);
-  border-radius: 4pt;
+  border-radius: 50%;
   pointer-events: all;
 }
 .FixedPanel.direction_vertical {
@@ -518,7 +536,7 @@ just:
     justify-content: center;
 }
 .FixedPanels {
-    --panel-size: 26px;
+    --panel-size: 36px;
     --panel-gap: 2px;
     position: absolute;
     inset: 0px;
@@ -656,7 +674,7 @@ just:
 .FixedArea .button {
   color: #333;
   background-color: rgba(200,200,200,0.5);
-  border-radius: 4pt;
+  border-radius: 50%;
   pointer-events: all;
 }
 
@@ -680,12 +698,12 @@ just:
 }
 
 .FilesystemView .area_top {
-    padding-top: 2px;
+    padding-top: 0px;
     padding-bottom: 2px;
 }
 
 .FilesystemView .area_bottom {
-    padding-top: 0px;
+    padding-top: 2px;
     padding-bottom: 0px;
 }
 .FilesystemView .filesystem_viewer {
@@ -696,19 +714,36 @@ just:
 }
 .FilesystemView .area_left {
     flex: 1;
-    padding-top: 0px;
-    padding-bottom: 0px;
 }
 
 .FilesystemView .area_right {
+    
+}
+
+.FilesystemView .area_right,
+.FilesystemView .area_left {
     padding-top: 0px;
     padding-bottom: 0px;
+    padding-right: 2px;
+    padding-left: 2px;
+}
+
+.FilesystemView .area_bottom {
+    padding-top: 2px;
+    padding-bottom: 0px;
+    padding-right: 2px;
+    padding-left: 2px;
+}
+.FilesystemView .area_top {
+    padding-top: 0px;
+    padding-bottom: 2px;
+    padding-right: 2px;
     padding-left: 2px;
 }
 
 .FilesystemView .not_shown.area_right,
 .FilesystemView .not_shown.area_left {
-    padding-left: 0px;
+    padding: 0px;
 }
 
 .FilesystemView .editor_textarea {
@@ -743,6 +778,7 @@ just:
     border-bottom: 1px solid #cdcdcd;
     cursor: pointer;
     background-color: inherit;
+    user-select: none;
 }
 .FilesystemView .files_table > .file_row > .file_column.file_index {
     font-size: 10px;
@@ -780,11 +816,21 @@ just:
 .FilesystemView .files_table > .file_row:hover > .file_column.file_name {
     text-shadow: 0 0 1px black;
 }
+/*
+.FilesystemView .files_table > .file_row > .file_column.file_name *::selection,
+.FilesystemView .files_table > .file_row > .file_column.file_name *::-moz-selection,
+.FilesystemView .files_table > .file_row > .file_column.file_name *::-webkit-selection {
+  background: #00000029;
+}
+*/
 .FilesystemView .files_table > .file_row:hover > .file_column.file_last_modification > .file_column_content {
     color: #4e1e1e;
 }
 .FilesystemView .files_table > .file_row > .file_column > .file_column_content {
     
+}
+.FilesystemView .files_table > .file_row.selected {
+    background-color: rgba(153, 153, 230, 0.3);
 }
 
 
@@ -859,10 +905,12 @@ just:
 .FilesystemButtonsArea.orientation_horizontal .buttons_area {
     flex-direction: row;
     width: 100%;
+    min-height: 36px;
 }
 .FilesystemButtonsArea.orientation_vertical .buttons_area {
     flex-direction: column;
     height: 100%;
+    min-width: 36px;
 }
 
 .FilesystemButtonsArea.orientation_horizontal .area_start,
@@ -1376,4 +1424,8 @@ just:
     min-width: 38px;
     min-height: 38px;
     */
+}
+
+html, body {
+    overscroll-behavior: none;
 }

@@ -87,6 +87,7 @@
     Std.all.FunctionReflector = Std.classes.FunctionReflector = $compiler.inject.source("./apis/reflection/FunctionReflector/FunctionReflector.class.js");
     Std.all.ClassReflector = Std.classes.ClassReflector = $compiler.inject.source("./apis/reflection/ClassReflector/ClassReflector.class.js");
     Std.all.ComputedProperties = Std.classes.ComputedProperties = $compiler.inject.source("./apis/reflection/ComputedProperties/ComputedProperties.class.js");
+    Std.all.Finders = Std.objects.Finders = $compiler.inject.source("./apis/reflection/Finders/Finders.object.js");
     Std.all.UniqueEvent = Std.classes.UniqueEvent = $compiler.inject.source("./apis/events/UniqueEvent/UniqueEvent.class.js");
     Std.all.FunctionsList = Std.classes.FunctionsList = $compiler.inject.source("./apis/events/FunctionsList/FunctionsList.class.js");
   }

@@ -1,1 +1,1 @@
-botones para mobile
+estabilizando luk n fil mínimo. sin funciones aún.

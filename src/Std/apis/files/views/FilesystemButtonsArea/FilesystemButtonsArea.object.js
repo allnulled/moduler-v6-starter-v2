@@ -20,10 +20,11 @@ Std.classes.ViewsRegistry.set("FilesystemButtonsArea", {
     Validations: {
       $moduler.assert(["horizontal", "vertical"].includes(this.orientation), "Required property «orientation» to have a valid value");
     }
-    this.$locals = {
-      head: false,
-      tail: false,
-    };
+    Object.assign(this.$locals = {}, {
+      currentArea: this,
+      head: this.filesystemView.$locals.buttons[this.side].head,
+      tail: this.filesystemView.$locals.buttons[this.side].tail,
+    });
   },
   mounted() {
     this.refreshView();
@@ -39,14 +40,17 @@ Std.classes.ViewsRegistry.set("FilesystemButtonsArea", {
       this[target][action === "append" ? "push" : "unshift"](item);
       this.refreshView();
     },
-    async synchronizeButtons() {
+    async synchronizeButtons(withConditions = true) {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemButtonsArea.methods.synchronizeButtons" });
       Object.assign(this.$locals, {
         head: this.filesystemView.$locals.buttons[this.side].head,
         tail: this.filesystemView.$locals.buttons[this.side].tail,
       });
-      this.$locals.headConditions = await Promise.all(this.$locals.head.map(button => button.condition(this.filesystemView)));
-      this.$locals.tailConditions = await Promise.all(this.$locals.tail.map(button => button.condition(this.filesystemView)));
+      if (withConditions) {
+        const syncEventContext = new this.$options.static.SyncEventContext(this);
+        this.$locals.headConditions = await Promise.all(this.$locals.head.map(button => button.condition(this.filesystemView, { syncEventContext, area: this, button })));
+        this.$locals.tailConditions = await Promise.all(this.$locals.tail.map(button => button.condition(this.filesystemView, { syncEventContext, area: this, button })));
+      }
     },
     async refreshView() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemButtonsArea.methods.refreshView" });
@@ -65,8 +69,56 @@ Std.classes.ViewsRegistry.set("FilesystemButtonsArea", {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemButtonsArea.methods.toggleSelf" });
       return this.$el.classList.toggle("not_shown");
     },
+    findFirstButtonWhere(filter, parts = undefined) {
+      if (!parts) parts = ["head", "tail"];
+      Iterating_parts:
+      for (let indexPart = 0; indexPart < parts.length; indexPart++) {
+        const part = parts[indexPart];
+        const currentButtons = this.$locals[part];
+        Iterating_buttons_of_each_part:
+        for (let indexButton = 0; indexButton < currentButtons.length; indexButton++) {
+          const currentButton = currentButtons[indexButton];
+          const vueRef1 = this.$refs[`button_${part}_${indexButton}`];
+          if (typeof vueRef1 === "undefined") continue Iterating_buttons_of_each_part;
+          const currentElement = Array.isArray(vueRef1) ? vueRef1.at(-1) : vueRef1;
+          const result = filter(currentElement, {
+            part: part,
+            index: indexButton,
+            element: currentElement,
+            button: currentButton,
+            area: this,
+            fsview: this.filesystemView
+          });
+          if (result) return {
+            button: currentButton,
+            index: indexButton,
+            element: currentElement,
+          };
+        }
+      }
+      return null;
+    }
   },
   static: {
-    
+    SyncEventContext: class SyncEventContext {
+      constructor(area) {
+        this.area = area;
+        this.fsview = area.filesystemView;
+        this.cache = {
+          isToolboxSelected: undefined,
+        };
+      }
+      isToolboxEnabled() {
+        return true;
+        // @DESCARTADO toolbox, pero queda de ejemplo para siguientes: (parte 1)
+        const cacheResult = this.cache.isToolboxSelected;
+        if (typeof cacheResult !== "undefined") return cacheResult;
+        const matched = this.area.findFirstButtonWhere((element, metadata) => {
+          return metadata.button.icon === "toolbox";
+        });
+        if(!matched) return false;
+        return this.cache.isToolboxSelected = matched.element.classList.contains("selected");
+      }
+    }
   }
 })

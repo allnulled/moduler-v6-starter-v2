@@ -1,3 +1,18 @@
+1. Cambiar la navegación:
+   1. 1 click: seleccionar/toggle
+   2. 2 clicks: entrar
+2. Preparación de funcionalidades
+   1. FsView permite alterar 1 TabbedView con addTab o lo que sea
+   2. Cualquier botón, al clicar, puede añadir un tab, mostrar este tabbed view y reclamar el foco desde el tab
+3. Funcionalidades
+   1. Renombrar
+   2. Eliminar
+   3. Copiar
+   4. Cortar
+
+----
+
+
 1. [x] Poner botones más grandes
    1. [x] hacer una saga css para móvil: .application.is_mobile .button.{normal, y los que afecte}
    2. [x] usar el environmenter para meter .is_mobile en .application

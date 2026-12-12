@@ -13,7 +13,7 @@ Std.classes.ViewsRegistry.set("FixedPanels", {
   mounted() {
     $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.views.FixedPanels.mounted"});
     this.application.setPanels(this);
-    this.application.panels.bottom.right.addButton({
+    this.application.panels.bottom.center.addButton({
       click: () => Std.classes.Launcher.launch("Threads viewer"),
       icon: "menu"
     });
