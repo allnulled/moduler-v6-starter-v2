@@ -7,6 +7,8 @@
     --border_light_concept_1: 1px solid #BBB;
     --border_light_concept_2: 1px solid #EEE;
     --border_control_concept_1: 1px solid #424242;
+    --files_border_color_1: #d2d2d2;
+    --files_border_color_1: #FFFFFF;
     --texture_light_1: repeating-conic-gradient(
         #aaa 0% 25%,
         #bbb 0% 50%

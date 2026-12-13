@@ -1,1 +1,1 @@
-algunas mejoras en fsview + puerto de toasts con api y dentro
+2 tareas de 7 ok: bordes redondeados y lógica de estados de seleccion orientada a mobile

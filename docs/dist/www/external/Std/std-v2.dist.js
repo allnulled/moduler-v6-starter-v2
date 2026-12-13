@@ -30195,6 +30195,32 @@ $moduler.toolkit.makeInterface([
     }
   }
 };
+    Std.all.EventDelegator = Std.classes.EventDelegator = class EventDelegator {
+  static create(...args) {
+    return new this(...args);
+  }
+  constructor(element = document) {
+    this.element = element;
+  }
+  on(eventId, selector, callback, configurations = {}) {
+    $moduler.assert(typeof eventId === "string", "Required «arguments[0]» to be string following «(event:string,selector:string,callback:function,configurations:object)» on «EventDelegator.prototype.on»");
+    $moduler.assert(typeof selector === "string", "Required «arguments[1]» to be string following «(event:string,selector:string,callback:function,configurations:object)» on «EventDelegator.prototype.on»");
+    $moduler.assert(typeof callback === "function", "Required «arguments[2]» to be function following «(event:string,selector:string,callback:function,configurations:object)» on «EventDelegator.prototype.on»");
+    $moduler.assert(typeof configurations === "object", "Required «arguments[3]» to be object following «(event:string,selector:string,callback:function,configurations:object)» on «EventDelegator.prototype.on»");
+    this.delegator = (event) => {
+      if(event.target.matches([selector, `${selector} *`])) {
+        return callback(event, { delegationRoot:this.element });
+      }
+    };
+    this.element.addEventListener(eventId, this.delegator, configurations);
+    return {
+      off: () => {
+        this.element.removeEventListener(eventId, this.delegator);
+      }
+    };
+  }
+};
+    
   }
   Wave_8_Filesystem: {
     Std.all.NodejsFilesystem = Std.classes.NodejsFilesystem = class NodejsFilesystem {
@@ -30718,34 +30744,45 @@ $moduler.toolkit.makeInterface([
     Std.all.FilesystemView = Std.views.FilesystemView = Std.classes.ViewsRegistry.set("FilesystemView", {
   name: "FilesystemView",
   template: "<div class=\"FilesystemView View\" v-on:keypress.tab=\"onTabPressInTextEditor\">\n"
-  + "    <div class=\"box\" v-if=\"$locals.fs && $locals.locationInfo\">\n"
-  + "        <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_top\" ref=\"top\" side=\"top\" orientation=\"horizontal\" :filesystem-view=\"this\">\n"
-  + "            <LocationBar ref=\"locationBar\" :filesystem-view=\"this\" />\n"
-  + "        </FilesystemButtonsArea>\n"
-  + "        <div class=\"flex_row filesystem_files_area height_100\">\n"
-  + "            <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_left\" ref=\"left\" side=\"left\" orientation=\"vertical\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
-  + "            <div class=\"filesystem_viewer area_center\" ref=\"filesystem_viewer\">\n"
+  + "    <div class=\"box flex_row\" v-if=\"$locals.fs && $locals.locationInfo\">\n"
+  + "        <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_left\" ref=\"left\" side=\"left\" orientation=\"vertical\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
+  + "        <div class=\"flex_column filesystem_files_area height_100 flex_100\">\n"
+  + "            <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_top\" ref=\"top\" side=\"top\" orientation=\"horizontal\" :filesystem-view=\"this\">\n"
+  + "                <LocationBar ref=\"locationBar\" :filesystem-view=\"this\" />\n"
+  + "            </FilesystemButtonsArea>\n"
+  + "            <div class=\"filesystem_viewer flex_100 area_center\" ref=\"filesystem_viewer\">\n"
   + "                <template v-if=\"$locals.locationInfo.isFile\">\n"
   + "                    <textarea class=\"flex_100 editor_textarea\" :value=\"$locals.locationInfo.content\" spellcheck=\"false\" ref=\"editor_textarea\"></textarea>\n"
   + "                </template>\n"
   + "                <div class=\"files_container\" v-else-if=\"$locals.locationInfo.isDirectory\">\n"
   + "                    <div v-if=\"!$locals.locationInfo.children.length\" class=\"pad_4\">Nada todavía en: <span style=\"color: rgb(147, 147, 147)\">{{ $locals.location }}</span></div>\n"
   + "                    <div class=\"files_table\" ref=\"files_table\" v-else>\n"
+  + "                        <!--div class=\"file_row unselectable_text go_up_row\" v-show=\"$locals.location !== null\"\n"
+  + "                            v-on:click=\"() => goUp()\">\n"
+  + "                            <div class=\"file_column file_icon\"><div class=\"file_column_content\">\n"
+  + "                                <div class=\"button normal select_file_button go_up_button\">⬆️</div>\n"
+  + "                            </div></div>\n"
+  + "                            <div class=\"file_column file_name\"><div class=\"file_column_content\">Subir</div></div>\n"
+  + "                            <div class=\"file_column file_last_modification\"><div class=\"file_column_content\"></div></div>\n"
+  + "                            <div class=\"file_column file_selectable\"><div class=\"file_column_content\"></div></div>\n"
+  + "                        </div-->\n"
   + "                        <div class=\"file_row unselectable_text\" v-for=\"file, fileIndex in $locals.locationInfo.children\"\n"
   + "                            :class=\"$locals.selected.includes(file) ? 'selected' : ''\"\n"
-  + "                            v-bind:key=\"'fsnode_child_' + fileIndex\"\n"
-  + "                            v-on:click=\"() => toggleSelected(file, fileIndex)\"\n"
-  + "                            v-on:dblclick=\"() => setLocation(file.path)\">\n"
-  + "                            <div class=\"file_column file_icon\"><div class=\"file_column_content\">{{ file.type === \"file\" ? \"📄\" : \"📁\" }}</div></div>\n"
+  + "                            v-bind:key=\"'fsnode_child_' + file.path\"\n"
+  + "                            v-on:click=\"() => setLocation(file.path)\">\n"
+  + "                            <div class=\"file_column file_icon\" v-on:click=\"e => { e.stopPropagation(); toggleSelected(file, fileIndex + 0); }\"><div class=\"file_column_content\">\n"
+  + "                                <div class=\"button normal select_file_button\">{{ file.type === \"file\" ? \"📄\" : \"📁\" }}</div>\n"
+  + "                            </div></div>\n"
   + "                            <div class=\"file_column file_name\"><div class=\"file_column_content\">{{ getFilenameFromPath(file.path) }}</div></div>\n"
   + "                            <div class=\"file_column file_last_modification\"><div class=\"file_column_content\">{{ $std.classes.DateFormatter.toHumanLastModification(file.last_modification) }}</div></div>\n"
+  + "                            <div class=\"file_column file_selectable\"><div class=\"file_column_content\"></div></div>\n"
   + "                        </div>\n"
   + "                    </div>\n"
   + "                </div>\n"
   + "            </div>\n"
-  + "            <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_right\" ref=\"right\" side=\"right\" orientation=\"vertical\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
+  + "            <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_bottom\" ref=\"bottom\" side=\"bottom\" orientation=\"horizontal\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
   + "        </div>\n"
-  + "        <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_bottom\" ref=\"bottom\" side=\"bottom\" orientation=\"horizontal\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
+  + "        <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_right\" ref=\"right\" side=\"right\" orientation=\"vertical\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
   + "    </div>\n"
   + "</div>\n",
   props: {
@@ -30795,6 +30832,7 @@ $moduler.toolkit.makeInterface([
             {
   condition: function (fsview) {
     return true; // fsview.$locals.location !== null;
+    return fsview.$locals.locationInfo.isFile;
   },
   icon: "corner-left-up",
   click: () => this.goUp(),
@@ -30926,7 +30964,9 @@ $moduler.toolkit.makeInterface([
   click: ({ fsview, event, area }) => {
     fsview.$locals.copied.files = [].concat(fsview.$locals.selected);
     fsview.$locals.copied.isCut = false;
+    Std.objects.GlobalToastPort.log((fsview.$locals.copied.files.length === 1 ? "Copiado 1 fichero" : `Copiados ${fsview.$locals.copied.files.length} ficheros`));
     fsview.clearSelectedRows();
+    // @Cuidado: innecesario refrescar todo el fsview
     fsview.refreshView();
   },
 },
@@ -30938,7 +30978,9 @@ $moduler.toolkit.makeInterface([
   click: ({ fsview, event, area }) => {
     fsview.$locals.copied.files = [].concat(fsview.$locals.selected);
     fsview.$locals.copied.isCut = true;
+    Std.objects.GlobalToastPort.log((fsview.$locals.copied.files.length === 1 ? "Cortado 1 fichero" : `Cortados ${fsview.$locals.copied.files.length} ficheros`));
     fsview.clearSelectedRows();
+    // @Cuidado: innecesario refrescar todo el fsview
     fsview.refreshView();
   },
 },
@@ -31218,10 +31260,8 @@ $moduler.toolkit.makeInterface([
           content,
         }
       });
-      Se_pierden_los_selected_si_es_diff: {
-        if(previousLocation !== newLocation) {
-          this.$locals.selected = [];
-        }
+      Se_pierden_los_selected_siempre: {
+        this.$locals.selected = [];
       }
       return await this.refreshView();
     },

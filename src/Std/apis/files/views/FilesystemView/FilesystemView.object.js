@@ -247,10 +247,8 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
           content,
         }
       });
-      Se_pierden_los_selected_si_es_diff: {
-        if(previousLocation !== newLocation) {
-          this.$locals.selected = [];
-        }
+      Se_pierden_los_selected_siempre: {
+        this.$locals.selected = [];
       }
       return await this.refreshView();
     },
