@@ -46,6 +46,9 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
         left: {
           head: [
             $compiler.inject.source("./DefaultButtons/GoUp.js"),
+            $compiler.inject.source("./DefaultButtons/NewFile.js"),
+            $compiler.inject.source("./DefaultButtons/NewFolder.js"),
+            $compiler.inject.source("./DefaultButtons/Paste.js"),
           ],
           tail: [],
         },
@@ -54,12 +57,9 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
             // @DESCARTADO toolbox, pero queda de ejemplo para siguientes: (parte 2)
             // $.compiler.inject.source("./DefaultButtons/CommonTools.js"),
             // Solo directorio:
-            $compiler.inject.source("./DefaultButtons/NewFile.js"),
-            $compiler.inject.source("./DefaultButtons/NewFolder.js"),
-            $compiler.inject.source("./DefaultButtons/Delete.js"),
-            $compiler.inject.source("./DefaultButtons/Paste.js"),
             $compiler.inject.source("./DefaultButtons/Copy.js"),
             $compiler.inject.source("./DefaultButtons/Cut.js"),
+            $compiler.inject.source("./DefaultButtons/Delete.js"),
             $compiler.inject.source("./DefaultButtons/Rename.js"),
             // Solo fichero:
             // @commented: $.compiler.inject.source("./DefaultButtons/SaveFileAndReturn.js"),
@@ -68,7 +68,9 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
           tail: [],
         },
         bottom: {
-          head: [],
+          head: [
+            
+          ],
           tail: [],
         },
       },
@@ -105,6 +107,14 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
     resetLocation() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.resetLocation" });
       return this.setLocation(this.$locals.location);
+    },
+    onTabPressInTextEditor(event) {
+      if(event.target.tagName === 'TEXTAREA' && event.target === this.$refs.editor_textarea) {
+        if (event.key === "Tab") {
+          event.preventDefault();
+          event.target.setRangeText("\t", event.target.selectionStart, event.target.selectionEnd, "end");
+        }
+      }
     },
     getFilenameFromPath(filepath) {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.getFilenameFromPath" });

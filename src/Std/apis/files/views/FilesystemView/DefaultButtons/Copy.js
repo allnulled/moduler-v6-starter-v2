@@ -7,6 +7,6 @@
     fsview.$locals.copied.files = [].concat(fsview.$locals.selected);
     fsview.$locals.copied.isCut = false;
     fsview.clearSelectedRows();
-    area.refreshView();
+    fsview.refreshView();
   },
 }

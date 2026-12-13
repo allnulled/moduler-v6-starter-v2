@@ -327,6 +327,10 @@ just:
 .background_red_flat_1 { background-color: #e16767 !important; }
 .button.background_red_flat_1:hover { background-color: rgb(213, 65, 65) !important; }
 
+.background_blue_flat_1 { background-color: #74b9ff !important; }
+.button.background_blue_flat_1:hover { background-color: #469aef !important; }
+
+
 /* ROTATION */
 
 .rotate1of4 { transform: rotate(90deg); }

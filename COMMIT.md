@@ -1,1 +1,1 @@
-fsview: ok no era funcional, pero arreglados los fallos, parece que ahora sí funcional
+algunas mejoras en fsview + puerto de toasts con api y dentro

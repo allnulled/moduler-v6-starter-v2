@@ -1,0 +1,12 @@
+.ToastPort {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: visible;
+    pointer-events: none;
+    z-index: var(--zindex_toast_panels);
+    text-align: center;
+    padding-bottom: 8px;
+}

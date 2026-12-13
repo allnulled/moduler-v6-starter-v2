@@ -1,0 +1,10 @@
+<div class="ToastPort">
+    <div class="toasts_list">
+        <ToastView
+            v-for="controller, controllerIndex in $locals.toasts"
+            v-bind:key="'toast_controller_' + controllerIndex"
+            :toast="controller.args"
+            :port="$locals.self"
+        />
+    </div>
+</div>

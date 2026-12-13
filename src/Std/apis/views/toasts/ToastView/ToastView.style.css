@@ -1,0 +1,35 @@
+.ToastView {
+    display: inline-block;
+    padding-left: 8px;
+    padding-right: 8px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    min-width: 160px;
+}
+
+.ToastView > .toast_box {
+    background-color: rgba(255, 255, 255, 0.5);
+    border: 1px solid #FFF;
+    border-radius: 4pt;
+    text-align: left;
+}
+.ToastView > .toast_title,
+.ToastView > .toast_message,
+.ToastView > .toast_footer {
+
+}
+.ToastView .toast_title {
+    font-size: 15px;
+    border-bottom: 1px solid #FFF;
+    padding: 4px;
+    text-align: center;
+}
+.ToastView .toast_message {
+    font-size: 12px;
+    padding: 4px;
+}
+.ToastView .toast_footer {
+    font-size: 9px;
+    border-top: 1px solid #FFF;
+    padding: 4px;
+}

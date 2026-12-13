@@ -1,29 +1,31 @@
-<div class="FilesystemView View" v-if="$locals.fs && $locals.locationInfo">
-    <FilesystemButtonsArea class="flex_1 filesystem_rectable_area area_top" ref="top" side="top" orientation="horizontal" :filesystem-view="this">
-        <LocationBar ref="locationBar" :filesystem-view="this" />
-    </FilesystemButtonsArea>
-    <div class="flex_row filesystem_files_area height_100">
-        <FilesystemButtonsArea class="flex_1 filesystem_rectable_area area_left" ref="left" side="left" orientation="vertical" :filesystem-view="this"></FilesystemButtonsArea>
-        <div class="filesystem_viewer area_center">
-            <template v-if="$locals.locationInfo.isFile">
-                <textarea class="flex_100 editor_textarea" :value="$locals.locationInfo.content" spellcheck="false" ref="editor_textarea"></textarea>
-            </template>
-            <div class="files_container" v-else-if="$locals.locationInfo.isDirectory">
-                <div v-if="!$locals.locationInfo.children.length" class="pad_4">Nada todavía en: <span style="color: rgb(147, 147, 147)">{{ $locals.location }}</span></div>
-                <div class="files_table" ref="files_table" v-else>
-                    <div class="file_row unselectable_text" v-for="file, fileIndex in $locals.locationInfo.children"
-                        :class="$locals.selected.includes(file) ? 'selected' : ''"
-                        v-bind:key="'fsnode_child_' + fileIndex"
-                        v-on:click="() => toggleSelected(file, fileIndex)"
-                        v-on:dblclick="() => setLocation(file.path)">
-                        <div class="file_column file_icon"><div class="file_column_content">{{ file.type === "file" ? "📄" : "📁" }}</div></div>
-                        <div class="file_column file_name"><div class="file_column_content">{{ getFilenameFromPath(file.path) }}</div></div>
-                        <div class="file_column file_last_modification"><div class="file_column_content">{{ $std.classes.DateFormatter.toHumanLastModification(file.last_modification) }}</div></div>
+<div class="FilesystemView View" v-on:keypress.tab="onTabPressInTextEditor">
+    <div class="box" v-if="$locals.fs && $locals.locationInfo">
+        <FilesystemButtonsArea class="flex_1 filesystem_rectable_area area_top" ref="top" side="top" orientation="horizontal" :filesystem-view="this">
+            <LocationBar ref="locationBar" :filesystem-view="this" />
+        </FilesystemButtonsArea>
+        <div class="flex_row filesystem_files_area height_100">
+            <FilesystemButtonsArea class="flex_1 filesystem_rectable_area area_left" ref="left" side="left" orientation="vertical" :filesystem-view="this"></FilesystemButtonsArea>
+            <div class="filesystem_viewer area_center" ref="filesystem_viewer">
+                <template v-if="$locals.locationInfo.isFile">
+                    <textarea class="flex_100 editor_textarea" :value="$locals.locationInfo.content" spellcheck="false" ref="editor_textarea"></textarea>
+                </template>
+                <div class="files_container" v-else-if="$locals.locationInfo.isDirectory">
+                    <div v-if="!$locals.locationInfo.children.length" class="pad_4">Nada todavía en: <span style="color: rgb(147, 147, 147)">{{ $locals.location }}</span></div>
+                    <div class="files_table" ref="files_table" v-else>
+                        <div class="file_row unselectable_text" v-for="file, fileIndex in $locals.locationInfo.children"
+                            :class="$locals.selected.includes(file) ? 'selected' : ''"
+                            v-bind:key="'fsnode_child_' + fileIndex"
+                            v-on:click="() => toggleSelected(file, fileIndex)"
+                            v-on:dblclick="() => setLocation(file.path)">
+                            <div class="file_column file_icon"><div class="file_column_content">{{ file.type === "file" ? "📄" : "📁" }}</div></div>
+                            <div class="file_column file_name"><div class="file_column_content">{{ getFilenameFromPath(file.path) }}</div></div>
+                            <div class="file_column file_last_modification"><div class="file_column_content">{{ $std.classes.DateFormatter.toHumanLastModification(file.last_modification) }}</div></div>
+                        </div>
                     </div>
                 </div>
             </div>
+            <FilesystemButtonsArea class="flex_1 filesystem_rectable_area area_right" ref="right" side="right" orientation="vertical" :filesystem-view="this"></FilesystemButtonsArea>
         </div>
-        <FilesystemButtonsArea class="flex_1 filesystem_rectable_area area_right" ref="right" side="right" orientation="vertical" :filesystem-view="this"></FilesystemButtonsArea>
+        <FilesystemButtonsArea class="flex_1 filesystem_rectable_area area_bottom" ref="bottom" side="bottom" orientation="horizontal" :filesystem-view="this"></FilesystemButtonsArea>
     </div>
-    <FilesystemButtonsArea class="flex_1 filesystem_rectable_area area_bottom" ref="bottom" side="bottom" orientation="horizontal" :filesystem-view="this"></FilesystemButtonsArea>
 </div>

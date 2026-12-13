@@ -3,7 +3,7 @@
     --panel-gap: 2px;
     position: absolute;
     inset: 0px;
-    z-index: 999999;
+    z-index: var(--zindex_fixed_panels);
     pointer-events: none;
 }
 
@@ -54,64 +54,3 @@
 .FixedPanels > .panel_on_right {
     /*background-color: red;*/
 }
-
-/*
-
-*/
-
-/*
-.FixedPanels {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 999999;
-    pointer-events: none;
-}
-.FixedPanels {
-    position: relative;
-    width: 100%;
-    height: 100%;
-}
-
-.FixedPanels > .panel_on_top,
-.FixedPanels > .panel_on_bottom,
-.FixedPanels > .panel_on_left,
-.FixedPanels > .panel_on_right {
-    position: absolute;
-    inset: auto;
-    min-width: 40px;
-    min-height: 40px;
-}
-
-.FixedPanels > .panel_on_top {
-    top: 2px;
-    left: 2px;
-    width: calc(100% - 4px);
-    background-color: red;
-}
-.FixedPanels > .panel_on_bottom {
-    bottom: 2px;
-    left: 2px;
-    width: calc(100% - 4px);
-    background-color: red;
-}
-.FixedPanels > .panel_on_left {
-    top: 44px;
-    bottom: 44px;
-    left: 2px;
-    height: calc(100% - 88px);
-    background-color: blue;
-}
-.FixedPanels > .panel_on_right {
-    top: 44px;
-    bottom: 44px;
-    right: 2px;
-    height: calc(100% - 88px);
-    background-color: blue;
-}
-*/
-
-/*$compiler.inject.source("@/src/Std/apis/application/FixedPanel/FixedPanel.styles.css")*/
-/*$compiler.inject.source("@/src/Std/apis/application/FixedArea/FixedArea.styles.css")*/

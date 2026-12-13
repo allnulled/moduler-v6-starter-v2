@@ -28756,6 +28756,114 @@ $moduler.toolkit.makeInterface([
     },
   }
 });
+    Std.all.ToastPort = Std.views.ToastPort = Std.classes.ViewsRegistry.set("ToastPort", {
+  name: "ToastPort",
+  template: "<div class=\"ToastPort\">\n"
+  + "    <div class=\"toasts_list\">\n"
+  + "        <ToastView\n"
+  + "            v-for=\"controller, controllerIndex in $locals.toasts\"\n"
+  + "            v-bind:key=\"'toast_controller_' + controllerIndex\"\n"
+  + "            :toast=\"controller.args\"\n"
+  + "            :port=\"$locals.self\"\n"
+  + "        />\n"
+  + "    </div>\n"
+  + "</div>\n",
+  props: {},
+  created() {
+    this.$locals = {
+      self: this,
+      toasts: [],
+    };
+  },
+  mounted() {
+    Export_globally: {
+      Std.objects.GlobalToastPort = this;
+    }
+  },
+  computed: {},
+  methods: {
+    log(input) {
+      const args = {
+        title: null,
+        message: null,
+        footer: null,
+        click: null,
+        icon: null,
+        timeout: this.$options.static.duration.SHORTEST,
+      };
+      if(typeof input === "object") {
+        Object.assign(args, input);
+      } else {
+        args.message = input;
+      }
+      const controller = new this.$options.static.classes.ToastController(args, this);
+      this.$locals.toasts.push(controller);
+      this.$forceUpdate(true);
+      return controller;
+    }
+  },
+  static: {
+    duration: {
+      SHORTEST: 2000,
+      SHORTER: 3000,
+      SHORT: 4000,
+      MEDIUM: 6000,
+      LONG: 8000,
+    },
+    classes: {
+      ToastController: class ToastController {
+        constructor(args, toastPort) {
+          this.args = args;
+          if(this.args.timeout !== 0) {
+            this.timeoutId = setTimeout(() => this.close(), this.args.timeout);
+          }
+          this.port = toastPort;
+        }
+        close() {
+          const toastsList = this.port.$locals.toasts;
+          const pos = toastsList.indexOf(this);
+          if(pos === -1) return false;
+          toastsList.splice(pos, 1);
+          this.port.$forceUpdate(true);
+          return pos;
+        }
+      }
+    }
+  }
+});;
+    Std.all.ToastView = Std.views.ToastView = Std.classes.ViewsRegistry.set("ToastView", {
+  name: "ToastView",
+  template: "<div class=\"ToastView\" v-on:click=\"$locals.click || $std.functions.noop\">\n"
+  + "    <div class=\"toast_box\">\n"
+  + "        <div class=\"toast_title\" v-if=\"$locals.title\">{{ $locals.title || \"Message:\" }}</div>\n"
+  + "        <div class=\"toast_body\">\n"
+  + "            <div class=\"toast_icon\" v-if=\"$locals.icon\"><Icon :of=\"$locals.icon\" size=\"40px\" /></div>\n"
+  + "            <div class=\"toast_message\">{{ $locals.message }}</div>\n"
+  + "        </div>\n"
+  + "        <div class=\"toast_footer\" v-if=\"$locals.footer\">{{ $locals.footer }}</div>\n"
+  + "    </div>\n"
+  + "</div>\n",
+  props: {
+    port: {
+      type: Std.externals.Vue2,
+      required: true,
+    },
+    toast: {
+      type: Object,
+      required: true,
+    }
+  },
+  created() {
+    Object.assign(this.$locals = {
+      click: Std.functions.noop,
+    }, this.toast);
+  },
+  data() {
+    return {};
+  },
+  computed: {},
+  methods: {},
+});;
   }
   Wave_7_Types_system: {
     Std.all.TypesParser = Std.objects.TypesParser = Std.parsers.typeslang = Std.parsers.peggy.generate("{\n"
@@ -30609,34 +30717,36 @@ $moduler.toolkit.makeInterface([
 });
     Std.all.FilesystemView = Std.views.FilesystemView = Std.classes.ViewsRegistry.set("FilesystemView", {
   name: "FilesystemView",
-  template: "<div class=\"FilesystemView View\" v-if=\"$locals.fs && $locals.locationInfo\">\n"
-  + "    <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_top\" ref=\"top\" side=\"top\" orientation=\"horizontal\" :filesystem-view=\"this\">\n"
-  + "        <LocationBar ref=\"locationBar\" :filesystem-view=\"this\" />\n"
-  + "    </FilesystemButtonsArea>\n"
-  + "    <div class=\"flex_row filesystem_files_area height_100\">\n"
-  + "        <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_left\" ref=\"left\" side=\"left\" orientation=\"vertical\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
-  + "        <div class=\"filesystem_viewer area_center\">\n"
-  + "            <template v-if=\"$locals.locationInfo.isFile\">\n"
-  + "                <textarea class=\"flex_100 editor_textarea\" :value=\"$locals.locationInfo.content\" spellcheck=\"false\" ref=\"editor_textarea\"></textarea>\n"
-  + "            </template>\n"
-  + "            <div class=\"files_container\" v-else-if=\"$locals.locationInfo.isDirectory\">\n"
-  + "                <div v-if=\"!$locals.locationInfo.children.length\" class=\"pad_4\">Nada todavía en: <span style=\"color: rgb(147, 147, 147)\">{{ $locals.location }}</span></div>\n"
-  + "                <div class=\"files_table\" ref=\"files_table\" v-else>\n"
-  + "                    <div class=\"file_row unselectable_text\" v-for=\"file, fileIndex in $locals.locationInfo.children\"\n"
-  + "                        :class=\"$locals.selected.includes(file) ? 'selected' : ''\"\n"
-  + "                        v-bind:key=\"'fsnode_child_' + fileIndex\"\n"
-  + "                        v-on:click=\"() => toggleSelected(file, fileIndex)\"\n"
-  + "                        v-on:dblclick=\"() => setLocation(file.path)\">\n"
-  + "                        <div class=\"file_column file_icon\"><div class=\"file_column_content\">{{ file.type === \"file\" ? \"📄\" : \"📁\" }}</div></div>\n"
-  + "                        <div class=\"file_column file_name\"><div class=\"file_column_content\">{{ getFilenameFromPath(file.path) }}</div></div>\n"
-  + "                        <div class=\"file_column file_last_modification\"><div class=\"file_column_content\">{{ $std.classes.DateFormatter.toHumanLastModification(file.last_modification) }}</div></div>\n"
+  template: "<div class=\"FilesystemView View\" v-on:keypress.tab=\"onTabPressInTextEditor\">\n"
+  + "    <div class=\"box\" v-if=\"$locals.fs && $locals.locationInfo\">\n"
+  + "        <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_top\" ref=\"top\" side=\"top\" orientation=\"horizontal\" :filesystem-view=\"this\">\n"
+  + "            <LocationBar ref=\"locationBar\" :filesystem-view=\"this\" />\n"
+  + "        </FilesystemButtonsArea>\n"
+  + "        <div class=\"flex_row filesystem_files_area height_100\">\n"
+  + "            <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_left\" ref=\"left\" side=\"left\" orientation=\"vertical\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
+  + "            <div class=\"filesystem_viewer area_center\" ref=\"filesystem_viewer\">\n"
+  + "                <template v-if=\"$locals.locationInfo.isFile\">\n"
+  + "                    <textarea class=\"flex_100 editor_textarea\" :value=\"$locals.locationInfo.content\" spellcheck=\"false\" ref=\"editor_textarea\"></textarea>\n"
+  + "                </template>\n"
+  + "                <div class=\"files_container\" v-else-if=\"$locals.locationInfo.isDirectory\">\n"
+  + "                    <div v-if=\"!$locals.locationInfo.children.length\" class=\"pad_4\">Nada todavía en: <span style=\"color: rgb(147, 147, 147)\">{{ $locals.location }}</span></div>\n"
+  + "                    <div class=\"files_table\" ref=\"files_table\" v-else>\n"
+  + "                        <div class=\"file_row unselectable_text\" v-for=\"file, fileIndex in $locals.locationInfo.children\"\n"
+  + "                            :class=\"$locals.selected.includes(file) ? 'selected' : ''\"\n"
+  + "                            v-bind:key=\"'fsnode_child_' + fileIndex\"\n"
+  + "                            v-on:click=\"() => toggleSelected(file, fileIndex)\"\n"
+  + "                            v-on:dblclick=\"() => setLocation(file.path)\">\n"
+  + "                            <div class=\"file_column file_icon\"><div class=\"file_column_content\">{{ file.type === \"file\" ? \"📄\" : \"📁\" }}</div></div>\n"
+  + "                            <div class=\"file_column file_name\"><div class=\"file_column_content\">{{ getFilenameFromPath(file.path) }}</div></div>\n"
+  + "                            <div class=\"file_column file_last_modification\"><div class=\"file_column_content\">{{ $std.classes.DateFormatter.toHumanLastModification(file.last_modification) }}</div></div>\n"
+  + "                        </div>\n"
   + "                    </div>\n"
   + "                </div>\n"
   + "            </div>\n"
+  + "            <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_right\" ref=\"right\" side=\"right\" orientation=\"vertical\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
   + "        </div>\n"
-  + "        <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_right\" ref=\"right\" side=\"right\" orientation=\"vertical\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
+  + "        <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_bottom\" ref=\"bottom\" side=\"bottom\" orientation=\"horizontal\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
   + "    </div>\n"
-  + "    <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_bottom\" ref=\"bottom\" side=\"bottom\" orientation=\"horizontal\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
   + "</div>\n",
   props: {
     options: {
@@ -30684,19 +30794,11 @@ $moduler.toolkit.makeInterface([
           head: [
             {
   condition: function (fsview) {
-    return fsview.$locals.location !== null;
+    return true; // fsview.$locals.location !== null;
   },
   icon: "corner-left-up",
   click: () => this.goUp(),
 },
-          ],
-          tail: [],
-        },
-        right: {
-          head: [
-            // @DESCARTADO toolbox, pero queda de ejemplo para siguientes: (parte 2)
-            // $.compiler.inject.source("./DefaultButtons/CommonTools.js"),
-            // Solo directorio:
             {
   condition: function (fsview, { syncEventContext }) {
     return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory;
@@ -30767,6 +30869,81 @@ $moduler.toolkit.makeInterface([
 },
             {
   condition: function (fsview, { syncEventContext }) {
+    return fsview.$locals.locationInfo.isDirectory && fsview.$locals.copied.files.length;
+  },
+  icon: "clipboard-paste",
+  class: "background_blue_flat_1",
+  click: async ({ fsview, event, area }) => {
+    const currentDir = fsview.$locals.location;
+    const isCut = fsview.$locals.copied.isCut;
+    Copiar_o_mover_seleccion: {
+      const copiedFiles = fsview.$locals.copied.files;
+      const actionString = isCut ? "move" : "copy";
+      Iterating_files:
+      for(let index=0; index<copiedFiles.length; index++) {
+        const fileRow = copiedFiles[index];
+        const file = fileRow.path;
+        if(!fileRow) {
+          console.log(`[*] Missing file or directory will not do «${actionString}» and «paste»: ${file}`);
+          continue Iterating_files;
+        }
+        if(currentDir === file) {
+          console.log(`[*] Same directory will not do «${actionString}» and «paste»: ${file}`);
+          continue Iterating_files;
+        }
+        const fileType = fileRow.type;
+        const objectString = fileType === "file" ? "File" : "Directory";
+        const methodName = `${actionString}${objectString}`;
+        const filename = file.split("/").at(-1);
+        const outputCopy = currentDir ? $moduler._joinPaths([currentDir, filename]) : filename;
+        if(file === outputCopy) {
+          console.log(`[*] Same file will not do «${actionString}» and «paste»: ${file}`);
+          continue Iterating_files;
+        }
+        await fsview.$locals.fs[methodName](file, outputCopy);
+      }
+    }
+    fsview.$locals.copied.files = [];
+    fsview.$locals.copied.isCut = false;
+    // fsview.clearSelectedRows();
+    // area.refreshView();
+    fsview.resetLocation();
+  },
+},
+          ],
+          tail: [],
+        },
+        right: {
+          head: [
+            // @DESCARTADO toolbox, pero queda de ejemplo para siguientes: (parte 2)
+            // $.compiler.inject.source("./DefaultButtons/CommonTools.js"),
+            // Solo directorio:
+            {
+  condition: function (fsview, { syncEventContext }) {
+    return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length;
+  },
+  icon: "copy",
+  click: ({ fsview, event, area }) => {
+    fsview.$locals.copied.files = [].concat(fsview.$locals.selected);
+    fsview.$locals.copied.isCut = false;
+    fsview.clearSelectedRows();
+    fsview.refreshView();
+  },
+},
+            {
+  condition: function (fsview, { syncEventContext }) {
+    return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length;
+  },
+  icon: "scissors",
+  click: ({ fsview, event, area }) => {
+    fsview.$locals.copied.files = [].concat(fsview.$locals.selected);
+    fsview.$locals.copied.isCut = true;
+    fsview.clearSelectedRows();
+    fsview.refreshView();
+  },
+},
+            {
+  condition: function (fsview, { syncEventContext }) {
     return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length;
   },
   class: "background_red_flat_1",
@@ -30804,68 +30981,6 @@ $moduler.toolkit.makeInterface([
     }
     fsview.clearSelectedRows();
     fsview.resetLocation()
-  },
-},
-            {
-  condition: function (fsview, { syncEventContext }) {
-    return fsview.$locals.locationInfo.isDirectory && !fsview.$locals.selected.length && fsview.$locals.copied.files.length;
-  },
-  icon: "clipboard-paste",
-  click: async ({ fsview, event, area }) => {
-    const isCut = fsview.$locals.copied.isCut;
-    Copiar_o_mover_seleccion: {
-      const allFiles = fsview.$locals.copied.files;
-      const actionString = isCut ? "move" : "copy";
-      Iterating_files:
-      for(let index=0; index<allFiles.length; index++) {
-        const fileObject = allFiles[index];
-        const file = fileObject.path;
-        const fileRow = await fsview.$locals.fs.crud.get("files", file);
-        if(!fileRow) {
-          console.log(`[*] File could not be pasted because it was not found: ${file}`);
-          continue Iterating_files;
-        }
-        if(fileRow.path === file) {
-          console.log(`[*] Same file will not do «${actionString}» and «paste»: ${file}`);
-          continue Iterating_files;
-        }
-        const fileType = fileRow.type;
-        const objectString = fileType === "file" ? "File" : "Directory";
-        const methodName = `${actionString}${objectString}`;
-        const filename = file.split("/").at(-1);
-        const outputCopy = fsview.$locals.location ? $moduler._joinPaths([fsview.$locals.location, filename]) : filename;
-        await fsview.$locals.fs[methodName](file, outputCopy);
-      }
-    }
-    fsview.$locals.copied.files = [];
-    fsview.$locals.copied.isCut = false;
-    // fsview.clearSelectedRows();
-    // area.refreshView();
-    fsview.resetLocation();
-  },
-},
-            {
-  condition: function (fsview, { syncEventContext }) {
-    return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length;
-  },
-  icon: "copy",
-  click: ({ fsview, event, area }) => {
-    fsview.$locals.copied.files = [].concat(fsview.$locals.selected);
-    fsview.$locals.copied.isCut = false;
-    fsview.clearSelectedRows();
-    area.refreshView();
-  },
-},
-            {
-  condition: function (fsview, { syncEventContext }) {
-    return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length;
-  },
-  icon: "scissors",
-  click: ({ fsview, event, area }) => {
-    fsview.$locals.copied.files = [].concat(fsview.$locals.selected);
-    fsview.$locals.copied.isCut = true;
-    fsview.clearSelectedRows();
-    area.refreshView();
   },
 },
             {
@@ -30924,7 +31039,9 @@ $moduler.toolkit.makeInterface([
           tail: [],
         },
         bottom: {
-          head: [],
+          head: [
+            
+          ],
           tail: [],
         },
       },
@@ -30961,6 +31078,14 @@ $moduler.toolkit.makeInterface([
     resetLocation() {
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.resetLocation", arguments || []);;
       return this.setLocation(this.$locals.location);
+    },
+    onTabPressInTextEditor(event) {
+      if(event.target.tagName === 'TEXTAREA' && event.target === this.$refs.editor_textarea) {
+        if (event.key === "Tab") {
+          event.preventDefault();
+          event.target.setRangeText("\t", event.target.selectionStart, event.target.selectionEnd, "end");
+        }
+      }
     },
     getFilenameFromPath(filepath) {
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.getFilenameFromPath", arguments || []);;
@@ -33682,6 +33807,7 @@ $moduler.toolkit.makeInterface([
   + "        <ApplicationBackgroundWidget />\n"
   + "        <DialogsPort :application=\"this\" />\n"
   + "        <FixedPanels :application=\"this\" />\n"
+  + "        <ToastPort :application=\"this\" />\n"
   + "    </div>\n"
   + "</div>\n",
   created() {

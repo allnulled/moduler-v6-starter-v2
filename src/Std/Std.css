@@ -11,7 +11,6 @@
 /*$compiler.inject.source("@/src/Std/apis/files/views/FilesystemButtonsArea/FilesystemButtonsArea.styles.css")*/
 /*$compiler.inject.source("@/src/Std/apis/files/views/LocationBar/LocationBar.styles.css")*/
 
-/*$compiler.inject.source("@/src/Std/apis/views/dialogs/DialogsPort/DialogsPort.style.css")*/
 /*$compiler.inject.source("@/src/Std/apis/views/background/ApplicationBackgroundConfigurer/ApplicationBackgroundConfigurer.styles.css")*/
 /*$compiler.inject.source("@/src/Std/apis/views/background/ApplicationBackgroundWidget/ApplicationBackgroundWidget.styles.css")*/
 /*$compiler.inject.source("@/src/Std/apis/views/containers/ContextualView/ContextualView.style.css")*/
@@ -25,3 +24,6 @@
 /*$compiler.inject.source("@/src/Std/apis/forms/types/TypesForm.styles.css")*/
 
 /*$compiler.inject.source("@/src/Std/apis/styles/mobile.css")*/
+
+/*$compiler.inject.source("@/src/Std/apis/views/toasts/ToastPort/ToastPort.style.css")*/
+/*$compiler.inject.source("@/src/Std/apis/views/toasts/ToastView/ToastView.style.css")*/

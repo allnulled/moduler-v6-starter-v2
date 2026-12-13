@@ -1,4 +1,6 @@
 :root {
+    --zindex_fixed_panels: 5000;
+    --zindex_toast_panels: 8000;
     --border_dark_concept_1: 1px solid var(--grey48);
     --border_dark_concept_2: 3px double var(--grey48);
     --border_dark_concept_3: 1px solid var(--grey28);

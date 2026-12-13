@@ -35,6 +35,8 @@ input, textarea, button {
     padding-right: 6px;
 }
 :root {
+    --zindex_fixed_panels: 5000;
+    --zindex_toast_panels: 8000;
     --border_dark_concept_1: 1px solid var(--grey48);
     --border_dark_concept_2: 3px double var(--grey48);
     --border_dark_concept_3: 1px solid var(--grey28);
@@ -491,6 +493,10 @@ just:
 .background_red_flat_1 { background-color: #e16767 !important; }
 .button.background_red_flat_1:hover { background-color: rgb(213, 65, 65) !important; }
 
+.background_blue_flat_1 { background-color: #74b9ff !important; }
+.button.background_blue_flat_1:hover { background-color: #469aef !important; }
+
+
 /* ROTATION */
 
 .rotate1of4 { transform: rotate(90deg); }
@@ -543,7 +549,7 @@ just:
     --panel-gap: 2px;
     position: absolute;
     inset: 0px;
-    z-index: 999999;
+    z-index: var(--zindex_fixed_panels);
     pointer-events: none;
 }
 
@@ -595,97 +601,12 @@ just:
     /*background-color: red;*/
 }
 
-/*
 
-*/
-
-/*
-.FixedPanels {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 999999;
-    pointer-events: none;
-}
-.FixedPanels {
-    position: relative;
-    width: 100%;
+.FilesystemView {
     height: 100%;
 }
 
-.FixedPanels > .panel_on_top,
-.FixedPanels > .panel_on_bottom,
-.FixedPanels > .panel_on_left,
-.FixedPanels > .panel_on_right {
-    position: absolute;
-    inset: auto;
-    min-width: 40px;
-    min-height: 40px;
-}
-
-.FixedPanels > .panel_on_top {
-    top: 2px;
-    left: 2px;
-    width: calc(100% - 4px);
-    background-color: red;
-}
-.FixedPanels > .panel_on_bottom {
-    bottom: 2px;
-    left: 2px;
-    width: calc(100% - 4px);
-    background-color: red;
-}
-.FixedPanels > .panel_on_left {
-    top: 44px;
-    bottom: 44px;
-    left: 2px;
-    height: calc(100% - 88px);
-    background-color: blue;
-}
-.FixedPanels > .panel_on_right {
-    top: 44px;
-    bottom: 44px;
-    right: 2px;
-    height: calc(100% - 88px);
-    background-color: blue;
-}
-*/
-
-.FixedPanel.direction_vertical {
-    display: flex;
-    flex-direction: column;
-}
-.FixedPanel.direction_horizontal {
-    display: flex;
-    flex-direction: row;
-}
-.FixedPanel .fixed_panel_area {
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.FixedArea {
-  flex: 1;
-  /*border: 1px solid white;*/
-  min-width: 10px;
-  min-height: 10px;
-}
-
-.FixedArea .button {
-  color: #333;
-  background-color: #919191;
-  border-radius: 50%;
-  pointer-events: all;
-  min-width: 30px;
-  min-height: 30px;
-  margin-bottom: 3px;
-}
-
-
-.FilesystemView {
+.FilesystemView > .box {
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -760,6 +681,7 @@ just:
     outline: none;
     border: 1px solid #514c4c;
     box-shadow: inset 0 0 2px black;
+    white-space: nowrap;
 }
 
 .FilesystemView .files_zone {
@@ -951,33 +873,6 @@ just:
     text-align: right;
 }
 
-.DialogsPort {
-    position: relative;
-    z-index: 999999;
-}
-
-/*
-.DialogsPort .DialogsPortViewButtons {
-    z-index: 999999;
-    width: auto;
-    height: auto;
-    border: none;
-    bottom: 4px;
-    right: 4px;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.DialogsPort .DialogsPortViewButtons .button.flexible {
-    flex: 1;
-    border: 1px solid #444;
-    user-select: none;
-}
-
-.DialogsPort .DialogsPortViewButtons:hover {
-    
-}
-*/
 .ApplicationBackgroundConfigurer {
   
 }
@@ -1026,31 +921,8 @@ just:
 }
 .DialogsPort {
     position: relative;
-    z-index: 999999;
+    z-index: var(--zindex_fixed_panels);
 }
-
-/*
-.DialogsPort .DialogsPortViewButtons {
-    z-index: 999999;
-    width: auto;
-    height: auto;
-    border: none;
-    bottom: 4px;
-    right: 4px;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.DialogsPort .DialogsPortViewButtons .button.flexible {
-    flex: 1;
-    border: 1px solid #444;
-    user-select: none;
-}
-
-.DialogsPort .DialogsPortViewButtons:hover {
-    
-}
-*/
 :root {
     --height_of_dialog_topbar_button: 14px;
 }
@@ -1454,4 +1326,52 @@ just:
 
 html, body {
     overscroll-behavior: none;
+}
+
+.ToastPort {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: visible;
+    pointer-events: none;
+    z-index: var(--zindex_toast_panels);
+    text-align: center;
+    padding-bottom: 8px;
+}
+.ToastView {
+    display: inline-block;
+    padding-left: 8px;
+    padding-right: 8px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    min-width: 160px;
+}
+
+.ToastView > .toast_box {
+    background-color: rgba(255, 255, 255, 0.5);
+    border: 1px solid #FFF;
+    border-radius: 4pt;
+    text-align: left;
+}
+.ToastView > .toast_title,
+.ToastView > .toast_message,
+.ToastView > .toast_footer {
+
+}
+.ToastView .toast_title {
+    font-size: 15px;
+    border-bottom: 1px solid #FFF;
+    padding: 4px;
+    text-align: center;
+}
+.ToastView .toast_message {
+    font-size: 12px;
+    padding: 4px;
+}
+.ToastView .toast_footer {
+    font-size: 9px;
+    border-top: 1px solid #FFF;
+    padding: 4px;
 }
