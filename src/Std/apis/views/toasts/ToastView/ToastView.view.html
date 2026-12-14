@@ -3,7 +3,7 @@
         <div class="toast_title" v-if="$locals.title">{{ $locals.title || "Message:" }}</div>
         <div class="toast_body">
             <div class="toast_icon" v-if="$locals.icon"><Icon :of="$locals.icon" size="40px" /></div>
-            <div class="toast_message">{{ $locals.message }}</div>
+            <pre class="toast_message">{{ $locals.message }}</pre>
         </div>
         <div class="toast_footer" v-if="$locals.footer">{{ $locals.footer }}</div>
     </div>

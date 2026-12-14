@@ -1,7 +1,7 @@
 1. [x] método de navegación más mobile friendly
    1. [x] incluye cambios en layout, botones y estados y colores/tonos
 2. [x] poner bordes redondeados en dentro
-3. [ ] autoguardar
+3. [x] autoguardar
 4. [ ] botón de visualizar con marked.js de los md
 5. [ ] botón de eval de los js
 6. [ ] tabbed panel

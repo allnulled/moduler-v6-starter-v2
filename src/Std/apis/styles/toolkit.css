@@ -192,10 +192,7 @@ just:
 
 /* BUTTONS */
 
-.button.normal,
-.button.rounded,
-.button.flexible,
-.button.square {
+.button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -209,20 +206,15 @@ just:
     border-radius: 2pt; /*50%;*/
     color: #222;
     text-align: center;
+    outline:none;
     cursor: pointer;
 }
 
-.button.normal:hover,
-.button.rounded:hover,
-.button.flexible:hover,
-.button.square:hover {
+.button:hover {
     background-color: var(--grey88);
 }
 
-.button.normal.activated,
-.button.rounded.activated,
-.button.flexible.activated,
-.button.square.activated {
+.button.normal.activated {
     background-color: var(--grey91);
 }
 
@@ -323,6 +315,8 @@ just:
 /* COMMON STATES */
 
 /* BACKGROUND COLORS */
+
+.outline_none { outline: none; }
 
 .background_red_flat_1 { background-color: #e16767 !important; }
 .button.background_red_flat_1:hover { background-color: rgb(213, 65, 65) !important; }

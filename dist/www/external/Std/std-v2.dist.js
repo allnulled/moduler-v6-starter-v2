@@ -28838,7 +28838,7 @@ $moduler.toolkit.makeInterface([
   + "        <div class=\"toast_title\" v-if=\"$locals.title\">{{ $locals.title || \"Message:\" }}</div>\n"
   + "        <div class=\"toast_body\">\n"
   + "            <div class=\"toast_icon\" v-if=\"$locals.icon\"><Icon :of=\"$locals.icon\" size=\"40px\" /></div>\n"
-  + "            <div class=\"toast_message\">{{ $locals.message }}</div>\n"
+  + "            <pre class=\"toast_message\">{{ $locals.message }}</pre>\n"
   + "        </div>\n"
   + "        <div class=\"toast_footer\" v-if=\"$locals.footer\">{{ $locals.footer }}</div>\n"
   + "    </div>\n"
@@ -30752,7 +30752,12 @@ $moduler.toolkit.makeInterface([
   + "            </FilesystemButtonsArea>\n"
   + "            <div class=\"filesystem_viewer flex_100 area_center\" ref=\"filesystem_viewer\">\n"
   + "                <template v-if=\"$locals.locationInfo.isFile\">\n"
-  + "                    <textarea class=\"flex_100 editor_textarea\" :value=\"$locals.locationInfo.content\" spellcheck=\"false\" ref=\"editor_textarea\"></textarea>\n"
+  + "                    <textarea class=\"flex_100 editor_textarea\"\n"
+  + "                        :value=\"$locals.locationInfo.content\"\n"
+  + "                        spellcheck=\"false\"\n"
+  + "                        ref=\"editor_textarea\"\n"
+  + "                        v-on:input=\"saveDelayedly\"\n"
+  + "                        v-focus></textarea>\n"
   + "                </template>\n"
   + "                <div class=\"files_container\" v-else-if=\"$locals.locationInfo.isDirectory\">\n"
   + "                    <div v-if=\"!$locals.locationInfo.children.length\" class=\"pad_4\">Nada todavía en: <span style=\"color: rgb(147, 147, 147)\">{{ $locals.location }}</span></div>\n"
@@ -30770,7 +30775,7 @@ $moduler.toolkit.makeInterface([
   + "                            :class=\"$locals.selected.includes(file) ? 'selected' : ''\"\n"
   + "                            v-bind:key=\"'fsnode_child_' + file.path\"\n"
   + "                            v-on:click=\"() => setLocation(file.path)\">\n"
-  + "                            <div class=\"file_column file_icon\" v-on:click=\"e => { e.stopPropagation(); toggleSelected(file, fileIndex + 0); }\"><div class=\"file_column_content\">\n"
+  + "                            <div class=\"file_column file_icon outline_none\" v-on:click=\"e => { e.stopPropagation(); toggleSelected(file, fileIndex + 0); }\"><div class=\"file_column_content\">\n"
   + "                                <div class=\"button normal select_file_button\">{{ file.type === \"file\" ? \"📄\" : \"📁\" }}</div>\n"
   + "                            </div></div>\n"
   + "                            <div class=\"file_column file_name\"><div class=\"file_column_content\">{{ getFilenameFromPath(file.path) }}</div></div>\n"
@@ -30811,6 +30816,8 @@ $moduler.toolkit.makeInterface([
       selected: [],
       dynamicView: this.dynamicView,
       dialog: this.dynamicView?.$attrs.dialog,
+      delayedSaveTimeout: -1,
+      delayedSaveMilliseconds: 1200,
       copied: {
         files: [],
         isCut: false,
@@ -30829,14 +30836,6 @@ $moduler.toolkit.makeInterface([
         },
         left: {
           head: [
-            {
-  condition: function (fsview) {
-    return true; // fsview.$locals.location !== null;
-    return fsview.$locals.locationInfo.isFile;
-  },
-  icon: "corner-left-up",
-  click: () => this.goUp(),
-},
             {
   condition: function (fsview, { syncEventContext }) {
     return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory;
@@ -30957,6 +30956,14 @@ $moduler.toolkit.makeInterface([
             // $.compiler.inject.source("./DefaultButtons/CommonTools.js"),
             // Solo directorio:
             {
+  condition: function (fsview) {
+    return true; // fsview.$locals.location !== null;
+    return fsview.$locals.locationInfo.isFile;
+  },
+  icon: "corner-left-up",
+  click: () => this.goUp(),
+},
+            {
   condition: function (fsview, { syncEventContext }) {
     return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length;
   },
@@ -31068,15 +31075,7 @@ $moduler.toolkit.makeInterface([
 },
             // Solo fichero:
             // @commented: $.compiler.inject.source("./DefaultButtons/SaveFileAndReturn.js"),
-            {
-  condition: function (fsview) {
-    return fsview.$locals.locationInfo.isFile;
-  },
-  icon: "save",
-  click: async () => {
-    await this.$locals.fs.writeFile(this.$locals.location, this.$refs.editor_textarea.value);
-  },
-},
+            // @commented: $.compiler.inject.source("./DefaultButtons/SaveFile.js"),
           ],
           tail: [],
         },
@@ -31121,7 +31120,25 @@ $moduler.toolkit.makeInterface([
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.resetLocation", arguments || []);;
       return this.setLocation(this.$locals.location);
     },
+    async saveFile() {
+      Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.saveFile", arguments || []);;
+      clearTimeout(this.$locals.delayedSaveTimeout);
+      await this.$locals.fs.writeFile(this.$locals.location, this.$refs.editor_textarea.value);
+      return true;
+    },
+    saveDelayedly() {
+      clearTimeout(this.$locals.delayedSaveTimeout);
+      const editorClassList = this.$refs.editor_textarea?.classList;
+      editorClassList.add("saving");
+      this.$locals.delayedSaveTimeout = setTimeout(async () => {
+        Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.saveDelayedly", arguments || []);;
+        await this.saveFile();
+        editorClassList.remove("saving");
+        Std.objects.GlobalToastPort.log(`💾 Fichero guardado en:\n\n${this.$locals.location}`);
+      }, this.$locals.delayedSaveMilliseconds);
+    },
     onTabPressInTextEditor(event) {
+      Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.onTabPressInTextEditor", arguments || []);;
       if(event.target.tagName === 'TEXTAREA' && event.target === this.$refs.editor_textarea) {
         if (event.key === "Tab") {
           event.preventDefault();
@@ -31185,6 +31202,7 @@ $moduler.toolkit.makeInterface([
     },
     goUp() {
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.goUp", arguments || []);;
+      this.saveFile();
       const upperDir = this.$locals.location ? $moduler._joinPaths([this.$locals.location, ".."]) : null;
       return this.setLocation(upperDir);
     },
@@ -31831,9 +31849,15 @@ $moduler.toolkit.makeInterface([
   + "                        </div>\n"
   + "                        <div class=\"dialog_topbar_buttons\">\n"
   + "                            <div v-if=\"thread.parent !== $window.Std.objects.GlobalThread\"  class=\"dialog_topbar_button button flexible unbordered light focus_parent_button\" v-on:click=\"focusParent\"><Icon of=\"move-up-left\" size=\"12px\" ref=\"focus_parent_button\" /></div>\n"
-  + "                            <div class=\"dialog_topbar_button button flexible unbordered light minimize_button\" v-on:click=\"minimize\"><Icon of=\"minus\" size=\"12px\" ref=\"minimize_button\" /></div>\n"
-  + "                            <div class=\"dialog_topbar_button button flexible unbordered light maximize_button\" v-on:click=\"toggleMaximize\"><Icon of=\"maximize-2\" size=\"12px\" ref=\"maximize_button\" /></div>\n"
-  + "                            <div class=\"dialog_topbar_button button flexible unbordered light exit_button\" v-on:click=\"close\"><Icon of=\"x\" size=\"12px\" ref=\"exit_button\" /></div>\n"
+  + "                            <div class=\"dialog_topbar_button button flexible unbordered light minimize_button\" v-on:click=\"minimize\">\n"
+  + "                                <Icon of=\"minus\" size=\"12px\" ref=\"minimize_button\" />\n"
+  + "                            </div>\n"
+  + "                            <div class=\"dialog_topbar_button button flexible unbordered light maximize_button\" v-on:click=\"toggleMaximize\">\n"
+  + "                                <Icon of=\"maximize-2\" size=\"12px\" ref=\"maximize_button\" />\n"
+  + "                            </div>\n"
+  + "                            <div class=\"dialog_topbar_button button flexible unbordered light exit_button\" v-on:click=\"close\">\n"
+  + "                                <Icon of=\"x\" size=\"12px\" ref=\"exit_button\" />\n"
+  + "                            </div>\n"
   + "                        </div>\n"
   + "                    </div>\n"
   + "                </div>\n"

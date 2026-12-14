@@ -26,6 +26,7 @@
 }
 .ToastView .toast_message {
     font-size: 10px;
+    font-family: Arial;
     padding: 4px;
     text-align: center;
 }

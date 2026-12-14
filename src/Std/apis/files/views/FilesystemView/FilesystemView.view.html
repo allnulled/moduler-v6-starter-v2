@@ -7,7 +7,12 @@
             </FilesystemButtonsArea>
             <div class="filesystem_viewer flex_100 area_center" ref="filesystem_viewer">
                 <template v-if="$locals.locationInfo.isFile">
-                    <textarea class="flex_100 editor_textarea" :value="$locals.locationInfo.content" spellcheck="false" ref="editor_textarea"></textarea>
+                    <textarea class="flex_100 editor_textarea"
+                        :value="$locals.locationInfo.content"
+                        spellcheck="false"
+                        ref="editor_textarea"
+                        v-on:input="saveDelayedly"
+                        v-focus></textarea>
                 </template>
                 <div class="files_container" v-else-if="$locals.locationInfo.isDirectory">
                     <div v-if="!$locals.locationInfo.children.length" class="pad_4">Nada todavía en: <span style="color: rgb(147, 147, 147)">{{ $locals.location }}</span></div>
@@ -25,7 +30,7 @@
                             :class="$locals.selected.includes(file) ? 'selected' : ''"
                             v-bind:key="'fsnode_child_' + file.path"
                             v-on:click="() => setLocation(file.path)">
-                            <div class="file_column file_icon" v-on:click="e => { e.stopPropagation(); toggleSelected(file, fileIndex + 0); }"><div class="file_column_content">
+                            <div class="file_column file_icon outline_none" v-on:click="e => { e.stopPropagation(); toggleSelected(file, fileIndex + 0); }"><div class="file_column_content">
                                 <div class="button normal select_file_button">{{ file.type === "file" ? "📄" : "📁" }}</div>
                             </div></div>
                             <div class="file_column file_name"><div class="file_column_content">{{ getFilenameFromPath(file.path) }}</div></div>

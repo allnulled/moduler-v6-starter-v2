@@ -360,10 +360,7 @@ just:
 
 /* BUTTONS */
 
-.button.normal,
-.button.rounded,
-.button.flexible,
-.button.square {
+.button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -377,20 +374,15 @@ just:
     border-radius: 2pt; /*50%;*/
     color: #222;
     text-align: center;
+    outline:none;
     cursor: pointer;
 }
 
-.button.normal:hover,
-.button.rounded:hover,
-.button.flexible:hover,
-.button.square:hover {
+.button:hover {
     background-color: var(--grey88);
 }
 
-.button.normal.activated,
-.button.rounded.activated,
-.button.flexible.activated,
-.button.square.activated {
+.button.normal.activated {
     background-color: var(--grey91);
 }
 
@@ -491,6 +483,8 @@ just:
 /* COMMON STATES */
 
 /* BACKGROUND COLORS */
+
+.outline_none { outline: none; }
 
 .background_red_flat_1 { background-color: #e16767 !important; }
 .button.background_red_flat_1:hover { background-color: rgb(213, 65, 65) !important; }
@@ -621,6 +615,7 @@ just:
 .FilesystemView .side_panel_area {}
 .FilesystemView .filesystem_viewer {
     box-shadow: inset 0 0 4px black;
+    box-shadow: none;
 }
 .FilesystemView .filesystem_viewer {
     border-radius: 4pt;
@@ -664,10 +659,14 @@ just:
     border-radius: 0pt;
     outline: none;
     border-radius: 4pt;
-    border: 1px solid #514c4c;
-    border: none;
-    box-shadow: inset 0 0 2px black;
+    border: 1px solid rgb(211, 211, 211);
+    /*box-shadow: inset 0 0 2px black;*/
     white-space: nowrap;
+    transition: border-color linear 0.3s;
+}
+.FilesystemView .editor_textarea.saving {
+    border-color: transparent;
+    transition: border-color linear 0.3s;
 }
 .FilesystemView .files_zone {
     
@@ -684,6 +683,7 @@ just:
     grid-template-columns: subgrid;
     grid-column: 1 / -1;
     border: none;
+    outline: none;
 }
 .FilesystemView .files_table > .file_row.go_up_row {
     background-color: transparent;
@@ -946,7 +946,7 @@ just:
     z-index: var(--zindex_fixed_panels);
 }
 :root {
-    --height_of_dialog_topbar_button: 14px;
+    --height_of_dialog_topbar_button: 18px;
 }
 
 .DialogView {
@@ -954,8 +954,7 @@ just:
     font-size: 12px;
     position: fixed;
     /*border: var(--border_dark_concept_2);*/
-    border: 1px solid #514c4c;
-    box-shadow: 0 0 2px black;
+    border: 1px solid #c2c2c2;
     background-color: transparent;
     background-color: rgba(255,255,255,0.4);
     margin: 2px;
@@ -967,6 +966,8 @@ just:
 }
 .DialogView.is_focused {
     opacity: 1;
+    border-color: #514c4c;
+    box-shadow: 0 0 2px black;
 }
 .DialogView.is_maximized {
     position: fixed;
@@ -983,11 +984,14 @@ just:
     flex-direction: row;
     border-bottom: var(--border_dark_concept_1);
     align-items: center;
-    background: transparent;
-    background: rgba(0,0,0,0.6);
+    background-color: transparent;
     color: black;
     user-select: none;
+    padding: 4px;
     min-height: 20px;
+}
+.DialogView.is_focused .dialog_topbar {
+    background-color: rgba(255,255,255,0.6);
 }
 .DialogView .dialog_title {
     flex: 100;
@@ -1019,15 +1023,16 @@ just:
     border: 1px solid transparent;
     background-color: transparent;
     border-radius: 50%;
+    padding: 4px;
     cursor: pointer;
 }
 .DialogView.is_focused .dialog_topbar_button {
-    background-color: rgba(255,255,255,1);
-    width: var(--height_of_dialog_topbar_button);
-    height: var(--height_of_dialog_topbar_button);
+    background-color: rgba(0,0,0,0.5);
+    color: white;
 }
-.DialogView .dialog_topbar_button:hover {
-    
+.DialogView.is_focused .dialog_topbar_button:hover {
+    background-color: #b7b7b7;
+    color: #000000;
 }
 .DialogView .dialog_body {
     padding: 0px;
@@ -1199,12 +1204,6 @@ just:
     right: -10px;
     cursor: se-resize;
 }
-.DialogView.is_focused .dialog_topbar {
-    background: var(--texture_dark_1);
-    background: rgba(0,0,0,0.8);
-    color: white;
-    text-shadow: 0 0 1px white;
-}
 
 /* REGLAS PARA LOS OVERFLOWS DE LOS DIÁLOGOS */
 
@@ -1340,14 +1339,19 @@ just:
 }
 
 .application.is_mobile_by_initial_width .FilesystemButtonsArea {
-    /*
-    min-width: 38px;
-    min-height: 38px;
-    */
+    
 }
+
+/* NO SLIDE-DOWN SCROLL EN MÓVILES */
 
 html, body {
     overscroll-behavior: none;
+}
+
+/* NO HIGHLIGHT EN MÓVILES */
+
+* {
+  -webkit-tap-highlight-color: transparent;
 }
 
 .ToastPort {
@@ -1390,6 +1394,7 @@ html, body {
 }
 .ToastView .toast_message {
     font-size: 10px;
+    font-family: Arial;
     padding: 4px;
     text-align: center;
 }

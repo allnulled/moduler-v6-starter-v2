@@ -1,5 +1,5 @@
 :root {
-    --height_of_dialog_topbar_button: 14px;
+    --height_of_dialog_topbar_button: 18px;
 }
 
 .DialogView {
@@ -7,8 +7,7 @@
     font-size: 12px;
     position: fixed;
     /*border: var(--border_dark_concept_2);*/
-    border: 1px solid #514c4c;
-    box-shadow: 0 0 2px black;
+    border: 1px solid #c2c2c2;
     background-color: transparent;
     background-color: rgba(255,255,255,0.4);
     margin: 2px;
@@ -20,6 +19,8 @@
 }
 .DialogView.is_focused {
     opacity: 1;
+    border-color: #514c4c;
+    box-shadow: 0 0 2px black;
 }
 .DialogView.is_maximized {
     position: fixed;
@@ -36,11 +37,14 @@
     flex-direction: row;
     border-bottom: var(--border_dark_concept_1);
     align-items: center;
-    background: transparent;
-    background: rgba(0,0,0,0.6);
+    background-color: transparent;
     color: black;
     user-select: none;
+    padding: 4px;
     min-height: 20px;
+}
+.DialogView.is_focused .dialog_topbar {
+    background-color: rgba(255,255,255,0.6);
 }
 .DialogView .dialog_title {
     flex: 100;
@@ -72,15 +76,16 @@
     border: 1px solid transparent;
     background-color: transparent;
     border-radius: 50%;
+    padding: 4px;
     cursor: pointer;
 }
 .DialogView.is_focused .dialog_topbar_button {
-    background-color: rgba(255,255,255,1);
-    width: var(--height_of_dialog_topbar_button);
-    height: var(--height_of_dialog_topbar_button);
+    background-color: rgba(0,0,0,0.5);
+    color: white;
 }
-.DialogView .dialog_topbar_button:hover {
-    
+.DialogView.is_focused .dialog_topbar_button:hover {
+    background-color: #b7b7b7;
+    color: #000000;
 }
 .DialogView .dialog_body {
     padding: 0px;
@@ -251,12 +256,6 @@
     bottom: -10px;
     right: -10px;
     cursor: se-resize;
-}
-.DialogView.is_focused .dialog_topbar {
-    background: var(--texture_dark_1);
-    background: rgba(0,0,0,0.8);
-    color: white;
-    text-shadow: 0 0 1px white;
 }
 
 /* REGLAS PARA LOS OVERFLOWS DE LOS DIÁLOGOS */

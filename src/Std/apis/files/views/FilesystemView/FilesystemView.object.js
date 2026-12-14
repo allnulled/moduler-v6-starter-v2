@@ -27,6 +27,8 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
       selected: [],
       dynamicView: this.dynamicView,
       dialog: this.dynamicView?.$attrs.dialog,
+      delayedSaveTimeout: -1,
+      delayedSaveMilliseconds: 1200,
       copied: {
         files: [],
         isCut: false,
@@ -45,7 +47,6 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
         },
         left: {
           head: [
-            $compiler.inject.source("./DefaultButtons/GoUp.js"),
             $compiler.inject.source("./DefaultButtons/NewFile.js"),
             $compiler.inject.source("./DefaultButtons/NewFolder.js"),
             $compiler.inject.source("./DefaultButtons/Paste.js"),
@@ -57,13 +58,14 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
             // @DESCARTADO toolbox, pero queda de ejemplo para siguientes: (parte 2)
             // $.compiler.inject.source("./DefaultButtons/CommonTools.js"),
             // Solo directorio:
+            $compiler.inject.source("./DefaultButtons/GoUp.js"),
             $compiler.inject.source("./DefaultButtons/Copy.js"),
             $compiler.inject.source("./DefaultButtons/Cut.js"),
             $compiler.inject.source("./DefaultButtons/Delete.js"),
             $compiler.inject.source("./DefaultButtons/Rename.js"),
             // Solo fichero:
             // @commented: $.compiler.inject.source("./DefaultButtons/SaveFileAndReturn.js"),
-            $compiler.inject.source("./DefaultButtons/SaveFile.js"),
+            // @commented: $.compiler.inject.source("./DefaultButtons/SaveFile.js"),
           ],
           tail: [],
         },
@@ -108,7 +110,25 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.resetLocation" });
       return this.setLocation(this.$locals.location);
     },
+    async saveFile() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.saveFile" });
+      clearTimeout(this.$locals.delayedSaveTimeout);
+      await this.$locals.fs.writeFile(this.$locals.location, this.$refs.editor_textarea.value);
+      return true;
+    },
+    saveDelayedly() {
+      clearTimeout(this.$locals.delayedSaveTimeout);
+      const editorClassList = this.$refs.editor_textarea?.classList;
+      editorClassList.add("saving");
+      this.$locals.delayedSaveTimeout = setTimeout(async () => {
+        $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.saveDelayedly" });
+        await this.saveFile();
+        editorClassList.remove("saving");
+        Std.objects.GlobalToastPort.log(`💾 Fichero guardado en:\n\n${this.$locals.location}`);
+      }, this.$locals.delayedSaveMilliseconds);
+    },
     onTabPressInTextEditor(event) {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.onTabPressInTextEditor" });
       if(event.target.tagName === 'TEXTAREA' && event.target === this.$refs.editor_textarea) {
         if (event.key === "Tab") {
           event.preventDefault();
@@ -172,6 +192,7 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
     },
     goUp() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.goUp" });
+      this.saveFile();
       const upperDir = this.$locals.location ? $moduler._joinPaths([this.$locals.location, ".."]) : null;
       return this.setLocation(upperDir);
     },

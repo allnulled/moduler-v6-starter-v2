@@ -6,12 +6,17 @@
 }
 
 .application.is_mobile_by_initial_width .FilesystemButtonsArea {
-    /*
-    min-width: 38px;
-    min-height: 38px;
-    */
+    
 }
+
+/* NO SLIDE-DOWN SCROLL EN MÓVILES */
 
 html, body {
     overscroll-behavior: none;
+}
+
+/* NO HIGHLIGHT EN MÓVILES */
+
+* {
+  -webkit-tap-highlight-color: transparent;
 }
