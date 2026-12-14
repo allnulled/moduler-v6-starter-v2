@@ -31076,6 +31076,21 @@ $moduler.toolkit.makeInterface([
             // Solo fichero:
             // @commented: $.compiler.inject.source("./DefaultButtons/SaveFileAndReturn.js"),
             // @commented: $.compiler.inject.source("./DefaultButtons/SaveFile.js"),
+            {
+  condition: function (fsview) {
+    return fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".js");
+  },
+  icon: "play",
+  click: ({ fsview }) => {
+    const source = fsview.$refs.editor_textarea.value;
+    let wrapper = "";
+    wrapper += `const module = {exports:undefined};\n`;
+    wrapper += `const __filename = ${JSON.stringify(fsview.$locals.location)};\n`;
+    wrapper += `const __dirname = ${JSON.stringify($moduler._joinPaths([fsview.$locals.location, ".."]))};\n`;
+    wrapper += `${source}`;
+    window.eval(wrapper);
+  },
+},
           ],
           tail: [],
         },
@@ -31120,10 +31135,20 @@ $moduler.toolkit.makeInterface([
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.resetLocation", arguments || []);;
       return this.setLocation(this.$locals.location);
     },
-    async saveFile() {
+    async saveFile(failSilently = false) {
+      const editor = this.$refs.editor_textarea;
+      const file = this.$locals.location;
+      if(!editor) {
+        if(!failSilently) {
+          const error = new Error("No se encontró el editor");
+          Std.objects.GlobalToastPort.log(`❌ 💾 Fichero no pudo ser guardado en:\n\n${file}\n\n${error.name}: ${error.message}`);
+        }
+        return -1;
+      }
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.saveFile", arguments || []);;
       clearTimeout(this.$locals.delayedSaveTimeout);
-      await this.$locals.fs.writeFile(this.$locals.location, this.$refs.editor_textarea.value);
+      await this.$locals.fs.writeFile(this.$locals.location, editor.value);
+      Std.objects.GlobalToastPort.log(`💾 Fichero guardado en:\n\n${file}`);
       return true;
     },
     saveDelayedly() {
@@ -31132,9 +31157,8 @@ $moduler.toolkit.makeInterface([
       editorClassList.add("saving");
       this.$locals.delayedSaveTimeout = setTimeout(async () => {
         Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.saveDelayedly", arguments || []);;
-        await this.saveFile();
+        await this.saveFile(true);
         editorClassList.remove("saving");
-        Std.objects.GlobalToastPort.log(`💾 Fichero guardado en:\n\n${this.$locals.location}`);
       }, this.$locals.delayedSaveMilliseconds);
     },
     onTabPressInTextEditor(event) {
@@ -31202,8 +31226,10 @@ $moduler.toolkit.makeInterface([
     },
     goUp() {
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.goUp", arguments || []);;
-      this.saveFile();
-      const upperDir = this.$locals.location ? $moduler._joinPaths([this.$locals.location, ".."]) : null;
+      clearTimeout(this.$locals.delayedSaveTimeout);
+      const currentLocation = this.$locals.location;
+      const upperDir = currentLocation ? $moduler._joinPaths([this.$locals.location, ".."]) : null;
+      if(currentLocation) this.saveFile();
       return this.setLocation(upperDir);
     },
     findFirstButtonWhere(filter, sides = undefined, parts = undefined) {

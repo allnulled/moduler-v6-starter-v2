@@ -1,1 +1,1 @@
-2 tareas de 7 ok: bordes redondeados y lógica de estados de seleccion orientada a mobile
+autoguardar y colores mas claros y borderless

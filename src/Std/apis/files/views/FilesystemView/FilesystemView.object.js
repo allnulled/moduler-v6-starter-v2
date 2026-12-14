@@ -66,6 +66,7 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
             // Solo fichero:
             // @commented: $.compiler.inject.source("./DefaultButtons/SaveFileAndReturn.js"),
             // @commented: $.compiler.inject.source("./DefaultButtons/SaveFile.js"),
+            $compiler.inject.source("./DefaultButtons/EvaluateJs.js"),
           ],
           tail: [],
         },
@@ -110,10 +111,20 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.resetLocation" });
       return this.setLocation(this.$locals.location);
     },
-    async saveFile() {
+    async saveFile(failSilently = false) {
+      const editor = this.$refs.editor_textarea;
+      const file = this.$locals.location;
+      if(!editor) {
+        if(!failSilently) {
+          const error = new Error("No se encontró el editor");
+          Std.objects.GlobalToastPort.log(`❌ 💾 Fichero no pudo ser guardado en:\n\n${file}\n\n${error.name}: ${error.message}`);
+        }
+        return -1;
+      }
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.saveFile" });
       clearTimeout(this.$locals.delayedSaveTimeout);
-      await this.$locals.fs.writeFile(this.$locals.location, this.$refs.editor_textarea.value);
+      await this.$locals.fs.writeFile(this.$locals.location, editor.value);
+      Std.objects.GlobalToastPort.log(`💾 Fichero guardado en:\n\n${file}`);
       return true;
     },
     saveDelayedly() {
@@ -122,9 +133,8 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
       editorClassList.add("saving");
       this.$locals.delayedSaveTimeout = setTimeout(async () => {
         $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.saveDelayedly" });
-        await this.saveFile();
+        await this.saveFile(true);
         editorClassList.remove("saving");
-        Std.objects.GlobalToastPort.log(`💾 Fichero guardado en:\n\n${this.$locals.location}`);
       }, this.$locals.delayedSaveMilliseconds);
     },
     onTabPressInTextEditor(event) {
@@ -192,8 +202,10 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
     },
     goUp() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.goUp" });
-      this.saveFile();
-      const upperDir = this.$locals.location ? $moduler._joinPaths([this.$locals.location, ".."]) : null;
+      clearTimeout(this.$locals.delayedSaveTimeout);
+      const currentLocation = this.$locals.location;
+      const upperDir = currentLocation ? $moduler._joinPaths([this.$locals.location, ".."]) : null;
+      if(currentLocation) this.saveFile();
       return this.setLocation(upperDir);
     },
     findFirstButtonWhere(filter, sides = undefined, parts = undefined) {
