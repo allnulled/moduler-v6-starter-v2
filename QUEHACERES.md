@@ -2,10 +2,13 @@
    1. [x] incluye cambios en layout, botones y estados y colores/tonos
 2. [x] poner bordes redondeados en dentro
 3. [x] autoguardar
-4. [ ] botón de visualizar con marked.js de los md
-5. [ ] botón de eval de los js
-6. [ ] tabbed panel
-7. [ ] fondos configurables por factory
+4. [ ] tabbed panel
+5. [ ] fondos configurables por factory
+6. [x] botón de visualizar código embellecido
+   1. [x] con carga lazy
+7. [x] botón de eval de los js
+8. [x] lateralizar a la derecha la selección de ficheros/directorios
+9. [ ] botón de visualizar con marked.js de los md
 
 ----
 

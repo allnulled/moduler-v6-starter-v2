@@ -67,6 +67,10 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
             // @commented: $.compiler.inject.source("./DefaultButtons/SaveFileAndReturn.js"),
             // @commented: $.compiler.inject.source("./DefaultButtons/SaveFile.js"),
             $compiler.inject.source("./DefaultButtons/EvaluateJs.js"),
+            $compiler.inject.source("./DefaultButtons/VisualizeMd.js"),
+            $compiler.inject.source("./DefaultButtons/VisualizeHtml.js"),
+            $compiler.inject.source("./DefaultButtons/VisualizeJs.js"),
+            $compiler.inject.source("./DefaultButtons/VisualizeCss.js"),
           ],
           tail: [],
         },
@@ -117,14 +121,14 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
       if(!editor) {
         if(!failSilently) {
           const error = new Error("No se encontró el editor");
-          Std.objects.GlobalToastPort.log(`❌ 💾 Fichero no pudo ser guardado en:\n\n${file}\n\n${error.name}: ${error.message}`);
+          Std.objects.GlobalToastPort.log(`❌ 💾 ${file}\n\n${error.name}: ${error.message}`);
         }
         return -1;
       }
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.saveFile" });
       clearTimeout(this.$locals.delayedSaveTimeout);
       await this.$locals.fs.writeFile(this.$locals.location, editor.value);
-      Std.objects.GlobalToastPort.log(`💾 Fichero guardado en:\n\n${file}`);
+      Std.objects.GlobalToastPort.log(`💾 ${file}`);
       return true;
     },
     saveDelayedly() {
@@ -202,10 +206,12 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
     },
     goUp() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.goUp" });
-      clearTimeout(this.$locals.delayedSaveTimeout);
+      if(this.$locals.locationInfo.isFile) {
+        clearTimeout(this.$locals.delayedSaveTimeout);
+        this.saveFile();
+      }
       const currentLocation = this.$locals.location;
-      const upperDir = currentLocation ? $moduler._joinPaths([this.$locals.location, ".."]) : null;
-      if(currentLocation) this.saveFile();
+      const upperDir = currentLocation ? $moduler._joinPaths([currentLocation, ".."]) : null;
       return this.setLocation(upperDir);
     },
     findFirstButtonWhere(filter, sides = undefined, parts = undefined) {
@@ -244,7 +250,6 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.setLocation" });
       let isFile, isDirectory, children, content;
       const newLocation = newLocationBrute || null;
-      const previousLocation = this.$locals.location;
       children = await this.$locals.fs.try.readDirectory(newLocation, true);
       if(Array.isArray(children)) {
         isDirectory = true;

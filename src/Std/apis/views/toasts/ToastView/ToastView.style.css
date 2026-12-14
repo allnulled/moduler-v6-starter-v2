@@ -8,8 +8,8 @@
 .ToastView > .toast_box {
     display: inline-block;
     min-width: 160px;
-    background-color: rgba(255, 255, 255, 0.5);
-    border: 1px solid #FFF;
+    background-color: rgba(255, 255, 255, 0.7);
+    border: 1px solid #b7b7b7;
     border-radius: 4pt;
     text-align: left;
 }

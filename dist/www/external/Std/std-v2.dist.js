@@ -30780,7 +30780,6 @@ $moduler.toolkit.makeInterface([
   + "                            </div></div>\n"
   + "                            <div class=\"file_column file_name\"><div class=\"file_column_content\">{{ getFilenameFromPath(file.path) }}</div></div>\n"
   + "                            <div class=\"file_column file_last_modification\"><div class=\"file_column_content\">{{ $std.classes.DateFormatter.toHumanLastModification(file.last_modification) }}</div></div>\n"
-  + "                            <div class=\"file_column file_selectable\"><div class=\"file_column_content\"></div></div>\n"
   + "                        </div>\n"
   + "                    </div>\n"
   + "                </div>\n"
@@ -31078,17 +31077,99 @@ $moduler.toolkit.makeInterface([
             // @commented: $.compiler.inject.source("./DefaultButtons/SaveFile.js"),
             {
   condition: function (fsview) {
-    return fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".js");
+    if(fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".js")) return true;
+    if(fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length === 1 && fsview.$locals.selected[0].path.endsWith(".js")) return true;
+    return false;
   },
+  class: "background_green_flat_1",
   icon: "play",
-  click: ({ fsview }) => {
-    const source = fsview.$refs.editor_textarea.value;
+  click: async ({ fsview }) => {
+    const isActionByFile = fsview.$locals.locationInfo.isFile;
+    const source = isActionByFile ? fsview.$refs.editor_textarea?.value : await fsview.$locals.fs.readFile(fsview.$locals.selected[0].path);
     let wrapper = "";
     wrapper += `const module = {exports:undefined};\n`;
-    wrapper += `const __filename = ${JSON.stringify(fsview.$locals.location)};\n`;
-    wrapper += `const __dirname = ${JSON.stringify($moduler._joinPaths([fsview.$locals.location, ".."]))};\n`;
     wrapper += `${source}`;
     window.eval(wrapper);
+  },
+},
+            {
+  condition: function (fsview) {
+    return fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".md");
+  },
+  icon: "telescope",
+  class: "",
+  click: async ({ fsview, event }) => {
+    await Std.classes.SyntaxHighlighter.load();
+    const highlightedCode = await Std.classes.SyntaxHighlighter.highlightByText(fsview.$refs.editor_textarea.value, "md", {
+      block: true,
+      showLineNumbers: true,
+    });
+    Std.classes.Dialogs.findByElement(event.target).openSubdialog({
+      title: "Visualizado de código markdown",
+      template: `<div><pre class="shj-lang-md">${ highlightedCode }</pre></div>`,
+      data: { highlightedCode },
+      size: "maximized",
+    });
+  },
+},
+            {
+  condition: function (fsview) {
+    return fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".html");
+  },
+  icon: "telescope",
+  class: "",
+  click: async ({ fsview, event }) => {
+    await Std.classes.SyntaxHighlighter.load();
+    const highlightedCode = await Std.classes.SyntaxHighlighter.highlightByText(fsview.$refs.editor_textarea.value, "html", {
+      block: true,
+      showLineNumbers: true,
+    });
+    Std.classes.Dialogs.findByElement(event.target).openSubdialog({
+      title: "Visualizado de código html",
+      template: `<div><pre class="shj-lang-html">${ highlightedCode }</pre></div>`,
+      data: { highlightedCode },
+      size: "maximized",
+    });
+  },
+},
+            {
+  condition: function (fsview) {
+    return fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".js");
+  },
+  icon: "telescope",
+  class: "",
+  click: async ({ fsview, event }) => {
+    await Std.classes.SyntaxHighlighter.load();
+    const highlightedCode = await Std.classes.SyntaxHighlighter.highlightByText(fsview.$refs.editor_textarea.value, "js", {
+      block: true,
+      showLineNumbers: true,
+    });
+    Std.classes.Dialogs.findByElement(event.target).openSubdialog({
+      title: "Visualizado de código js",
+      template: `<div><pre class="shj-lang-js">${ highlightedCode }</pre></div>`,
+      data: { highlightedCode },
+      size: "maximized",
+    });
+  },
+},
+            {
+  condition: function (fsview) {
+    return fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".css");
+  },
+  icon: "telescope",
+  class: "",
+  click: async ({ fsview, event }) => {
+    await Std.classes.SyntaxHighlighter.load();
+    const highlightedCode = await Std.classes.SyntaxHighlighter.highlightByText(fsview.$refs.editor_textarea.value, "css", {
+      block: true,
+      showLineNumbers: true,
+    });
+    Std.classes.Dialogs.findByElement(event.target).openSubdialog({
+      title: "Visualizado de código css",
+      template: `<div><pre class="shj-lang-css">${ highlightedCode }</pre></div>`,
+      data: { highlightedCode },
+      size: "maximized",
+    });
   },
 },
           ],
@@ -31141,14 +31222,14 @@ $moduler.toolkit.makeInterface([
       if(!editor) {
         if(!failSilently) {
           const error = new Error("No se encontró el editor");
-          Std.objects.GlobalToastPort.log(`❌ 💾 Fichero no pudo ser guardado en:\n\n${file}\n\n${error.name}: ${error.message}`);
+          Std.objects.GlobalToastPort.log(`❌ 💾 ${file}\n\n${error.name}: ${error.message}`);
         }
         return -1;
       }
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.saveFile", arguments || []);;
       clearTimeout(this.$locals.delayedSaveTimeout);
       await this.$locals.fs.writeFile(this.$locals.location, editor.value);
-      Std.objects.GlobalToastPort.log(`💾 Fichero guardado en:\n\n${file}`);
+      Std.objects.GlobalToastPort.log(`💾 ${file}`);
       return true;
     },
     saveDelayedly() {
@@ -31226,10 +31307,12 @@ $moduler.toolkit.makeInterface([
     },
     goUp() {
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.goUp", arguments || []);;
-      clearTimeout(this.$locals.delayedSaveTimeout);
+      if(this.$locals.locationInfo.isFile) {
+        clearTimeout(this.$locals.delayedSaveTimeout);
+        this.saveFile();
+      }
       const currentLocation = this.$locals.location;
-      const upperDir = currentLocation ? $moduler._joinPaths([this.$locals.location, ".."]) : null;
-      if(currentLocation) this.saveFile();
+      const upperDir = currentLocation ? $moduler._joinPaths([currentLocation, ".."]) : null;
       return this.setLocation(upperDir);
     },
     findFirstButtonWhere(filter, sides = undefined, parts = undefined) {
@@ -31268,7 +31351,6 @@ $moduler.toolkit.makeInterface([
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.setLocation", arguments || []);;
       let isFile, isDirectory, children, content;
       const newLocation = newLocationBrute || null;
-      const previousLocation = this.$locals.location;
       children = await this.$locals.fs.try.readDirectory(newLocation, true);
       if(Array.isArray(children)) {
         isDirectory = true;
@@ -33590,14 +33672,25 @@ $moduler.toolkit.makeInterface([
 
   Wave_22_Modules: {
     Std.all.ModuleLoader = Std.classes.ModuleLoader = class ModuleLoader {
+  static state = { cache: {} };
   static loaders = {
     CompilerV7: () => $moduler.import("@/dist/www/modules/CompilerV7/CompilerV7.dist.js"),
     DevBinaryV7: () => $moduler.import("@/dist/www/modules/DevBinaryV7/DevBinaryV7.dist.js"),
     Refrescador: () => $moduler.import("@/dist/www/modules/Refrescador/Refrescador.dist.js"),
+    SpeedHighlight: () => this.state.cache.SpeedHighlight = this.state.cache.SpeedHighlight || Promise.fromObject({
+      framework: import($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/index.js")),
+      theme: import($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/themes/default.js")),
+      styles: new Promise(async ok => {
+        await $moduler.constructor.includeStyle($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/themes/default.css"));
+        await $moduler.constructor.includeStyle($moduler.normalizationOf("@/dist/www/external/SpeedHighlight-corrections/custom.css"));
+        ok();
+      }),
+    }),
   };
   static load(id) {
     $moduler.assert(id in this.loaders, `Module «${id}» has not a loader candidate on «ModuleLoader.load»`);
-    return this.loaders[id]();
+    const loader = this.loaders[id];
+    return loader();
   }
 };
   }
@@ -33682,6 +33775,35 @@ $moduler.toolkit.makeInterface([
 
 
   }
+};
+  }
+
+  Wave_24_Syntax_highlighter: {
+    Std.all.SyntaxHighlighter = Std.classes.SyntaxHighlighter = class SyntaxHighlighter {
+
+  static framework = null;
+  static theme = null;
+  static async load() {
+    if(this.framework) return false;
+    const SpeedHighlight = await Std.classes.ModuleLoader.load("SpeedHighlight");
+    this.framework = SpeedHighlight.framework;
+    this.theme = SpeedHighlight.theme;
+    return true;
+  }
+
+  static defaultOptions = {
+    block: true,
+    showLineNumbers: true,
+  };
+
+  static highlightByText(code, language, options = this.theme || this.defaultOptions) {
+    $moduler.assert(this.framework, "Required to wait for «Std.classes.SyntaxHighlighter.load()» before calling to «SyntaxHighlighter.highlight»");
+    $moduler.assert(typeof code === "string", "Required parameter «code» to be string on «SyntaxHighlighter.highlight»");
+    $moduler.assert(typeof language === "string", "Required parameter «language» to be string on «SyntaxHighlighter.highlight»");
+    $moduler.assert(typeof options === "object", "Required parameter «options» to be object on «SyntaxHighlighter.highlight»");
+    return this.framework.highlightHTML(code, language, options);
+  }
+
 };
   }
 

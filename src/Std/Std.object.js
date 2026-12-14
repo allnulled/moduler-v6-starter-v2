@@ -246,6 +246,10 @@
     Std.all.DevServer = Std.classes.DevServer = $compiler.inject.source("./apis/communication/DevServer/DevServer.class.js");
   }
 
+  Wave_24_Syntax_highlighter: {
+    Std.all.SyntaxHighlighter = Std.classes.SyntaxHighlighter = $compiler.inject.source("./apis/syntax-highlight/SyntaxHighlighter/SyntaxHighlighter.class.js");
+  }
+
   Wave_95_Application_starter: {
     Std.all.Launcher = Std.classes.Launcher = $compiler.inject.source("./apis/application/Launcher/Launcher.class.js");
     Std.all.FixedArea = Std.views.FixedArea = $compiler.inject.source("./apis/application/FixedArea/FixedArea.object.js");
