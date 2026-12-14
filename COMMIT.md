@@ -1,1 +1,1 @@
-highlight de codigo y evaluación de js desde directorio
+corregido el socket.io del refresher insistiendo en github pages
