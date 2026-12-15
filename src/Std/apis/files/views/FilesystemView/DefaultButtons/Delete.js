@@ -1,6 +1,6 @@
 {
   condition: function (fsview, { syncEventContext }) {
-    return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length;
+    return fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length;
   },
   class: "background_red_flat_1",
   icon: "trash",

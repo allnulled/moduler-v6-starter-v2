@@ -7,6 +7,9 @@
     background-color: rgba(225, 225, 225, 0.1);
     width: 100%;
 }
+.FilesystemButtonsArea.area_right {
+    padding-right: 2px;
+}
 .FilesystemButtonsArea.orientation_horizontal.not_shown {
     min-height: 2px;
     max-height: 2px;
@@ -31,19 +34,18 @@
     box-shadow: none;
     border: none;
     border-radius: 50%;
+    width: 38px;
     min-width: 38px;
     min-height: 38px;
-}
-.FilesystemButtonsArea .buttons_area > .side_panel_area > .filesystem_util_button {
     background-color: #919191;
     color: white;
-    width: 38px;
     margin-left: 3px;
+    border-radius: 3pt;
 }
-.FilesystemButtonsArea .buttons_area > .side_panel_area > .filesystem_util_button:hover {
+.FilesystemButtonsArea .filesystem_util_button:hover {
     background-color: #b7b7b7;
 }
-.FilesystemButtonsArea .buttons_area > .side_panel_area > .filesystem_util_button.selected  {
+.FilesystemButtonsArea .filesystem_util_button.selected  {
     box-shadow: inset 0 0 2px black;
     color: #000 !important;
     background-color: #fff;
@@ -82,4 +84,17 @@
 .FilesystemButtonsArea.orientation_vertical.not_shown .buttons_area,
 .FilesystemButtonsArea.orientation_horizontal.not_shown .buttons_area {
     display: none;
+}
+
+.FilesystemButtonsArea.area_right .filesystem_util_button {
+    height: 18px;
+    width: 36px;
+    min-width: 56px;
+    min-height: 32px;
+}
+
+/* MOBILE SPECIFICATIONS */
+
+.application.is_mobile_by_initial_width .FilesystemButtonsArea.area_right .filesystem_util_button {
+    
 }

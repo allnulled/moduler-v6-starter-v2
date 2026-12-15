@@ -10,12 +10,12 @@
                     v-on:click="event => button.click({ event, area: $locals.currentArea, button, buttonIndex, part: 'head', fsview: filesystemView })">
                     <template v-if="button.text">{{ button.text }}</template>
                     <template v-else-if="button.icon">
-                        <Icon :of="button.icon" />
+                        <Icon :of="button.icon" :size="getIconSize()" />
                     </template>
                 </div>
             </template>
         </div>
-        <div class="side_panel_area area_center"><slot></slot></div>
+        <div class="side_panel_area area_center align_items_center"><slot></slot></div>
         <div class="side_panel_area area_end" v-if="$locals.tail.length && $locals.tailConditions.reduce((out, it) => out = out || it, true)">
             <template v-for="button, buttonIndex in $locals.tail">
                 <div class="button normal filesystem_util_button"
@@ -26,7 +26,7 @@
                     v-on:click="event => button.click({ event, area: $locals.currentArea, button, buttonIndex, part: 'tail', fsview: filesystemView })">
                     <template v-if="button.text">{{ button.text }}</template>
                     <template v-else-if="button.icon">
-                        <Icon :of="button.icon" />
+                        <Icon :of="button.icon" :size="getIconSize()" />
                     </template>
                 </div>
             </template>

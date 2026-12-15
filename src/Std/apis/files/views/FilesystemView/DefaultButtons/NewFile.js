@@ -1,6 +1,6 @@
 {
   condition: function (fsview, { syncEventContext }) {
-    return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory;
+    return fsview.$locals.locationInfo.isDirectory;
   },
   icon: "file-plus-corner",
   click: async () => {

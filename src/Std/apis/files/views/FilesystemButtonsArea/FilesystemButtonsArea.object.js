@@ -97,6 +97,9 @@ Std.classes.ViewsRegistry.set("FilesystemButtonsArea", {
         }
       }
       return null;
+    },
+    getIconSize() {
+      return (((this.side === "right") && Std.classes.Environmenter.browser.isMobileByInitialWidth) ? 18 : 18) + "px";
     }
   },
   static: {
@@ -104,11 +107,9 @@ Std.classes.ViewsRegistry.set("FilesystemButtonsArea", {
       constructor(area) {
         this.area = area;
         this.fsview = area.filesystemView;
-        this.cache = {
-          isToolboxSelected: undefined,
-        };
+        this.cache = {};
       }
-      isToolboxEnabled() {
+      isWhatever() {
         return true;
         // @DESCARTADO toolbox, pero queda de ejemplo para siguientes: (parte 1)
         const cacheResult = this.cache.isToolboxSelected;

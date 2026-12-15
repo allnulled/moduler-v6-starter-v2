@@ -327,6 +327,8 @@ just:
 .background_green_flat_1 { background-color: #76db6f !important; }
 .button.background_green_flat_1:hover { background-color: #50a84a !important; }
 
+.bg_white_transparent_1 { background-color: rgba(255, 255, 255, 0.8); }
+
 
 /* ROTATION */
 

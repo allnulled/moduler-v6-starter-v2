@@ -47,9 +47,6 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
         },
         left: {
           head: [
-            $compiler.inject.source("./DefaultButtons/NewFile.js"),
-            $compiler.inject.source("./DefaultButtons/NewFolder.js"),
-            $compiler.inject.source("./DefaultButtons/Paste.js"),
           ],
           tail: [],
         },
@@ -59,6 +56,11 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
             // $.compiler.inject.source("./DefaultButtons/CommonTools.js"),
             // Solo directorio:
             $compiler.inject.source("./DefaultButtons/GoUp.js"),
+            
+            $compiler.inject.source("./DefaultButtons/NewFile.js"),
+            $compiler.inject.source("./DefaultButtons/NewFolder.js"),
+            $compiler.inject.source("./DefaultButtons/Paste.js"),
+
             $compiler.inject.source("./DefaultButtons/Copy.js"),
             $compiler.inject.source("./DefaultButtons/Cut.js"),
             $compiler.inject.source("./DefaultButtons/Delete.js"),
@@ -67,6 +69,7 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
             // @commented: $.compiler.inject.source("./DefaultButtons/SaveFileAndReturn.js"),
             // @commented: $.compiler.inject.source("./DefaultButtons/SaveFile.js"),
             $compiler.inject.source("./DefaultButtons/EvaluateJs.js"),
+            $compiler.inject.source("./DefaultButtons/RenderizeMd.js"),
             $compiler.inject.source("./DefaultButtons/VisualizeMd.js"),
             $compiler.inject.source("./DefaultButtons/VisualizeHtml.js"),
             $compiler.inject.source("./DefaultButtons/VisualizeJs.js"),
@@ -300,16 +303,7 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
       this.$locals.selected = [];
       [...this.$el.querySelectorAll(".file_row.selected")].forEach(el => el.classList.remove("selected"));
     },
-    
-    /* Funcionalidades extra: */
 
-    isToolboxEnabled() {
-      return true;
-      return $std.objects.Finders.firstCallDefinedOf([
-        () => this.$locals.cache.isToolboxEnabled,
-        () => this.$refs.right.findFirstButtonWhere(it => it.icon === "toolbox").element.classList.contains("selected")
-      ]);
-    },
   },
   static: {
     

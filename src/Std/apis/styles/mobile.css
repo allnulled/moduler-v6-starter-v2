@@ -1,8 +1,10 @@
 .application.is_mobile_by_initial_width .button.normal,
 .application.is_mobile_by_initial_width input
 {
+    /*
     min-width: 38px;
     min-height: 38px;
+    */
 }
 
 .application.is_mobile_by_initial_width .FilesystemButtonsArea {

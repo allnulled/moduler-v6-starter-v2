@@ -9,6 +9,9 @@ class Environmenter {
    *    - isNodejs:Boolean
    * 
    */
+  static configurations = {
+    maxMobileScreenWidth: 546,
+  };
   static {
     $moduler.toolkit.makeClass([
       Std.interfaces.EnvironmenterInterface,
@@ -16,14 +19,15 @@ class Environmenter {
     Browser_environmentals: {
       this.browser.isLocalhost = this.isBrowser && ["localhost", "127.0.0.1"].includes(window.location.hostname);
       this.browser.isGithubPages = this.isBrowser && (/\.github\.io$/i).test(window.location.hostname);
-      this.browser.isMobile = undefined;
-      this.browser.isDesktop = undefined;
-      this.browser.isGoogleChrome = undefined;
-      this.browser.isFirefox = undefined;
+      this.browser.isDesktop = () => this.isBrowser && window.innerWidth > this.configurations.maxMobileScreenWidth;
+      this.browser.isGoogleChrome = () => this.isBrowser && navigator.userAgent.includes("Chrome");
+      this.browser.isFirefox = () => this.isBrowser && navigator.userAgent.includes("Firefox");
+      this.browser.isMobileByCurrentWidth = () => this.isBrowser && window.innerWidth <= this.configurations.maxMobileScreenWidth;
+      this.browser.isMobileByInitialWidth = this.isBrowser && this.browser.isMobileByCurrentWidth();
     }
     Nodejs_environmentals: {
-      this.nodejs.isWindows = undefined;
-      this.nodejs.isLinux = undefined;
+      this.nodejs.isWindows = this.isNodejs && require("os").platform === "win32";
+      this.nodejs.isLinux = this.isNodejs && require("os").platform === "linux";
     }
   }
 }

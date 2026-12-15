@@ -14389,6 +14389,9 @@ $moduler.toolkit.makeInterface([
    *    - isNodejs:Boolean
    * 
    */
+  static configurations = {
+    maxMobileScreenWidth: 546,
+  };
   static {
     $moduler.toolkit.makeClass([
       Std.interfaces.EnvironmenterInterface,
@@ -14396,14 +14399,15 @@ $moduler.toolkit.makeInterface([
     Browser_environmentals: {
       this.browser.isLocalhost = this.isBrowser && ["localhost", "127.0.0.1"].includes(window.location.hostname);
       this.browser.isGithubPages = this.isBrowser && (/\.github\.io$/i).test(window.location.hostname);
-      this.browser.isMobile = undefined;
-      this.browser.isDesktop = undefined;
-      this.browser.isGoogleChrome = undefined;
-      this.browser.isFirefox = undefined;
+      this.browser.isDesktop = () => this.isBrowser && window.innerWidth > this.configurations.maxMobileScreenWidth;
+      this.browser.isGoogleChrome = () => this.isBrowser && navigator.userAgent.includes("Chrome");
+      this.browser.isFirefox = () => this.isBrowser && navigator.userAgent.includes("Firefox");
+      this.browser.isMobileByCurrentWidth = () => this.isBrowser && window.innerWidth <= this.configurations.maxMobileScreenWidth;
+      this.browser.isMobileByInitialWidth = this.isBrowser && this.browser.isMobileByCurrentWidth();
     }
     Nodejs_environmentals: {
-      this.nodejs.isWindows = undefined;
-      this.nodejs.isLinux = undefined;
+      this.nodejs.isWindows = this.isNodejs && require("os").platform === "win32";
+      this.nodejs.isLinux = this.isNodejs && require("os").platform === "linux";
     }
   }
 };
@@ -30597,12 +30601,12 @@ $moduler.toolkit.makeInterface([
   + "                    v-on:click=\"event => button.click({ event, area: $locals.currentArea, button, buttonIndex, part: 'head', fsview: filesystemView })\">\n"
   + "                    <template v-if=\"button.text\">{{ button.text }}</template>\n"
   + "                    <template v-else-if=\"button.icon\">\n"
-  + "                        <Icon :of=\"button.icon\" />\n"
+  + "                        <Icon :of=\"button.icon\" :size=\"getIconSize()\" />\n"
   + "                    </template>\n"
   + "                </div>\n"
   + "            </template>\n"
   + "        </div>\n"
-  + "        <div class=\"side_panel_area area_center\"><slot></slot></div>\n"
+  + "        <div class=\"side_panel_area area_center align_items_center\"><slot></slot></div>\n"
   + "        <div class=\"side_panel_area area_end\" v-if=\"$locals.tail.length && $locals.tailConditions.reduce((out, it) => out = out || it, true)\">\n"
   + "            <template v-for=\"button, buttonIndex in $locals.tail\">\n"
   + "                <div class=\"button normal filesystem_util_button\"\n"
@@ -30613,7 +30617,7 @@ $moduler.toolkit.makeInterface([
   + "                    v-on:click=\"event => button.click({ event, area: $locals.currentArea, button, buttonIndex, part: 'tail', fsview: filesystemView })\">\n"
   + "                    <template v-if=\"button.text\">{{ button.text }}</template>\n"
   + "                    <template v-else-if=\"button.icon\">\n"
-  + "                        <Icon :of=\"button.icon\" />\n"
+  + "                        <Icon :of=\"button.icon\" :size=\"getIconSize()\" />\n"
   + "                    </template>\n"
   + "                </div>\n"
   + "            </template>\n"
@@ -30716,6 +30720,9 @@ $moduler.toolkit.makeInterface([
         }
       }
       return null;
+    },
+    getIconSize() {
+      return (((this.side === "right") && Std.classes.Environmenter.browser.isMobileByInitialWidth) ? 18 : 18) + "px";
     }
   },
   static: {
@@ -30723,11 +30730,9 @@ $moduler.toolkit.makeInterface([
       constructor(area) {
         this.area = area;
         this.fsview = area.filesystemView;
-        this.cache = {
-          isToolboxSelected: undefined,
-        };
+        this.cache = {};
       }
-      isToolboxEnabled() {
+      isWhatever() {
         return true;
         // @DESCARTADO toolbox, pero queda de ejemplo para siguientes: (parte 1)
         const cacheResult = this.cache.isToolboxSelected;
@@ -30835,9 +30840,26 @@ $moduler.toolkit.makeInterface([
         },
         left: {
           head: [
+          ],
+          tail: [],
+        },
+        right: {
+          head: [
+            // @DESCARTADO toolbox, pero queda de ejemplo para siguientes: (parte 2)
+            // $.compiler.inject.source("./DefaultButtons/CommonTools.js"),
+            // Solo directorio:
+            {
+  condition: function (fsview) {
+    return true; // fsview.$locals.location !== null;
+    return fsview.$locals.locationInfo.isFile;
+  },
+  icon: "corner-left-up",
+  click: () => this.goUp(),
+},
+            
             {
   condition: function (fsview, { syncEventContext }) {
-    return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory;
+    return fsview.$locals.locationInfo.isDirectory;
   },
   icon: "file-plus-corner",
   click: async () => {
@@ -30871,7 +30893,7 @@ $moduler.toolkit.makeInterface([
 },
             {
   condition: function (fsview, { syncEventContext }) {
-    return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory;
+    return fsview.$locals.locationInfo.isDirectory;
   },
   icon: "folder-plus",
   click: async () => {
@@ -30946,25 +30968,10 @@ $moduler.toolkit.makeInterface([
     fsview.resetLocation();
   },
 },
-          ],
-          tail: [],
-        },
-        right: {
-          head: [
-            // @DESCARTADO toolbox, pero queda de ejemplo para siguientes: (parte 2)
-            // $.compiler.inject.source("./DefaultButtons/CommonTools.js"),
-            // Solo directorio:
-            {
-  condition: function (fsview) {
-    return true; // fsview.$locals.location !== null;
-    return fsview.$locals.locationInfo.isFile;
-  },
-  icon: "corner-left-up",
-  click: () => this.goUp(),
-},
+
             {
   condition: function (fsview, { syncEventContext }) {
-    return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length;
+    return fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length;
   },
   icon: "copy",
   click: ({ fsview, event, area }) => {
@@ -30978,7 +30985,7 @@ $moduler.toolkit.makeInterface([
 },
             {
   condition: function (fsview, { syncEventContext }) {
-    return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length;
+    return fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length;
   },
   icon: "scissors",
   click: ({ fsview, event, area }) => {
@@ -30992,7 +30999,7 @@ $moduler.toolkit.makeInterface([
 },
             {
   condition: function (fsview, { syncEventContext }) {
-    return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length;
+    return fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length;
   },
   class: "background_red_flat_1",
   icon: "trash",
@@ -31033,7 +31040,7 @@ $moduler.toolkit.makeInterface([
 },
             {
   condition: function (fsview, { syncEventContext }) {
-    return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory && (fsview.$locals.selected.length === 1);
+    return fsview.$locals.locationInfo.isDirectory && (fsview.$locals.selected.length === 1);
   },
   icon: "text-cursor",
   click: async ({ fsview }) => {
@@ -31065,7 +31072,7 @@ $moduler.toolkit.makeInterface([
     const newName = await subdialog.promise;
     if(!newName) return;
     Renombrar_fichero: {
-      const fileDir = fileParts.splice(0, fileParts.length-1).join("");
+      const fileDir = fileParts.splice(0, fileParts.length-1).join("/");
       const fileDestination = fileDir ? $moduler._joinPaths([fileDir, newName]) : newName;
       await fsview.$locals.fs[methodName](fileOrigin, fileDestination);
       await fsview.resetLocation();
@@ -31094,6 +31101,27 @@ $moduler.toolkit.makeInterface([
 },
             {
   condition: function (fsview) {
+    const { location: file, locationInfo, selected } = fsview.$locals;
+    return (locationInfo.isFile && file.endsWith(".md")) || (locationInfo.isDirectory) && (selected.length === 1) && selected[0].path.endsWith(".md");
+  },
+  icon: "rainbow",
+  class: "",
+  click: async ({ fsview, event }) => {
+    await Std.classes.ModuleLoader.load("Marked");
+    const { locationInfo } = fsview.$locals;
+    const source = locationInfo.isDirectory ? await fsview.$locals.fs.readFile(fsview.$locals.selected[0].path) : fsview.$refs.editor_textarea.value;
+    const htmlOutput = await marked.parse(source);
+    Std.classes.Dialogs.findByElement(event.target).openSubdialog({
+      title: "Visualizado de código markdown",
+      template: `<div class="pad_horizontal_4">${htmlOutput}</div>`,
+      cssClasses: "visualizer_dialog",
+      data: {},
+      size: "maximized",
+    });
+  },
+},
+            {
+  condition: function (fsview) {
     return fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".md");
   },
   icon: "telescope",
@@ -31107,6 +31135,7 @@ $moduler.toolkit.makeInterface([
     Std.classes.Dialogs.findByElement(event.target).openSubdialog({
       title: "Visualizado de código markdown",
       template: `<div><pre class="shj-lang-md">${ highlightedCode }</pre></div>`,
+      cssClasses: "visualizer_dialog",
       data: { highlightedCode },
       size: "maximized",
     });
@@ -31127,6 +31156,7 @@ $moduler.toolkit.makeInterface([
     Std.classes.Dialogs.findByElement(event.target).openSubdialog({
       title: "Visualizado de código html",
       template: `<div><pre class="shj-lang-html">${ highlightedCode }</pre></div>`,
+      cssClasses: "visualizer_dialog",
       data: { highlightedCode },
       size: "maximized",
     });
@@ -31147,6 +31177,7 @@ $moduler.toolkit.makeInterface([
     Std.classes.Dialogs.findByElement(event.target).openSubdialog({
       title: "Visualizado de código js",
       template: `<div><pre class="shj-lang-js">${ highlightedCode }</pre></div>`,
+      cssClasses: "visualizer_dialog",
       data: { highlightedCode },
       size: "maximized",
     });
@@ -31167,6 +31198,7 @@ $moduler.toolkit.makeInterface([
     Std.classes.Dialogs.findByElement(event.target).openSubdialog({
       title: "Visualizado de código css",
       template: `<div><pre class="shj-lang-css">${ highlightedCode }</pre></div>`,
+      cssClasses: "visualizer_dialog",
       data: { highlightedCode },
       size: "maximized",
     });
@@ -31401,16 +31433,7 @@ $moduler.toolkit.makeInterface([
       this.$locals.selected = [];
       [...this.$el.querySelectorAll(".file_row.selected")].forEach(el => el.classList.remove("selected"));
     },
-    
-    /* Funcionalidades extra: */
 
-    isToolboxEnabled() {
-      return true;
-      return $std.objects.Finders.firstCallDefinedOf([
-        () => this.$locals.cache.isToolboxEnabled,
-        () => this.$refs.right.findFirstButtonWhere(it => it.icon === "toolbox").element.classList.contains("selected")
-      ]);
-    },
   },
   static: {
     
@@ -31418,10 +31441,8 @@ $moduler.toolkit.makeInterface([
 });
     Std.all.LocationBar = Std.views.LocationBar = Std.classes.ViewsRegistry.set("LocationBar", {
   name: "LocationBar",
-  template: "<div class=\"LocationBar View pad_2 pad_bottom_0\">\n"
-  + "    <div class=\"flex_row\" style=\"gap: 2px;\">\n"
-  + "        <input class=\"flex_100 border_radius_0\" disabled=\"true\" spellcheck=\"false\" type=\"text\" :value=\"$locals.path\" />\n"
-  + "    </div>\n"
+  template: "<div class=\"LocationBar View\">\n"
+  + "    <input class=\"flex_100 border_radius_0\" disabled=\"true\" spellcheck=\"false\" type=\"text\" :value=\"$locals.path\" />\n"
   + "</div>\n",
   props: {
     filesystemView: {
@@ -31911,7 +31932,7 @@ $moduler.toolkit.makeInterface([
 };
     Std.all.DialogView = Std.views.DialogView = Std.classes.ViewsRegistry.set("DialogView", {
   name: "DialogView",
-  template: "<div class=\"DialogView View\" v-on:pointerdown=\"focusMe\">\n"
+  template: "<div class=\"DialogView View\" v-on:pointerdown=\"focusMe\" :class=\"thread.cssClasses ? thread.cssClasses : ''\">\n"
   + "    <div class=\"flex_column flex_100\">\n"
   + "        <div class=\"flex_0 flex_row\">\n"
   + "            <div class=\"flex_0\">\n"
@@ -31969,9 +31990,9 @@ $moduler.toolkit.makeInterface([
   + "                        </div>\n"
   + "                    </div>\n"
   + "                </div>\n"
-  + "                <div class=\"dialog_body\" :class=\"getDialogBodyContainerClasses()\">\n"
+  + "                <div class=\"dialog_body\" :class=\"getDialogBodyContainerClasses()\" ref=\"body\">\n"
   + "                    <div class=\"height_100\">\n"
-  + "                        <DynamicView :view=\"thread\" :args=\"{dialog:this}\" ref=\"body\" />\n"
+  + "                        <DynamicView :view=\"thread\" :args=\"{dialog:this}\" ref=\"content\" />\n"
   + "                    </div>\n"
   + "                </div>\n"
   + "                <div class=\"dialog_footer\">\n"
@@ -33686,6 +33707,7 @@ $moduler.toolkit.makeInterface([
         ok();
       }),
     }),
+    Marked: () => typeof marked !== "undefined" ? marked : import($moduler.normalizationOf("@/dist/www/external/Marked/marked.js")),
   };
   static load(id) {
     $moduler.assert(id in this.loaders, `Module «${id}» has not a loader candidate on «ModuleLoader.load»`);
@@ -34042,7 +34064,7 @@ $moduler.toolkit.makeInterface([
     },
     getEnvironmentalClasses() {
       return {
-        is_mobile_by_initial_width: window.innerWidth <= 546,
+        is_mobile_by_initial_width: Std.classes.Environmenter.browser.isMobileByInitialWidth,
       };
     }
   },

@@ -21,7 +21,7 @@ Std.classes.ViewsRegistry.set("StdAppType1", {
     },
     getEnvironmentalClasses() {
       return {
-        is_mobile_by_initial_width: window.innerWidth <= 546,
+        is_mobile_by_initial_width: Std.classes.Environmenter.browser.isMobileByInitialWidth,
       };
     }
   },

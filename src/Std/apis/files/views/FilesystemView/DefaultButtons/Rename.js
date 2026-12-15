@@ -1,6 +1,6 @@
 {
   condition: function (fsview, { syncEventContext }) {
-    return syncEventContext.isToolboxEnabled() && fsview.$locals.locationInfo.isDirectory && (fsview.$locals.selected.length === 1);
+    return fsview.$locals.locationInfo.isDirectory && (fsview.$locals.selected.length === 1);
   },
   icon: "text-cursor",
   click: async ({ fsview }) => {
@@ -32,7 +32,7 @@
     const newName = await subdialog.promise;
     if(!newName) return;
     Renombrar_fichero: {
-      const fileDir = fileParts.splice(0, fileParts.length-1).join("");
+      const fileDir = fileParts.splice(0, fileParts.length-1).join("/");
       const fileDestination = fileDir ? $moduler._joinPaths([fileDir, newName]) : newName;
       await fsview.$locals.fs[methodName](fileOrigin, fileDestination);
       await fsview.resetLocation();

@@ -13,6 +13,7 @@
     Std.classes.Dialogs.findByElement(event.target).openSubdialog({
       title: "Visualizado de código html",
       template: `<div><pre class="shj-lang-html">${ highlightedCode }</pre></div>`,
+      cssClasses: "visualizer_dialog",
       data: { highlightedCode },
       size: "maximized",
     });
