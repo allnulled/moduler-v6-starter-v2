@@ -10,8 +10,7 @@ Std.classes.ViewsRegistry.set("ApplicationBackgroundWidget", {
     (async () => {
       const backgroundUrl = await Std.objects.Idbfs.import.try("sys/background.js");
       if(typeof backgroundUrl !== "string") {
-        console.log("[*] No se puede cargar fondo de «sys/background.js»");
-        console.log(backgroundUrl);
+        this.setBackgroundImage(`https://picsum.photos/id/${Std.classes.Randomizer.getRandomIntegerBetween(1,1080)}/800/1200`);
       } else {
         this.setBackgroundImage(backgroundUrl);
       }

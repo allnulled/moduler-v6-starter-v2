@@ -19,8 +19,7 @@ Lo mismo que el starter original, pero CompilerV6 y DevBinaryV6 pasan a ~V7.
   - [Links](#links)
   - [Índices](#índices)
   - [Features](#features)
-  - [Review](#review)
-    - [¿Qué mejora?](#qué-mejora)
+  - [Ficheros](#ficheros)
 
 ## Features
 
@@ -32,25 +31,6 @@ Lo mismo que el starter original, pero CompilerV6 y DevBinaryV6 pasan a ~V7.
    - Compatibiliza Github Pages con `devrun github pages compile`
    - Sube el proyecto con `devrun github up`
 
+## Ficheros
 
-## Review
-
-### ¿Qué mejora?
-
-- Más simple todo:
-   - para lectura:
-      - tiene muchos menos ficheros
-   - para cómputo:
-      - tiene muchos menos métodos
-      - va mucho más directo
-      - se han omitido muchas funcionalidades que tenían hype pero luego caían en desuso
-- Más flexibilidad y velocidad de cambio
-   - el original es muy funcionalmente constrictor
-   - cualquier cambio chorra era demasiado rato siguiendo el flujo para entender cómo proceder
-- Más limpio
-   - volvemos a un proyecto despejado
-   - con las funcionalidades mínimas y más usadas
-   - menos dependencias
-   - más precisión
-- Retrocompaible
-   - no fully, pero las ideas son las mismas, y la carcasa mantiene las mismas conclusiones
+- `sys/background.js` - exporta una función que saca una URL para el fondo

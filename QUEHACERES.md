@@ -1,6 +1,6 @@
-1. [ ] fondos configurables por factory "/app/fsui/background.js"
-2. [ ] tabbed panel en otro componente
+1. [ ] tabbed panel en otro componente
    1. [ ] y empezar con ese directamente
+2. [x] fondos configurables por factory "sys/background.js"
 3. [x] método de navegación más mobile friendly
    1. [x] incluye cambios en layout, botones y estados y colores/tonos
 4. [x] poner bordes redondeados en dentro
