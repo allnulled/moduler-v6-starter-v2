@@ -30576,6 +30576,43 @@ $moduler.toolkit.makeInterface([
     return true;
   }
 
+  import = Object.assign(async (file) => {
+    const source = await this.readFile(file);
+    const parameters = {
+      module: {
+        exports: undefined,
+      },
+      __dirname: null,
+      __filename: file,
+    };
+    const callback = new ((async () => {}).constructor)(...Object.keys(parameters), source);
+    const output = await callback(...Object.values(parameters));
+    if(typeof output !== "undefined") return output;
+    return parameters.module.exports;
+  }, {
+    try: async (...args) => {
+      try {
+        return await this.import(...args);
+      } catch (error) {
+        return error;
+      }
+    }
+  });
+
+  importCallback = Object.assign(async (file, injections = []) => {
+    $moduler.assert(Array.isArray(injections), `Required parameter «injections» to be array on «IdbFilesystem.prototype.importCallback»`);
+    const output = await this.import(file);
+    return typeof output === "function" ? output(...injections) : output;
+  }, {
+    try: async (...args) => {
+      try {
+        return await this.importCallback(...args);
+      } catch (error) {
+        return error;
+      }
+    }
+  });
+
   static {
     this.globalInstance = this.$ = Std.objects.Idbfs = this.new;
     if(Std.classes.Environmenter.isBrowser) {
@@ -30762,6 +30799,7 @@ $moduler.toolkit.makeInterface([
   + "                        spellcheck=\"false\"\n"
   + "                        ref=\"editor_textarea\"\n"
   + "                        v-on:input=\"saveDelayedly\"\n"
+  + "                        v-on:keydown.tab=\"addIndentationInEditor\"\n"
   + "                        v-focus></textarea>\n"
   + "                </template>\n"
   + "                <div class=\"files_container\" v-else-if=\"$locals.locationInfo.isDirectory\">\n"
@@ -31258,6 +31296,20 @@ $moduler.toolkit.makeInterface([
     resetLocation() {
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.resetLocation", arguments || []);;
       return this.setLocation(this.$locals.location);
+    },
+    addIndentationInEditor(event) {
+      event.preventDefault();
+      Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.addIndentationInEditor", arguments || []);;
+      const tabChar = "  ";
+      const l = tabChar.length;
+      const t = this.$refs.editor_textarea;
+      const v = t.value;
+      const s = t.selectionStart;
+      const e = t.selectionEnd;
+      const p = s + l;
+      t.value = v.substr(0,s) + tabChar + v.substr(e);
+      t.selectionStart = p;
+      t.selectionEnd = p;
     },
     async saveFile(failSilently = false) {
       const editor = this.$refs.editor_textarea;
@@ -33672,14 +33724,24 @@ $moduler.toolkit.makeInterface([
   },
   mounted() {
     Std.all.Tracer?.globalInstance.log("Std.views.ApplicationBackgroundWidget.mounted", arguments || []);;
+    Std.objects.Idbfs.import.try("app/fsui/background.js").then(backgroundUrl => {
+      if(typeof backgroundUrl === "string") {
+        this.setBackgroundImage(backgroundUrl);
+      }
+    });
+
   },
   data: function() {
     return {};
   },
   methods: {
-    setBackgroundImage(url = "none") {
-      if(url === "none") this.$el.children[0].style.backgroundImage = "none";
-      else this.$el.children[0].style.backgroundImage = `url(${url})`;
+    setBackgroundImage(urlBrute = "none") {
+      if(urlBrute === "none") {
+        this.$el.children[0].style.backgroundImage = "none";
+      } else {
+        const url = $moduler.normalizationOf(urlBrute);
+        this.$el.children[0].style.backgroundImage = `url(${url})`;
+      }
     }
   },
 });
@@ -34048,11 +34110,12 @@ $moduler.toolkit.makeInterface([
   name: "StdAppType1",
   template: "<div class=\"application\" :class=\"getEnvironmentalClasses()\">\n"
   + "    <div class=\"StaticApplicationLayer position_fixed inset_0\">\n"
-  + "        <ApplicationBackgroundWidget />\n"
-  + "        <DialogsPort :application=\"this\" />\n"
-  + "        <FixedPanels :application=\"this\" />\n"
-  + "        <ToastPort :application=\"this\" />\n"
+  + "        <ApplicationBackgroundWidget ref=\"background\" />\n"
+  + "        <DialogsPort ref=\"dialogs\" :application=\"this\" />\n"
+  + "        <FixedPanels ref=\"panels\" :application=\"this\" />\n"
+  + "        <ToastPort ref=\"toasts\" :application=\"this\" />\n"
   + "    </div>\n"
+  + "    eo\n"
   + "</div>\n",
   created() {
     Std.all.Tracer?.globalInstance.log("Std.views.StdAppType1.created", arguments || []);;
@@ -34060,6 +34123,7 @@ $moduler.toolkit.makeInterface([
   mounted() {
     Std.all.Tracer?.globalInstance.log("Std.views.StdAppType1.mounted", arguments || []);;
     Std.classes.ApplicationStarter.events.onStarted.evaluateEventSync({ application: this });
+    this.synchronizeBackground();
     console.log("[*] Main application was started successfully.");
   },
   data: function() {
@@ -34076,6 +34140,13 @@ $moduler.toolkit.makeInterface([
       return {
         is_mobile_by_initial_width: Std.classes.Environmenter.browser.isMobileByInitialWidth,
       };
+    },
+    async synchronizeBackground() {
+      const backgroundUrl = await Std.objects.Idbfs.importCallback.try("sys/background.js");
+      if(backgroundUrl instanceof Error) {
+        return console.log("[*] Remember you can customize the background at «sys/background.js» using «return» or «module.exports»");
+      }
+      await Std.objects.GlobalBackground.setBackgroundImage(backgroundUrl);
     }
   },
 });

@@ -1,10 +1,11 @@
-1. [x] método de navegación más mobile friendly
+1. [ ] fondos configurables por factory "/app/fsui/background.js"
+2. [ ] tabbed panel en otro componente
+   1. [ ] y empezar con ese directamente
+3. [x] método de navegación más mobile friendly
    1. [x] incluye cambios en layout, botones y estados y colores/tonos
-2. [x] poner bordes redondeados en dentro
-3. [x] autoguardar
-4. [ ] botón de visualizar con marked.js de los md
-5. [ ] tabbed panel
-6. [ ] fondos configurables por factory
+4. [x] poner bordes redondeados en dentro
+5. [x] autoguardar
+6. [x] botón de visualizar con marked.js de los md
 7. [x] botón de visualizar código embellecido
    1. [x] con carga lazy
 8. [x] botón de eval de los js

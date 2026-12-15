@@ -1,8 +1,9 @@
 <div class="application" :class="getEnvironmentalClasses()">
     <div class="StaticApplicationLayer position_fixed inset_0">
-        <ApplicationBackgroundWidget />
-        <DialogsPort :application="this" />
-        <FixedPanels :application="this" />
-        <ToastPort :application="this" />
+        <ApplicationBackgroundWidget ref="background" />
+        <DialogsPort ref="dialogs" :application="this" />
+        <FixedPanels ref="panels" :application="this" />
+        <ToastPort ref="toasts" :application="this" />
     </div>
+    eo
 </div>

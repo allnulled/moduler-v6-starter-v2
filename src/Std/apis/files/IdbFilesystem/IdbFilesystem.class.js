@@ -181,6 +181,43 @@ class IdbFilesystem {
     return true;
   }
 
+  import = Object.assign(async (file) => {
+    const source = await this.readFile(file);
+    const parameters = {
+      module: {
+        exports: undefined,
+      },
+      __dirname: null,
+      __filename: file,
+    };
+    const callback = new ((async () => {}).constructor)(...Object.keys(parameters), source);
+    const output = await callback(...Object.values(parameters));
+    if(typeof output !== "undefined") return output;
+    return parameters.module.exports;
+  }, {
+    try: async (...args) => {
+      try {
+        return await this.import(...args);
+      } catch (error) {
+        return error;
+      }
+    }
+  });
+
+  importCallback = Object.assign(async (file, injections = []) => {
+    $moduler.assert(Array.isArray(injections), `Required parameter «injections» to be array on «IdbFilesystem.prototype.importCallback»`);
+    const output = await this.import(file);
+    return typeof output === "function" ? output(...injections) : output;
+  }, {
+    try: async (...args) => {
+      try {
+        return await this.importCallback(...args);
+      } catch (error) {
+        return error;
+      }
+    }
+  });
+
   static {
     this.globalInstance = this.$ = Std.objects.Idbfs = this.new;
     if(Std.classes.Environmenter.isBrowser) {

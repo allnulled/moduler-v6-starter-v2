@@ -118,6 +118,20 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.resetLocation" });
       return this.setLocation(this.$locals.location);
     },
+    addIndentationInEditor(event) {
+      event.preventDefault();
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.addIndentationInEditor" });
+      const tabChar = "  ";
+      const l = tabChar.length;
+      const t = this.$refs.editor_textarea;
+      const v = t.value;
+      const s = t.selectionStart;
+      const e = t.selectionEnd;
+      const p = s + l;
+      t.value = v.substr(0,s) + tabChar + v.substr(e);
+      t.selectionStart = p;
+      t.selectionEnd = p;
+    },
     async saveFile(failSilently = false) {
       const editor = this.$refs.editor_textarea;
       const file = this.$locals.location;

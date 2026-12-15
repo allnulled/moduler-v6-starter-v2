@@ -7,14 +7,24 @@ Std.classes.ViewsRegistry.set("ApplicationBackgroundWidget", {
   },
   mounted() {
     $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.views.ApplicationBackgroundWidget.mounted"});
+    Std.objects.Idbfs.import.try("app/fsui/background.js").then(backgroundUrl => {
+      if(typeof backgroundUrl === "string") {
+        this.setBackgroundImage(backgroundUrl);
+      }
+    });
+
   },
   data: function() {
     return {};
   },
   methods: {
-    setBackgroundImage(url = "none") {
-      if(url === "none") this.$el.children[0].style.backgroundImage = "none";
-      else this.$el.children[0].style.backgroundImage = `url(${url})`;
+    setBackgroundImage(urlBrute = "none") {
+      if(urlBrute === "none") {
+        this.$el.children[0].style.backgroundImage = "none";
+      } else {
+        const url = $moduler.normalizationOf(urlBrute);
+        this.$el.children[0].style.backgroundImage = `url(${url})`;
+      }
     }
   },
 })

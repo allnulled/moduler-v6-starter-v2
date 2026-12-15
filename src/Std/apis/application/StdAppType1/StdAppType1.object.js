@@ -7,6 +7,7 @@ Std.classes.ViewsRegistry.set("StdAppType1", {
   mounted() {
     $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.views.StdAppType1.mounted"});
     Std.classes.ApplicationStarter.events.onStarted.evaluateEventSync({ application: this });
+    this.synchronizeBackground();
     console.log("[*] Main application was started successfully.");
   },
   data: function() {
@@ -23,6 +24,13 @@ Std.classes.ViewsRegistry.set("StdAppType1", {
       return {
         is_mobile_by_initial_width: Std.classes.Environmenter.browser.isMobileByInitialWidth,
       };
+    },
+    async synchronizeBackground() {
+      const backgroundUrl = await Std.objects.Idbfs.importCallback.try("sys/background.js");
+      if(backgroundUrl instanceof Error) {
+        return console.log("[*] Remember you can customize the background at «sys/background.js» using «return» or «module.exports»");
+      }
+      await Std.objects.GlobalBackground.setBackgroundImage(backgroundUrl);
     }
   },
 })

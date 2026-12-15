@@ -1,1 +1,1 @@
-arreglado bug en dialogo de eliminar
+tabulador en textarea y fondo configurable en sys/background.js

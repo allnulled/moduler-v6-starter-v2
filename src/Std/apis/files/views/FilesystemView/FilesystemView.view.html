@@ -12,6 +12,7 @@
                         spellcheck="false"
                         ref="editor_textarea"
                         v-on:input="saveDelayedly"
+                        v-on:keydown.tab="addIndentationInEditor"
                         v-focus></textarea>
                 </template>
                 <div class="files_container" v-else-if="$locals.locationInfo.isDirectory">
