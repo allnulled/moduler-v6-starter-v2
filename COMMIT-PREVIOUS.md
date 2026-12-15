@@ -1,1 +1,0 @@
-arreglado bug en dialogo de eliminar

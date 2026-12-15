@@ -9,6 +9,7 @@ class Randomizer {
   /*$compiler.inject.source("./static.getRandomVocal.js")*/
   /*$compiler.inject.source("./static.getRandomLetters.js")*/
   /*$compiler.inject.source("./static.getRandomNumbers.js")*/
+  /*$compiler.inject.source("./static.getRandomIntegerBetween.js")*/
   /*$compiler.inject.source("./static.getRandomSyllabus.js")*/
   /*$compiler.inject.source("./static.getRandomWord.js")*/
   /*$compiler.inject.source("./static.getRandomSentence.js")*/

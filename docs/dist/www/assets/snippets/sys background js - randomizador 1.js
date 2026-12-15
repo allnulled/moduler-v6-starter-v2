@@ -1,0 +1,1 @@
+return `https://picsum.photos/id/${Std.classes.Randomizer.getRandomIntegerBetween(1,1080)}/800/1200`;

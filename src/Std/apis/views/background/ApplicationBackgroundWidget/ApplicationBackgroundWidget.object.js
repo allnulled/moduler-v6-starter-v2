@@ -7,11 +7,15 @@ Std.classes.ViewsRegistry.set("ApplicationBackgroundWidget", {
   },
   mounted() {
     $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.views.ApplicationBackgroundWidget.mounted"});
-    Std.objects.Idbfs.import.try("app/fsui/background.js").then(backgroundUrl => {
-      if(typeof backgroundUrl === "string") {
+    (async () => {
+      const backgroundUrl = await Std.objects.Idbfs.import.try("sys/background.js");
+      if(typeof backgroundUrl !== "string") {
+        console.log("[*] No se puede cargar fondo de «sys/background.js»");
+        console.log(backgroundUrl);
+      } else {
         this.setBackgroundImage(backgroundUrl);
       }
-    });
+    })();
 
   },
   data: function() {

@@ -1,1 +1,1 @@
-tabulador en textarea y fondo configurable en sys/background.js
+tabulador en editor y fondo configurable en sys/background.js + snippet de background randomizer

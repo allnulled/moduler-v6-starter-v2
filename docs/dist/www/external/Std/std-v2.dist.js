@@ -16242,6 +16242,9 @@ $moduler.toolkit.makeInterface([
   }
   return out;
 }
+  static getRandomIntegerBetween(min, max) {
+  return Math.floor(Math.random() * (max - min + 1) + min);
+}
   static getRandomSyllabus (vocalsBrute = 0) {
   const vocals =
     vocalsBrute === 0 ? this.getRandomItemFrom([1,2]) :
@@ -33724,11 +33727,15 @@ $moduler.toolkit.makeInterface([
   },
   mounted() {
     Std.all.Tracer?.globalInstance.log("Std.views.ApplicationBackgroundWidget.mounted", arguments || []);;
-    Std.objects.Idbfs.import.try("app/fsui/background.js").then(backgroundUrl => {
-      if(typeof backgroundUrl === "string") {
+    (async () => {
+      const backgroundUrl = await Std.objects.Idbfs.import.try("sys/background.js");
+      if(typeof backgroundUrl !== "string") {
+        console.log("[*] No se puede cargar fondo de «sys/background.js»");
+        console.log(backgroundUrl);
+      } else {
         this.setBackgroundImage(backgroundUrl);
       }
-    });
+    })();
 
   },
   data: function() {
