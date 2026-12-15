@@ -20,7 +20,18 @@
       data: { selection, accept:1, cancel:0 },
       size: "medium-small",
       layout: "centered",
-      buttons: "Sí, eliminar=accept|Cancelar=cancel",
+      buttons: [{
+        click: function(event, dialog) {
+          dialog.accept(1);
+        },
+        text: "Sí, eliminar",
+        classes: "background_red_flat_1",
+      }, {
+        click: function(event, dialog) {
+          dialog.close();
+        },
+        text: "Cancelar",
+      }],
     });
     const confirmation = await subdialog.promise;
     if(confirmation === 1) {

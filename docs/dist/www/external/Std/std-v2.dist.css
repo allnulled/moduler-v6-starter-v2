@@ -1407,6 +1407,13 @@ just:
     
 }
 
+.application.is_mobile_by_initial_width .dialog_button.button.normal {
+    min-height: 36px;
+    padding-left: 4px;
+    padding-right: 4px;
+    font-size: 12px;
+}
+
 /* NO SLIDE-DOWN SCROLL EN MÓVILES */
 
 html, body {

@@ -31019,7 +31019,18 @@ $moduler.toolkit.makeInterface([
       data: { selection, accept:1, cancel:0 },
       size: "medium-small",
       layout: "centered",
-      buttons: "Sí, eliminar=accept|Cancelar=cancel",
+      buttons: [{
+        click: function(event, dialog) {
+          dialog.accept(1);
+        },
+        text: "Sí, eliminar",
+        classes: "background_red_flat_1",
+      }, {
+        click: function(event, dialog) {
+          dialog.close();
+        },
+        text: "Cancelar",
+      }],
     });
     const confirmation = await subdialog.promise;
     if(confirmation === 1) {
@@ -32109,7 +32120,7 @@ $moduler.toolkit.makeInterface([
     },
     getContent() {
       Std.all.Tracer?.globalInstance.log("Std.views.DialogView.methods.getBody", arguments || []);;
-      return this.$refs.body.getContent();
+      return this.$refs.content.getContent();
     },
     startDrag(event) {
       if (event.button !== 0) return;
@@ -32302,11 +32313,11 @@ $moduler.toolkit.makeInterface([
       const [parentDialog] = matches;
       return { commit: () => parentDialog.focusMe() };
     },
-    accept(...args) {
+    accept(value) {
       Std.all.Tracer?.globalInstance.log("Std.views.DialogView.methods.accept", arguments || []);;
       const focusFallback = this.getFocusFallback();
       this.thread.close();
-      this.$locals.resolvable.resolve(args.length !== 0 ? args[0] : true);
+      this.$locals.resolvable.resolve(typeof value !== "undefined" ? value : true);
       focusFallback.commit();
       // @DONT: this.refreshPort();
     },
@@ -32315,7 +32326,6 @@ $moduler.toolkit.makeInterface([
       const focusFallback = this.getFocusFallback();
       this.thread.close();
       this.$locals.resolvable.resolve(null);
-      console.log()
       focusFallback.commit();
       // @DONT: this.refreshPort();
     },

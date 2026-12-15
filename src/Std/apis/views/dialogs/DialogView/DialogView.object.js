@@ -57,7 +57,7 @@ Std.classes.ViewsRegistry.set("DialogView", {
     },
     getContent() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogView.methods.getBody" });
-      return this.$refs.body.getContent();
+      return this.$refs.content.getContent();
     },
     startDrag(event) {
       if (event.button !== 0) return;
@@ -250,11 +250,11 @@ Std.classes.ViewsRegistry.set("DialogView", {
       const [parentDialog] = matches;
       return { commit: () => parentDialog.focusMe() };
     },
-    accept(...args) {
+    accept(value) {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogView.methods.accept" });
       const focusFallback = this.getFocusFallback();
       this.thread.close();
-      this.$locals.resolvable.resolve(args.length !== 0 ? args[0] : true);
+      this.$locals.resolvable.resolve(typeof value !== "undefined" ? value : true);
       focusFallback.commit();
       // @DONT: this.refreshPort();
     },
@@ -263,7 +263,6 @@ Std.classes.ViewsRegistry.set("DialogView", {
       const focusFallback = this.getFocusFallback();
       this.thread.close();
       this.$locals.resolvable.resolve(null);
-      console.log()
       focusFallback.commit();
       // @DONT: this.refreshPort();
     },

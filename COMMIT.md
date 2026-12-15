@@ -1,1 +1,1 @@
-bug de rename dentro de directorios + botones mas específicos para móvil sobre todo + renderizar markdown desde file o dir
+arreglado bug en dialogo de eliminar

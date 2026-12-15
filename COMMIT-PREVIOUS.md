@@ -1,1 +1,1 @@
-corregido el socket.io del refresher insistiendo en github pages
+bug de rename dentro de directorios + botones mas específicos para móvil sobre todo + renderizar markdown desde file o dir
