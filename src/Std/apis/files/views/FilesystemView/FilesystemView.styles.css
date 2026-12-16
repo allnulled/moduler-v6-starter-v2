@@ -146,7 +146,6 @@
 .FilesystemView .files_table > .file_row > .file_column.file_last_modification {
     grid-area: date;
     font-size: 9px;
-    color: #948e8e;
     text-align: right;
     padding-left: 4px;
     padding-right: 4px;
@@ -163,7 +162,7 @@
 }
 .FilesystemView .files_table > .file_row.selected > .file_column.file_last_modification > .file_column_content,
 .FilesystemView .files_table > .file_row:hover > .file_column.file_last_modification > .file_column_content {
-    color: #4e1e1e;
+    
 }
 .FilesystemView .files_table > .file_row > .file_column > .file_column_content {
     

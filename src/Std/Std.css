@@ -24,6 +24,7 @@
 /*$compiler.inject.source("@/src/Std/apis/forms/types/TypesForm.styles.css")*/
 
 /*$compiler.inject.source("@/src/Std/apis/styles/mobile.css")*/
+/*$compiler.inject.source("@/src/Std/apis/styles/dark-mode.css")*/
 
 /*$compiler.inject.source("@/src/Std/apis/views/toasts/ToastPort/ToastPort.style.css")*/
 /*$compiler.inject.source("@/src/Std/apis/views/toasts/ToastView/ToastView.style.css")*/

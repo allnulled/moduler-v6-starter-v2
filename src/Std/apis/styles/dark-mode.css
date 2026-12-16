@@ -1,0 +1,4 @@
+.application.is_dark_mode .DialogView {
+    background-color: rgba(0,0,0,0.7);
+    color: white;
+}

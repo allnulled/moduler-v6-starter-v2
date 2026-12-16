@@ -47,6 +47,7 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
         },
         left: {
           head: [
+            $compiler.inject.source("./DefaultButtons/DarkMode.js"),
           ],
           tail: [],
         },

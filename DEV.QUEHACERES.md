@@ -1,15 +1,19 @@
-1. [ ] tabbed panel en otro componente
+1. [x] habilitar modo dark
+   1. [x] boton toggleable a la izquierda siempre
+   2. [x] clase global en app de "dark_mode"
+2. [x] color de texto de fecha
+3. [ ] tabbed panel en otro componente
    1. [ ] y empezar con ese directamente
-2. [x] fondos configurables por factory "sys/background.js"
-3. [x] método de navegación más mobile friendly
+4. [x] fondos configurables por factory "sys/background.js"
+5. [x] método de navegación más mobile friendly
    1. [x] incluye cambios en layout, botones y estados y colores/tonos
-4. [x] poner bordes redondeados en dentro
-5. [x] autoguardar
-6. [x] botón de visualizar con marked.js de los md
-7. [x] botón de visualizar código embellecido
+6. [x] poner bordes redondeados en dentro
+7. [x] autoguardar
+8. [x] botón de visualizar con marked.js de los md
+9. [x] botón de visualizar código embellecido
    1. [x] con carga lazy
-8. [x] botón de eval de los js
-9. [x] lateralizar a la derecha la selección de ficheros/directorios
+10. [x] botón de eval de los js
+11. [x] lateralizar a la derecha la selección de ficheros/directorios
 
 ----
 

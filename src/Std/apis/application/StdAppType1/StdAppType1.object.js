@@ -6,6 +6,7 @@ Std.classes.ViewsRegistry.set("StdAppType1", {
   },
   mounted() {
     $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.views.StdAppType1.mounted"});
+    Std.objects.GlobalApplication = this;
     Std.classes.ApplicationStarter.events.onStarted.evaluateEventSync({ application: this });
     this.synchronizeBackground();
     console.log("[*] Main application was started successfully.");
@@ -24,6 +25,13 @@ Std.classes.ViewsRegistry.set("StdAppType1", {
       return {
         is_mobile_by_initial_width: Std.classes.Environmenter.browser.isMobileByInitialWidth,
       };
+    },
+    isDarkMode() {
+      return this.$el.classList.contains("is_dark_mode");
+    },
+    toggleDarkMode() {
+      const action = this.$el.classList.toggle("is_dark_mode") ? "add" : "remove";
+      document.querySelectorAll(".dark_mode_toggle_button").forEach(el => el.classList[action]("selected"));
     },
     async synchronizeBackground() {
       const backgroundUrl = await Std.objects.Idbfs.importCallback.try("sys/background.js");

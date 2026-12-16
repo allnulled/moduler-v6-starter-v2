@@ -20,7 +20,7 @@ class ApplicationStarter {
     }
     Define_vue2_application: {
       $moduler.assert(!Std.objects.GlobalApplication, "ApplicationStarter.start can only be called once in a runtime");
-      Std.objects.GlobalApplication = this.globalApplication = new Std.externals.Vue2(innerContent ? {
+      this.globalApplication = new Std.externals.Vue2(innerContent ? {
         render: h => h(this.globalFactory, [ h("span", innerContent) ]),
       } : this.globalFactory);
     }

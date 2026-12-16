@@ -1,1 +1,0 @@
-tabulador en editor y fondo configurable en sys/background.js + snippet de background randomizer

@@ -28556,7 +28556,7 @@ $moduler.toolkit.makeInterface([
     Std.all.DynamicView = Std.views.DynamicView = Std.classes.ViewsRegistry.set("DynamicView", {
   name: "DynamicView",
   template: "<component\n"
-  + "    class=\"DynamicView View\"\n"
+  + "    class=\"TabbedView View\"\n"
   + "    v-bind:is=\"$locals.currentView.name\"\n"
   + "    v-bind=\"$locals.currentArgs\"\n"
   + "    ref=\"content\"\n"
@@ -30881,6 +30881,16 @@ $moduler.toolkit.makeInterface([
         },
         left: {
           head: [
+            {
+  condition: function (fsview, { syncEventContext }) {
+    return true;
+  },
+  icon: "lightbulb",
+  class: "dark_mode_toggle_button",
+  click: ({ fsview, event, area }) => {
+    Std.objects.GlobalApplication.toggleDarkMode();
+  },
+},
           ],
           tail: [],
         },
@@ -34121,13 +34131,13 @@ $moduler.toolkit.makeInterface([
   + "        <FixedPanels ref=\"panels\" :application=\"this\" />\n"
   + "        <ToastPort ref=\"toasts\" :application=\"this\" />\n"
   + "    </div>\n"
-  + "    eo\n"
   + "</div>\n",
   created() {
     Std.all.Tracer?.globalInstance.log("Std.views.StdAppType1.created", arguments || []);;
   },
   mounted() {
     Std.all.Tracer?.globalInstance.log("Std.views.StdAppType1.mounted", arguments || []);;
+    Std.objects.GlobalApplication = this;
     Std.classes.ApplicationStarter.events.onStarted.evaluateEventSync({ application: this });
     this.synchronizeBackground();
     console.log("[*] Main application was started successfully.");
@@ -34146,6 +34156,13 @@ $moduler.toolkit.makeInterface([
       return {
         is_mobile_by_initial_width: Std.classes.Environmenter.browser.isMobileByInitialWidth,
       };
+    },
+    isDarkMode() {
+      return this.$el.classList.contains("is_dark_mode");
+    },
+    toggleDarkMode() {
+      const action = this.$el.classList.toggle("is_dark_mode") ? "add" : "remove";
+      document.querySelectorAll(".dark_mode_toggle_button").forEach(el => el.classList[action]("selected"));
     },
     async synchronizeBackground() {
       const backgroundUrl = await Std.objects.Idbfs.importCallback.try("sys/background.js");
@@ -34178,7 +34195,7 @@ $moduler.toolkit.makeInterface([
     }
     Define_vue2_application: {
       $moduler.assert(!Std.objects.GlobalApplication, "ApplicationStarter.start can only be called once in a runtime");
-      Std.objects.GlobalApplication = this.globalApplication = new Std.externals.Vue2(innerContent ? {
+      this.globalApplication = new Std.externals.Vue2(innerContent ? {
         render: h => h(this.globalFactory, [ h("span", innerContent) ]),
       } : this.globalFactory);
     }

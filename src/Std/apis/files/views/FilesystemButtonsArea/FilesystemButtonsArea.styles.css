@@ -37,8 +37,8 @@
     width: 38px;
     min-width: 38px;
     min-height: 38px;
-    background-color: #919191;
-    color: white;
+    background-color: #91919185;
+    color: currentColor;
     margin-left: 3px;
     border-radius: 3pt;
 }
