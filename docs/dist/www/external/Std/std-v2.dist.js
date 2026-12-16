@@ -28556,7 +28556,7 @@ $moduler.toolkit.makeInterface([
     Std.all.DynamicView = Std.views.DynamicView = Std.classes.ViewsRegistry.set("DynamicView", {
   name: "DynamicView",
   template: "<component\n"
-  + "    class=\"TabbedView View\"\n"
+  + "    class=\"DynamicView View\"\n"
   + "    v-bind:is=\"$locals.currentView.name\"\n"
   + "    v-bind=\"$locals.currentArgs\"\n"
   + "    ref=\"content\"\n"
@@ -28761,6 +28761,126 @@ $moduler.toolkit.makeInterface([
       if(!contextualElement) return contextualElement;
       return contextualElement.__vue__;
     },
+  }
+});
+    Std.all.TabbedView = Std.views.TabbedView = Std.classes.ViewsRegistry.set("TabbedView", {
+  name: "TabbedView",
+  template: "<div class=\"TabbedView\">\n"
+  + "    <div class=\"all_tabs_area\">\n"
+  + "        <div class=\"user_tabs_area\">\n"
+  + "            <div class=\"tab\">\n"
+  + "                <div class=\"tab_content\">1</div>\n"
+  + "            </div>\n"
+  + "            <div class=\"tab\">\n"
+  + "                <div class=\"tab_content\">2</div>\n"
+  + "            </div>\n"
+  + "            <div class=\"tab\">\n"
+  + "                <div class=\"tab_content\">3</div>\n"
+  + "            </div>\n"
+  + "            <div class=\"flex_100\"></div>\n"
+  + "        </div>\n"
+  + "        <div class=\"widget_tabs_area\">\n"
+  + "            <div class=\"tab selected\">\n"
+  + "                <div class=\"tab_content\">Clone</div>\n"
+  + "            </div>\n"
+  + "            <div class=\"tab\">\n"
+  + "                <div class=\"tab_content\">New</div>\n"
+  + "            </div>\n"
+  + "        </div>\n"
+  + "    </div>\n"
+  + "    <div class=\"opened_tab_area\">\n"
+  + "        <slot></slot>\n"
+  + "    </div>\n"
+  + "</div>\n",
+  props: {
+    view: {
+      type: Object,
+      default: () => ({}),
+    },
+    args: {
+      type: Object,
+      default: () => ({}),
+    }
+  },
+  created() {
+    Std.all.Tracer?.globalInstance.log("Std.views.TabbedView.created", arguments || []);;
+    Sanitize_unwrapped_templates: {
+      this.view.template = this.fixUnwrappedHtml(this.view.template);
+    }
+    this.$locals = {
+      currentView: this.view,
+      currentArgs: this.args,
+    };
+  },
+  mounted() {
+    Std.all.Tracer?.globalInstance.log("Std.views.TabbedView.mounted", arguments || []);;
+    this.setView(this.$locals.currentView, this.$locals.currentArgs);
+  },
+  methods: {
+    fixUnwrappedHtml(html) {
+      if(html.trim().startsWith("<")) return html;
+      return `<div>${html}</div>`;
+    },
+    refreshView() {
+      Std.all.Tracer?.globalInstance.log("Std.views.TabbedView.methods.refreshView", arguments || []);;
+      this.$forceUpdate(true);
+    },
+
+    // @TOREVIEW: de aquí para adelante, revisar.
+
+    setView(view, args = {}) {
+      Std.all.Tracer?.globalInstance.log("Std.views.TabbedView.methods.setView", arguments || []);;
+      const { ViewsRegistry } = Std.all;
+      Validate_input: {
+        $moduler.assert(typeof view === "object", `Required parameter «view» to be object but «${typeof view}» was found instead on «Std.objects.TabbedView.methods.setView»`);
+        $moduler.assert(typeof view.template === "string", `Required property «view.template» to be string but «${typeof view}» was found instead on «Std.objects.TabbedView.methods.setView»`);
+        $moduler.assert(typeof args === "object", `Required property «args» to be object but «${typeof args}» was found instead on «Std.objects.TabbedView.methods.setView»`);
+      }
+      Unregister_previous: {
+        if(this.$locals.currentView.name && ViewsRegistry.get(this.$locals.currentView.name)?.isVolatile) {
+          ViewsRegistry.delete(this.$locals.currentView.name);
+        }
+      }
+      Sanitize_unwrapped_templates: {
+        view.template = this.fixUnwrappedHtml(view.template);
+      }
+      Sanitize_objectual_data: {
+        if(typeof view.data !== "object") break Sanitize_objectual_data;
+        const copyOfData = {...view.data};
+        view.data = function() {
+          return copyOfData;
+        };
+      }
+      Register_new_or_polyfill_with_old: {
+        if(!view.name) {
+          view.name = `TabbedViewUnit${Std.classes.Randomizer.getRandomNumbers(10)}`;
+        }
+        if(!(view.name in Std.externals.Vue2.options.components)) {
+          ViewsRegistry.set(view.name, {
+            isVolatile: true,
+            ...view,
+          });
+        } else {
+          view = { ...view, ...ViewsRegistry.get(view.name) };
+        }
+      }
+      Hydrate_view: {
+        this.$locals = {};
+        this.$locals.currentArgs = args;
+        this.$locals.currentView = view;
+        this.refreshView();
+      }
+    },
+    setHtml(html) {
+      Std.all.Tracer?.globalInstance.log("Std.views.TabbedView.methods.setHtml", arguments || []);;
+      return this.setView({
+        template: html,
+      });
+    },
+    getContent() {
+      Std.all.Tracer?.globalInstance.log("Std.views.TabbedView.methods.getContent", arguments || []);;
+      return this.$refs.content;
+    }
   }
 });
     Std.all.ToastPort = Std.views.ToastPort = Std.classes.ViewsRegistry.set("ToastPort", {
@@ -32067,9 +32187,10 @@ $moduler.toolkit.makeInterface([
   + "                    </div>\n"
   + "                </div>\n"
   + "                <div class=\"dialog_body\" :class=\"getDialogBodyContainerClasses()\" ref=\"body\">\n"
-  + "                    <div class=\"height_100\">\n"
+  + "                    <DynamicView :view=\"thread\" :args=\"{dialog:this}\" ref=\"content\" />\n"
+  + "                    <!--div class=\"height_100\">\n"
   + "                        <DynamicView :view=\"thread\" :args=\"{dialog:this}\" ref=\"content\" />\n"
-  + "                    </div>\n"
+  + "                    </div-->\n"
   + "                </div>\n"
   + "                <div class=\"dialog_footer\">\n"
   + "                    <div class=\"dialog_buttons\" v-if=\"thread.buttons?.length\">\n"
@@ -33085,7 +33206,6 @@ $moduler.toolkit.makeInterface([
   }
 
   Wave_17_Forms_and_types: {
-    
     Std.all.TypesFormAndOperation = Std.views.TypesFormAndOperation = Std.classes.ViewsRegistry.set("TypesFormAndOperation", {
   name: "TypesFormAndOperation",
   props: {},

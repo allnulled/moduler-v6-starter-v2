@@ -1,0 +1,49 @@
+.TabbedView {
+    display: flex;
+    flex-direction: column;
+}
+
+.TabbedView .tab {
+    
+}
+
+.TabbedView .tab > .tab_content {
+    border-top: 1px solid black;
+    border-left: 1px solid black;
+    border-right: 1px solid black;
+    border-top-left-radius: 3pt;
+    border-top-right-radius: 3pt;
+    padding: 8px;
+}
+
+.TabbedView .tab.selected > .tab_content {
+    margin-bottom: -1px;
+}
+
+.TabbedView .all_tabs_area {
+    display: flex;
+    flex-direction: row;
+}
+.TabbedView .user_tabs_area {
+    flex: 100;
+    display: flex;
+    flex-direction: row;
+}
+.TabbedView .user_tabs_area > .tab {
+    flex: 1;
+    padding-right: 4px;
+}
+.TabbedView .widget_tabs_area {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+}
+.TabbedView .widget_tabs_area > .tab {
+    padding-left: 4px;
+}
+.TabbedView .opened_tab_area {
+    flex: 100;
+    border: 1px solid black;
+    border-bottom-left-radius: 3pt;
+    border-bottom-right-radius: 3pt;
+}

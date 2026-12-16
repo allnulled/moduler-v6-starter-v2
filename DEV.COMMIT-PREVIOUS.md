@@ -1,1 +1,1 @@
-fondos automaticos de serie
+modo dark + TabbedView + 

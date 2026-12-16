@@ -1,1 +1,1 @@
-modo dark + TabbedView + 
+color y borde del editor para dark mode y sin animaciones

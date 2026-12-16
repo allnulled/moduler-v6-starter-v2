@@ -1,6 +1,27 @@
-<component
-    class="DynamicView View"
-    v-bind:is="$locals.currentView.name"
-    v-bind="$locals.currentArgs"
-    ref="content"
-/>
+<div class="TabbedView">
+    <div class="all_tabs_area">
+        <div class="user_tabs_area">
+            <div class="tab">
+                <div class="tab_content">1</div>
+            </div>
+            <div class="tab">
+                <div class="tab_content">2</div>
+            </div>
+            <div class="tab">
+                <div class="tab_content">3</div>
+            </div>
+            <div class="flex_100"></div>
+        </div>
+        <div class="widget_tabs_area">
+            <div class="tab selected">
+                <div class="tab_content">Clone</div>
+            </div>
+            <div class="tab">
+                <div class="tab_content">New</div>
+            </div>
+        </div>
+    </div>
+    <div class="opened_tab_area">
+        <slot></slot>
+    </div>
+</div>

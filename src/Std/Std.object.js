@@ -133,6 +133,7 @@
     Std.all.ViewsStaticMerger = Std.classes.ViewsStaticMerger = $compiler.inject.source("./apis/merge/ViewsStaticMerger/ViewsStaticMerger.class.js");
     Std.all.DynamicView = Std.views.DynamicView = $compiler.inject.source("./apis/views/containers/DynamicView/DynamicView.object.js");
     Std.all.ContextualView = Std.views.ContextualView = $compiler.inject.source("./apis/views/containers/ContextualView/ContextualView.object.js");
+    Std.all.TabbedView = Std.views.TabbedView = $compiler.inject.source("./apis/views/containers/TabbedView/TabbedView.object.js");
     Std.all.ToastPort = Std.views.ToastPort = $compiler.inject.source("./apis/views/toasts/ToastPort/ToastPort.object.js");
     Std.all.ToastView = Std.views.ToastView = $compiler.inject.source("./apis/views/toasts/ToastView/ToastView.object.js");
   }
@@ -197,7 +198,6 @@
   }
 
   Wave_17_Forms_and_types: {
-    
     Std.all.TypesFormAndOperation = Std.views.TypesFormAndOperation = $compiler.inject.source("./apis/forms/types/TypesFormAndOperation/TypesFormAndOperation.object.js");
     Std.all.TypesFormArrayType = Std.views.TypesFormArrayType = $compiler.inject.source("./apis/forms/types/TypesFormArrayType/TypesFormArrayType.object.js");
     Std.all.TypesFormClassType = Std.views.TypesFormClassType = $compiler.inject.source("./apis/forms/types/TypesFormClassType/TypesFormClassType.object.js");

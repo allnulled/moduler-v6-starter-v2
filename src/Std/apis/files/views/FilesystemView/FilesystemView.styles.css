@@ -18,7 +18,7 @@
     box-shadow: none;
 }
 .FilesystemView .filesystem_viewer {
-    border-radius: 4pt;
+    border-radius: 0pt;
 }
 .FilesystemView .area_center {
     flex: 100;
@@ -55,16 +55,22 @@
 .FilesystemView .editor_textarea {
     width: 100%;
     height: 100%;
-    background-color: rgba(255, 255, 255, 0.2);
+    color: currentColor;
     border-radius: 0pt;
     outline: none;
-    border-radius: 4pt;
+    border-radius: 0pt;
     border: 1px solid transparent;
     padding: 6px;
-    /*box-shadow: inset 0 0 2px black;*/
     white-space: nowrap;
     transition: box-shadow linear 0.3s;
-    animation: breathing-border 5s ease-out infinite normal;
+    /*animation: breathing-border-light 5s ease-out infinite normal;*/
+    overflow: hidden;
+}
+.application.is_dark_mode .FilesystemView .editor_textarea {
+    /*animation: breathing-border-dark 5s ease-out infinite normal;*/
+}
+.application.is_dark_mode .FilesystemView .editor_textarea {
+    background-color: rgba(0, 0, 0, 0.6);
 }
 .FilesystemView .editor_textarea::selection,
 .FilesystemView .editor_textarea::-moz-selection {
@@ -72,10 +78,17 @@
     color: black;
 }
 
-@keyframes breathing-border {
+@keyframes breathing-border-dark {
+    0% { border-color: #000; }
+    100% { border-color: #000; }
+    40% { border-color: #FFF; }
+    60% { border-color: #000; }
+}
+
+@keyframes breathing-border-light {
     0% { border-color: #FFF; }
     100% { border-color: #FFF; }
-    40% { border-color: #AAA; }
+    40% { border-color: #000; }
     60% { border-color: #FFF; }
 }
 
