@@ -6,15 +6,17 @@ Std.classes.ViewsRegistry.set("ToastView", {
       type: Std.externals.Vue2,
       required: true,
     },
-    toast: {
+    parameters: {
+      type: Object,
+      required: true,
+    },
+    controller: {
       type: Object,
       required: true,
     }
   },
   created() {
-    Object.assign(this.$locals = {
-      click: Std.functions.noop,
-    }, this.toast);
+    Object.assign(this.$locals = {}, this.parameters);
   },
   data() {
     return {};

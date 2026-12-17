@@ -7,16 +7,18 @@
 
 .ToastView > .toast_box {
     display: inline-block;
-    min-width: 160px;
     background-color: rgba(255, 255, 255, 0.7);
     border: 1px solid #b7b7b7;
     border-radius: 4pt;
     text-align: left;
+    min-width: 160px;
+    max-width: 90%;
+    overflow: scroll;
 }
 .ToastView > .toast_title,
 .ToastView > .toast_message,
 .ToastView > .toast_footer {
-
+    
 }
 .ToastView .toast_title {
     font-size: 15px;
@@ -29,6 +31,7 @@
     font-family: Arial;
     padding: 4px;
     text-align: center;
+    white-space: break-all;
 }
 .ToastView .toast_footer {
     font-size: 9px;

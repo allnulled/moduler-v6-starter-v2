@@ -1,3 +1,9 @@
+# 17/12/2026 | jueves
+
+- [x] botones de word-wrap, font-size y font-family en editor
+- [x] botón custom para validar scripts fts (fast task script)
+- [x] reactor para ficheros «@/src/www/**/*.entry.js»
+
 # 16/12/2026 | miércoles
 
 - [x] modo oscuro con botón toggleable a la izquierda (9:39am - 10:23am)

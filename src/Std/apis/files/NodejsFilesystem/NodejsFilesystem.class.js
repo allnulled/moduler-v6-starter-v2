@@ -7,6 +7,8 @@ class NodejsFilesystem {
     ], this);
   }
 
+  // COMMON API:
+
   static async mount() {
     // @ASYNC: to polyfill
     return new this();
@@ -76,6 +78,8 @@ class NodejsFilesystem {
     );
   }
 
+  // MASSIVE OPS API:
+
   async copyFile(srcBrute, dstBrute) {
     const src = $moduler.normalizationOf(srcBrute);
     const dst = $moduler.normalizationOf(dstBrute);
@@ -113,5 +117,61 @@ class NodejsFilesystem {
   static {
     this.globalInstance = this.$ = Std.objects.Nodefs = this.new;
   }
+
+  // JSON API:
+
+  async loadJson(srcBrute) {
+    const src = $moduler.normalizationOf(srcBrute);
+    const content = await require("fs").promises.readFile(src, "utf8");
+    const data = JSON.parse(content);
+    return data;
+  }
+
+  async saveJson(srcBrute, data) {
+    const src = $moduler.normalizationOf(srcBrute);
+    const content = JSON.stringify(data);
+    await require("fs").promises.writeFile(src, content, "utf8");
+    return data;
+  }
+
+  async loadJsonl(srcBrute) {
+    const src = $moduler.normalizationOf(srcBrute);
+    const content = await require("fs").promises.readFile(src, "utf8");
+    const data = content.split("\n").filter(line => line.trim()).map(line => JSON.parse(line));
+    return data;
+  }
+
+  async saveJsonl(srcBrute, data) {
+    $moduler.assert(Array.isArray(data), "Required parameter «arguments[1]» to be array on «NodejsFilesystem.prototype.saveJsonl»");
+    const src = $moduler.normalizationOf(srcBrute);
+    const content = JSON.stringify(data);
+    await require("fs").promises.writeFile(src, content, "utf8");
+    return data;
+  }
+
+  async appendJsonl(srcBrute, newRow) {
+    const src = $moduler.normalizationOf(srcBrute);
+    const rows = await this.loadJsonl(src);
+    rows.push(newRow);
+    await this.writeJsonl(src, newRow);
+    return rows;
+  }
+
+  async deleteFromJsonl(srcBrute, filter) {
+    const src = $moduler.normalizationOf(srcBrute);
+    const rows = await this.loadJsonl(src);
+    const result = [];
+    const deleted = [];
+    for(let index=0; index<rows.length; index++) {
+      const row = rows[index];
+      const shouldDelete = await filter(row);
+      if(!shouldDelete) result.push(row);
+      else deleted.push(row);
+    }
+    await this.writeJsonl(src, result);
+    return deleted;
+  }
+
+
 
 }

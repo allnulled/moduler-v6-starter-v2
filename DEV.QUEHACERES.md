@@ -1,19 +1,46 @@
+1. [ ] tabbed panel en otro componente
+   1. [ ] y empezar con ese directamente
+2. [x] botones de:
+   1. [x] toggle monospace
+   2. [x] increase/decrease font size
+   3. [x] word unwrap/wrap
+3. [ ] vista de Sistema/Calendario/Registros/hoy.json
+   1. [ ] que permita ver las tareas del día
+   2. [ ] que permita añadir 1 tarea nueva con:
+      1. [ ] hora de inicio (picker / clock)
+      2. [ ] hora de finalización / duración (picker / clock)
+      3. [ ] tareas (addable picker de Sistema/Calendario/Datos/Tareas.json)
+      4. [ ] tags (addable picker de Sistema/Calendario/Datos/Tags.json)
+      4. [ ] detalles (textarea)
+      5. [ ] estado:
+         1. [ ] planeado
+         2. [ ] iniciado
+         3. [ ] completado
+         4. [ ] fracasado
+         5. [ ] anulado
+         6. [ ] postpuesto
+
+15-16? Programar; 2h; Fsui; @normal
+16-17? Porro; 1h; @normal
+
+----
+
+
+
 1. [x] habilitar modo dark
    1. [x] boton toggleable a la izquierda siempre
    2. [x] clase global en app de "dark_mode"
 2. [x] color de texto de fecha
-3. [ ] tabbed panel en otro componente
-   1. [ ] y empezar con ese directamente
-4. [x] fondos configurables por factory "sys/background.js"
-5. [x] método de navegación más mobile friendly
+3. [x] fondos configurables por factory "sys/background.js"
+4. [x] método de navegación más mobile friendly
    1. [x] incluye cambios en layout, botones y estados y colores/tonos
-6. [x] poner bordes redondeados en dentro
-7. [x] autoguardar
-8. [x] botón de visualizar con marked.js de los md
-9. [x] botón de visualizar código embellecido
+5. [x] poner bordes redondeados en dentro
+6. [x] autoguardar
+7. [x] botón de visualizar con marked.js de los md
+8.  [x] botón de visualizar código embellecido
    1. [x] con carga lazy
-10. [x] botón de eval de los js
-11. [x] lateralizar a la derecha la selección de ficheros/directorios
+9.  [x] botón de eval de los js
+10. [x] lateralizar a la derecha la selección de ficheros/directorios
 
 ----
 

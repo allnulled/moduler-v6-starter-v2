@@ -117,7 +117,7 @@ module.exports = $moduler.import([
   return require(file);
 }
   static requireFreshFromSource (file, injections = {}) {
-  return new (async function() {}.constructor)(...Object.keys(injections), require("fs").readFileSync(file).toString());
+  return new (async function() {}.constructor)(...Object.keys(injections), require("fs").readFileSync(file).toString())(...Object.values(injections));
 }
   static callFreshFromSource (file, injections = {}) {
   const callback = new (async function() {}.constructor)(...Object.keys(injections), require("fs").readFileSync(file).toString());

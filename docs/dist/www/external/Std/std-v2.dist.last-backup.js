@@ -13942,6 +13942,10 @@ $moduler.toolkit.makeInterface([
     return out;
   }
 
+  static toHumanLastModification(dateTarget, dateOrigin = new Date()) {
+    return dateTarget;
+  }
+
 };
     Std.all.Timeout = Std.classes.Timeout = class Timeout {
 
@@ -14385,6 +14389,9 @@ $moduler.toolkit.makeInterface([
    *    - isNodejs:Boolean
    * 
    */
+  static configurations = {
+    maxMobileScreenWidth: 546,
+  };
   static {
     $moduler.toolkit.makeClass([
       Std.interfaces.EnvironmenterInterface,
@@ -14392,14 +14399,15 @@ $moduler.toolkit.makeInterface([
     Browser_environmentals: {
       this.browser.isLocalhost = this.isBrowser && ["localhost", "127.0.0.1"].includes(window.location.hostname);
       this.browser.isGithubPages = this.isBrowser && (/\.github\.io$/i).test(window.location.hostname);
-      this.browser.isMobile = undefined;
-      this.browser.isDesktop = undefined;
-      this.browser.isGoogleChrome = undefined;
-      this.browser.isFirefox = undefined;
+      this.browser.isDesktop = () => this.isBrowser && window.innerWidth > this.configurations.maxMobileScreenWidth;
+      this.browser.isGoogleChrome = () => this.isBrowser && navigator.userAgent.includes("Chrome");
+      this.browser.isFirefox = () => this.isBrowser && navigator.userAgent.includes("Firefox");
+      this.browser.isMobileByCurrentWidth = () => this.isBrowser && window.innerWidth <= this.configurations.maxMobileScreenWidth;
+      this.browser.isMobileByInitialWidth = this.isBrowser && this.browser.isMobileByCurrentWidth();
     }
     Nodejs_environmentals: {
-      this.nodejs.isWindows = undefined;
-      this.nodejs.isLinux = undefined;
+      this.nodejs.isWindows = this.isNodejs && require("os").platform === "win32";
+      this.nodejs.isLinux = this.isNodejs && require("os").platform === "linux";
     }
   }
 };
@@ -14967,6 +14975,35 @@ $moduler.toolkit.makeInterface([
     return instance;
   }
 
+};
+    Std.all.Finders = Std.objects.Finders = {
+  firstDefinedOf: function firstDefinedOf(list, otherExceptions = [], otherFilters = []) {
+  for(let index=0; index<list.length; index++) {
+    const item = list[index];
+    const result = typeof item !== "undefined" && !otherExceptions.includes(item) && otherFilters.reduce((out, it) => {
+      out = out && it(item);
+      return out;
+    }, true);
+    if(result === true) return item;
+  }
+  return null;
+},
+  firstCallDefinedOf: function firstCallDefinedOf(list) {
+  for(let index=0; index<list.length; index++) {
+    const item = list[index];
+    const result = item();
+    if(result === true) return result;
+  }
+  return null;
+},
+  firstWhere: function firstWhereOf(filter, list) {
+  for(let index=0; index<list.length; index++) {
+    const item = list[index];
+    const result = filter(item);
+    if(result === true) return item;
+  }
+  return null;
+},
 };
     Std.all.UniqueEvent = Std.classes.UniqueEvent = class UniqueEvent extends Array {
 
@@ -16112,7 +16149,7 @@ $moduler.toolkit.makeInterface([
   }
   static globalInstance = this.$ = Std.objects.GlobalTracer = this.new.config({
     id: "main",
-    isTracing: true,
+    isTracing: false,
   });
 };
     Std.all.Checker = Std.classes.Checker = class Checker {
@@ -16204,6 +16241,9 @@ $moduler.toolkit.makeInterface([
     out += numbersList[Math.floor(Math.random() * numbersList.length)];
   }
   return out;
+}
+  static getRandomIntegerBetween(min, max) {
+  return Math.floor(Math.random() * (max - min + 1) + min);
 }
   static getRandomSyllabus (vocalsBrute = 0) {
   const vocals =
@@ -28723,6 +28763,234 @@ $moduler.toolkit.makeInterface([
     },
   }
 });
+    Std.all.TabbedView = Std.views.TabbedView = Std.classes.ViewsRegistry.set("TabbedView", {
+  name: "TabbedView",
+  template: "<div class=\"TabbedView\">\n"
+  + "    <div class=\"all_tabs_area\">\n"
+  + "        <div class=\"user_tabs_area\">\n"
+  + "            <div class=\"tab\">\n"
+  + "                <div class=\"tab_content\">1</div>\n"
+  + "            </div>\n"
+  + "            <div class=\"tab\">\n"
+  + "                <div class=\"tab_content\">2</div>\n"
+  + "            </div>\n"
+  + "            <div class=\"tab\">\n"
+  + "                <div class=\"tab_content\">3</div>\n"
+  + "            </div>\n"
+  + "            <div class=\"flex_100\"></div>\n"
+  + "        </div>\n"
+  + "        <div class=\"widget_tabs_area\">\n"
+  + "            <div class=\"tab selected\">\n"
+  + "                <div class=\"tab_content\">Clone</div>\n"
+  + "            </div>\n"
+  + "            <div class=\"tab\">\n"
+  + "                <div class=\"tab_content\">New</div>\n"
+  + "            </div>\n"
+  + "        </div>\n"
+  + "    </div>\n"
+  + "    <div class=\"opened_tab_area\">\n"
+  + "        <slot></slot>\n"
+  + "    </div>\n"
+  + "</div>\n",
+  props: {
+    view: {
+      type: Object,
+      default: () => ({}),
+    },
+    args: {
+      type: Object,
+      default: () => ({}),
+    }
+  },
+  created() {
+    Std.all.Tracer?.globalInstance.log("Std.views.TabbedView.created", arguments || []);;
+    Sanitize_unwrapped_templates: {
+      this.view.template = this.fixUnwrappedHtml(this.view.template);
+    }
+    this.$locals = {
+      currentView: this.view,
+      currentArgs: this.args,
+    };
+  },
+  mounted() {
+    Std.all.Tracer?.globalInstance.log("Std.views.TabbedView.mounted", arguments || []);;
+    this.setView(this.$locals.currentView, this.$locals.currentArgs);
+  },
+  methods: {
+    fixUnwrappedHtml(html) {
+      if(html.trim().startsWith("<")) return html;
+      return `<div>${html}</div>`;
+    },
+    refreshView() {
+      Std.all.Tracer?.globalInstance.log("Std.views.TabbedView.methods.refreshView", arguments || []);;
+      this.$forceUpdate(true);
+    },
+
+    // @TOREVIEW: de aquí para adelante, revisar.
+
+    setView(view, args = {}) {
+      Std.all.Tracer?.globalInstance.log("Std.views.TabbedView.methods.setView", arguments || []);;
+      const { ViewsRegistry } = Std.all;
+      Validate_input: {
+        $moduler.assert(typeof view === "object", `Required parameter «view» to be object but «${typeof view}» was found instead on «Std.objects.TabbedView.methods.setView»`);
+        $moduler.assert(typeof view.template === "string", `Required property «view.template» to be string but «${typeof view}» was found instead on «Std.objects.TabbedView.methods.setView»`);
+        $moduler.assert(typeof args === "object", `Required property «args» to be object but «${typeof args}» was found instead on «Std.objects.TabbedView.methods.setView»`);
+      }
+      Unregister_previous: {
+        if(this.$locals.currentView.name && ViewsRegistry.get(this.$locals.currentView.name)?.isVolatile) {
+          ViewsRegistry.delete(this.$locals.currentView.name);
+        }
+      }
+      Sanitize_unwrapped_templates: {
+        view.template = this.fixUnwrappedHtml(view.template);
+      }
+      Sanitize_objectual_data: {
+        if(typeof view.data !== "object") break Sanitize_objectual_data;
+        const copyOfData = {...view.data};
+        view.data = function() {
+          return copyOfData;
+        };
+      }
+      Register_new_or_polyfill_with_old: {
+        if(!view.name) {
+          view.name = `TabbedViewUnit${Std.classes.Randomizer.getRandomNumbers(10)}`;
+        }
+        if(!(view.name in Std.externals.Vue2.options.components)) {
+          ViewsRegistry.set(view.name, {
+            isVolatile: true,
+            ...view,
+          });
+        } else {
+          view = { ...view, ...ViewsRegistry.get(view.name) };
+        }
+      }
+      Hydrate_view: {
+        this.$locals = {};
+        this.$locals.currentArgs = args;
+        this.$locals.currentView = view;
+        this.refreshView();
+      }
+    },
+    setHtml(html) {
+      Std.all.Tracer?.globalInstance.log("Std.views.TabbedView.methods.setHtml", arguments || []);;
+      return this.setView({
+        template: html,
+      });
+    },
+    getContent() {
+      Std.all.Tracer?.globalInstance.log("Std.views.TabbedView.methods.getContent", arguments || []);;
+      return this.$refs.content;
+    }
+  }
+});
+    Std.all.ToastPort = Std.views.ToastPort = Std.classes.ViewsRegistry.set("ToastPort", {
+  name: "ToastPort",
+  template: "<div class=\"ToastPort\">\n"
+  + "    <div class=\"toasts_list\">\n"
+  + "        <ToastView\n"
+  + "            v-for=\"controller, controllerIndex in $locals.toasts\"\n"
+  + "            v-bind:key=\"'toast_controller_' + controllerIndex\"\n"
+  + "            :toast=\"controller.args\"\n"
+  + "            :port=\"$locals.self\"\n"
+  + "        />\n"
+  + "    </div>\n"
+  + "</div>\n",
+  props: {},
+  created() {
+    this.$locals = {
+      self: this,
+      toasts: [],
+    };
+  },
+  mounted() {
+    Export_globally: {
+      Std.objects.GlobalToastPort = this;
+    }
+  },
+  computed: {},
+  methods: {
+    log(input) {
+      const args = {
+        title: null,
+        message: null,
+        footer: null,
+        click: null,
+        icon: null,
+        timeout: this.$options.static.duration.SHORTEST,
+      };
+      if(typeof input === "object") {
+        Object.assign(args, input);
+      } else {
+        args.message = input;
+      }
+      const controller = new this.$options.static.classes.ToastController(args, this);
+      this.$locals.toasts.push(controller);
+      this.$forceUpdate(true);
+      return controller;
+    }
+  },
+  static: {
+    duration: {
+      SHORTEST: 2000,
+      SHORTER: 3000,
+      SHORT: 4000,
+      MEDIUM: 6000,
+      LONG: 8000,
+    },
+    classes: {
+      ToastController: class ToastController {
+        constructor(args, toastPort) {
+          this.args = args;
+          if(this.args.timeout !== 0) {
+            this.timeoutId = setTimeout(() => this.close(), this.args.timeout);
+          }
+          this.port = toastPort;
+        }
+        close() {
+          const toastsList = this.port.$locals.toasts;
+          const pos = toastsList.indexOf(this);
+          if(pos === -1) return false;
+          toastsList.splice(pos, 1);
+          this.port.$forceUpdate(true);
+          return pos;
+        }
+      }
+    }
+  }
+});;
+    Std.all.ToastView = Std.views.ToastView = Std.classes.ViewsRegistry.set("ToastView", {
+  name: "ToastView",
+  template: "<div class=\"ToastView\" v-on:click=\"$locals.click || $std.functions.noop\">\n"
+  + "    <div class=\"toast_box\">\n"
+  + "        <div class=\"toast_title\" v-if=\"$locals.title\">{{ $locals.title || \"Message:\" }}</div>\n"
+  + "        <div class=\"toast_body\">\n"
+  + "            <div class=\"toast_icon\" v-if=\"$locals.icon\"><Icon :of=\"$locals.icon\" size=\"40px\" /></div>\n"
+  + "            <pre class=\"toast_message\">{{ $locals.message }}</pre>\n"
+  + "        </div>\n"
+  + "        <div class=\"toast_footer\" v-if=\"$locals.footer\">{{ $locals.footer }}</div>\n"
+  + "    </div>\n"
+  + "</div>\n",
+  props: {
+    port: {
+      type: Std.externals.Vue2,
+      required: true,
+    },
+    toast: {
+      type: Object,
+      required: true,
+    }
+  },
+  created() {
+    Object.assign(this.$locals = {
+      click: Std.functions.noop,
+    }, this.toast);
+  },
+  data() {
+    return {};
+  },
+  computed: {},
+  methods: {},
+});;
   }
   Wave_7_Types_system: {
     Std.all.TypesParser = Std.objects.TypesParser = Std.parsers.typeslang = Std.parsers.peggy.generate("{\n"
@@ -30054,6 +30322,32 @@ $moduler.toolkit.makeInterface([
     }
   }
 };
+    Std.all.EventDelegator = Std.classes.EventDelegator = class EventDelegator {
+  static create(...args) {
+    return new this(...args);
+  }
+  constructor(element = document) {
+    this.element = element;
+  }
+  on(eventId, selector, callback, configurations = {}) {
+    $moduler.assert(typeof eventId === "string", "Required «arguments[0]» to be string following «(event:string,selector:string,callback:function,configurations:object)» on «EventDelegator.prototype.on»");
+    $moduler.assert(typeof selector === "string", "Required «arguments[1]» to be string following «(event:string,selector:string,callback:function,configurations:object)» on «EventDelegator.prototype.on»");
+    $moduler.assert(typeof callback === "function", "Required «arguments[2]» to be function following «(event:string,selector:string,callback:function,configurations:object)» on «EventDelegator.prototype.on»");
+    $moduler.assert(typeof configurations === "object", "Required «arguments[3]» to be object following «(event:string,selector:string,callback:function,configurations:object)» on «EventDelegator.prototype.on»");
+    this.delegator = (event) => {
+      if(event.target.matches([selector, `${selector} *`])) {
+        return callback(event, { delegationRoot:this.element });
+      }
+    };
+    this.element.addEventListener(eventId, this.delegator, configurations);
+    return {
+      off: () => {
+        this.element.removeEventListener(eventId, this.delegator);
+      }
+    };
+  }
+};
+    
   }
   Wave_8_Filesystem: {
     Std.all.NodejsFilesystem = Std.classes.NodejsFilesystem = class NodejsFilesystem {
@@ -30064,6 +30358,8 @@ $moduler.toolkit.makeInterface([
       Std.interfaces.TryableInterface,
     ], this);
   }
+
+  // COMMON API:
 
   static async mount() {
     // @ASYNC: to polyfill
@@ -30134,6 +30430,8 @@ $moduler.toolkit.makeInterface([
     );
   }
 
+  // MASSIVE OPS API:
+
   async copyFile(srcBrute, dstBrute) {
     const src = $moduler.normalizationOf(srcBrute);
     const dst = $moduler.normalizationOf(dstBrute);
@@ -30171,6 +30469,62 @@ $moduler.toolkit.makeInterface([
   static {
     this.globalInstance = this.$ = Std.objects.Nodefs = this.new;
   }
+
+  // JSON API:
+
+  async loadJson(srcBrute) {
+    const src = $moduler.normalizationOf(srcBrute);
+    const content = await require("fs").promises.readFile(src, "utf8");
+    const data = JSON.parse(content);
+    return data;
+  }
+
+  async saveJson(srcBrute, data) {
+    const src = $moduler.normalizationOf(srcBrute);
+    const content = JSON.stringify(data);
+    await require("fs").promises.writeFile(src, content, "utf8");
+    return data;
+  }
+
+  async loadJsonl(srcBrute) {
+    const src = $moduler.normalizationOf(srcBrute);
+    const content = await require("fs").promises.readFile(src, "utf8");
+    const data = content.split("\n").filter(line => line.trim()).map(line => JSON.parse(line));
+    return data;
+  }
+
+  async saveJsonl(srcBrute, data) {
+    $moduler.assert(Array.isArray(data), "Required parameter «arguments[1]» to be array on «NodejsFilesystem.prototype.saveJsonl»");
+    const src = $moduler.normalizationOf(srcBrute);
+    const content = JSON.stringify(data);
+    await require("fs").promises.writeFile(src, content, "utf8");
+    return data;
+  }
+
+  async appendJsonl(srcBrute, newRow) {
+    const src = $moduler.normalizationOf(srcBrute);
+    const rows = await this.loadJsonl(src);
+    rows.push(newRow);
+    await this.writeJsonl(src, newRow);
+    return rows;
+  }
+
+  async deleteFromJsonl(srcBrute, filter) {
+    const src = $moduler.normalizationOf(srcBrute);
+    const rows = await this.loadJsonl(src);
+    const result = [];
+    const deleted = [];
+    for(let index=0; index<rows.length; index++) {
+      const row = rows[index];
+      const shouldDelete = await filter(row);
+      if(!shouldDelete) result.push(row);
+      else deleted.push(row);
+    }
+    await this.writeJsonl(src, result);
+    return deleted;
+  }
+
+
 
 };
     Std.all.IdbCrud = Std.classes.IdbCrud = class IdbCrud {
@@ -30405,6 +30759,43 @@ $moduler.toolkit.makeInterface([
     return true;
   }
 
+  import = Object.assign(async (file) => {
+    const source = await this.readFile(file);
+    const parameters = {
+      module: {
+        exports: undefined,
+      },
+      __dirname: null,
+      __filename: file,
+    };
+    const callback = new ((async () => {}).constructor)(...Object.keys(parameters), source);
+    const output = await callback(...Object.values(parameters));
+    if(typeof output !== "undefined") return output;
+    return parameters.module.exports;
+  }, {
+    try: async (...args) => {
+      try {
+        return await this.import(...args);
+      } catch (error) {
+        return error;
+      }
+    }
+  });
+
+  importCallback = Object.assign(async (file, injections = []) => {
+    $moduler.assert(Array.isArray(injections), `Required parameter «injections» to be array on «IdbFilesystem.prototype.importCallback»`);
+    const output = await this.import(file);
+    return typeof output === "function" ? output(...injections) : output;
+  }, {
+    try: async (...args) => {
+      try {
+        return await this.importCallback(...args);
+      } catch (error) {
+        return error;
+      }
+    }
+  });
+
   static {
     this.globalInstance = this.$ = Std.objects.Idbfs = this.new;
     if(Std.classes.Environmenter.isBrowser) {
@@ -30420,31 +30811,33 @@ $moduler.toolkit.makeInterface([
   name: "FilesystemButtonsArea",
   template: "<div class=\"FilesystemButtonsArea View\" :class=\"'orientation_' + orientation\">\n"
   + "    <div class=\"buttons_area\" v-if=\"$locals.headConditions && $locals.tailConditions\">\n"
-  + "        <div class=\"area_start\">\n"
+  + "        <div class=\"side_panel_area area_start\" v-if=\"$locals.head.length && $locals.headConditions.reduce((out, it) => out = out || it, true)\">\n"
   + "            <template v-for=\"button, buttonIndex in $locals.head\">\n"
   + "                <div class=\"button normal filesystem_util_button\"\n"
   + "                    :class=\"button.class || ''\"\n"
+  + "                    :ref=\"'button_head_' + buttonIndex\"\n"
   + "                    v-if=\"$locals.headConditions[buttonIndex]\"\n"
   + "                    v-bind:key=\"'head_button_' + buttonIndex\"\n"
-  + "                    v-on:click=\"event => button.click({ event, area: this, button, buttonIndex, part: 'head'})\">\n"
+  + "                    v-on:click=\"event => button.click({ event, area: $locals.currentArea, button, buttonIndex, part: 'head', fsview: filesystemView })\">\n"
   + "                    <template v-if=\"button.text\">{{ button.text }}</template>\n"
   + "                    <template v-else-if=\"button.icon\">\n"
-  + "                        <Icon :of=\"button.icon\" />\n"
+  + "                        <Icon :of=\"button.icon\" :size=\"getIconSize()\" />\n"
   + "                    </template>\n"
   + "                </div>\n"
   + "            </template>\n"
   + "        </div>\n"
-  + "        <div class=\"area_center\"></div>\n"
-  + "        <div class=\"area_end\">\n"
+  + "        <div class=\"side_panel_area area_center align_items_center\"><slot></slot></div>\n"
+  + "        <div class=\"side_panel_area area_end\" v-if=\"$locals.tail.length && $locals.tailConditions.reduce((out, it) => out = out || it, true)\">\n"
   + "            <template v-for=\"button, buttonIndex in $locals.tail\">\n"
   + "                <div class=\"button normal filesystem_util_button\"\n"
   + "                    :class=\"button.class || ''\"\n"
+  + "                    :ref=\"'button_tail_' + buttonIndex\"\n"
   + "                    v-if=\"$locals.tailConditions[buttonIndex]\"\n"
   + "                    v-bind:key=\"'tail_button_' + buttonIndex\"\n"
-  + "                    v-on:click=\"event => button.click({ event, area: this, button, buttonIndex, part: 'tail'})\">\n"
+  + "                    v-on:click=\"event => button.click({ event, area: $locals.currentArea, button, buttonIndex, part: 'tail', fsview: filesystemView })\">\n"
   + "                    <template v-if=\"button.text\">{{ button.text }}</template>\n"
   + "                    <template v-else-if=\"button.icon\">\n"
-  + "                        <Icon :of=\"button.icon\" />\n"
+  + "                        <Icon :of=\"button.icon\" :size=\"getIconSize()\" />\n"
   + "                    </template>\n"
   + "                </div>\n"
   + "            </template>\n"
@@ -30470,10 +30863,11 @@ $moduler.toolkit.makeInterface([
     Validations: {
       $moduler.assert(["horizontal", "vertical"].includes(this.orientation), "Required property «orientation» to have a valid value");
     }
-    this.$locals = {
-      head: false,
-      tail: false,
-    };
+    Object.assign(this.$locals = {}, {
+      currentArea: this,
+      head: this.filesystemView.$locals.buttons[this.side].head,
+      tail: this.filesystemView.$locals.buttons[this.side].tail,
+    });
   },
   mounted() {
     this.refreshView();
@@ -30489,14 +30883,17 @@ $moduler.toolkit.makeInterface([
       this[target][action === "append" ? "push" : "unshift"](item);
       this.refreshView();
     },
-    async synchronizeButtons() {
+    async synchronizeButtons(withConditions = true) {
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemButtonsArea.methods.synchronizeButtons", arguments || []);;
       Object.assign(this.$locals, {
         head: this.filesystemView.$locals.buttons[this.side].head,
         tail: this.filesystemView.$locals.buttons[this.side].tail,
       });
-      this.$locals.headConditions = await Promise.all(this.$locals.head.map(button => button.condition(this.filesystemView)));
-      this.$locals.tailConditions = await Promise.all(this.$locals.tail.map(button => button.condition(this.filesystemView)));
+      if (withConditions) {
+        const syncEventContext = new this.$options.static.SyncEventContext(this);
+        this.$locals.headConditions = await Promise.all(this.$locals.head.map(button => button.condition(this.filesystemView, { syncEventContext, area: this, button })));
+        this.$locals.tailConditions = await Promise.all(this.$locals.tail.map(button => button.condition(this.filesystemView, { syncEventContext, area: this, button })));
+      }
     },
     async refreshView() {
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemButtonsArea.methods.refreshView", arguments || []);;
@@ -30515,51 +30912,107 @@ $moduler.toolkit.makeInterface([
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemButtonsArea.methods.toggleSelf", arguments || []);;
       return this.$el.classList.toggle("not_shown");
     },
+    findFirstButtonWhere(filter, parts = undefined) {
+      if (!parts) parts = ["head", "tail"];
+      Iterating_parts:
+      for (let indexPart = 0; indexPart < parts.length; indexPart++) {
+        const part = parts[indexPart];
+        const currentButtons = this.$locals[part];
+        Iterating_buttons_of_each_part:
+        for (let indexButton = 0; indexButton < currentButtons.length; indexButton++) {
+          const currentButton = currentButtons[indexButton];
+          const vueRef1 = this.$refs[`button_${part}_${indexButton}`];
+          if (typeof vueRef1 === "undefined") continue Iterating_buttons_of_each_part;
+          const currentElement = Array.isArray(vueRef1) ? vueRef1.at(-1) : vueRef1;
+          const result = filter(currentElement, {
+            part: part,
+            index: indexButton,
+            element: currentElement,
+            button: currentButton,
+            area: this,
+            fsview: this.filesystemView
+          });
+          if (result) return {
+            button: currentButton,
+            index: indexButton,
+            element: currentElement,
+          };
+        }
+      }
+      return null;
+    },
+    getIconSize() {
+      return (((this.side === "right") && Std.classes.Environmenter.browser.isMobileByInitialWidth) ? 18 : 18) + "px";
+    }
   },
   static: {
-    
+    SyncEventContext: class SyncEventContext {
+      constructor(area) {
+        this.area = area;
+        this.fsview = area.filesystemView;
+        this.cache = {};
+      }
+      isWhatever() {
+        return true;
+        // @DESCARTADO toolbox, pero queda de ejemplo para siguientes: (parte 1)
+        const cacheResult = this.cache.isToolboxSelected;
+        if (typeof cacheResult !== "undefined") return cacheResult;
+        const matched = this.area.findFirstButtonWhere((element, metadata) => {
+          return metadata.button.icon === "toolbox";
+        });
+        if(!matched) return false;
+        return this.cache.isToolboxSelected = matched.element.classList.contains("selected");
+      }
+    }
   }
 });
     Std.all.FilesystemView = Std.views.FilesystemView = Std.classes.ViewsRegistry.set("FilesystemView", {
   name: "FilesystemView",
-  template: "<div class=\"FilesystemView View\" v-if=\"$locals.fs && $locals.locationInfo\">\n"
-  + "    <LocationBar ref=\"locationBar\" :filesystem-view=\"this\" />\n"
-  + "    <FilesystemButtonsArea class=\"flex_1 area_top\" ref=\"top\" side=\"top\" orientation=\"horizontal\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
-  + "    <div class=\"flex_row height_100\">\n"
-  + "        <FilesystemButtonsArea class=\"flex_1 area_left not_shown\" ref=\"left\" side=\"left\" orientation=\"vertical\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
-  + "        <div class=\"flex_100 flex_column\">\n"
-  + "            <template v-if=\"$locals.locationInfo.isFile\">\n"
-  + "                <textarea class=\"flex_100 editor_textarea\" :value=\"$locals.locationInfo.content\" spellcheck=\"false\" ref=\"editor_textarea\"></textarea>\n"
-  + "            </template>\n"
-  + "            <div class=\"files_container\" v-else-if=\"$locals.locationInfo.isDirectory\">\n"
-  + "                <div class=\"files_table\" ref=\"files_table\">\n"
-  + "                    <div class=\"file_row\" v-on:click=\"goUp\" v-show=\"false && $locals.locationInfo\">\n"
-  + "                        <div class=\"file_column file_index\"><div class=\"file_column_content\">0</div></div>\n"
-  + "                        <div class=\"file_column file_icon\"><div class=\"file_column_content\">📄</div><!--Icon of=\"folder\" size=\"12px\" /--></div>\n"
-  + "                        <div class=\"file_column file_button_to_select\"><div class=\"file_column_content\"></div></div>\n"
-  + "                        <div class=\"file_column file_name\"><div class=\"file_column_content\">..</div></div>\n"
-  + "                        <div class=\"file_column file_last_modification\"><div class=\"file_column_content\"></div></div>\n"
-  + "                        <div class=\"file_column file_button_to_delete\"><div class=\"file_column_content\"></div></div>\n"
-  + "                    </div>\n"
-  + "                    <div class=\"file_row\" v-for=\"file, fileIndex in $locals.locationInfo.children\"\n"
-  + "                        v-bind:key=\"'fsnode_child_' + fileIndex\"\n"
-  + "                        v-on:click=\"() => setLocation(file.path)\">\n"
-  + "                        <div class=\"file_column file_index\"><div class=\"file_column_content\">{{ fileIndex + 1 }}</div></div>\n"
-  + "                        <div class=\"file_column file_icon\"><div class=\"file_column_content\">{{ file.type === \"file\" ? \"📄\" : \"📁\" }}<!--Icon :of=\"file.type === 'file' ? 'file' : 'folder'\" size=\"12px\" /--></div></div>\n"
-  + "                        <div class=\"file_column file_button_to_select\" v-on:click=\"(event) => toggleSelected(file.path, fileIndex+1, event)\">\n"
-  + "                            <div class=\"file_column_content\">\n"
-  + "                                <div class=\"files_table_button button_to_select\" :class=\"$locals.selected.includes(file.path) ? 'selected' : ''\"></div>\n"
-  + "                            </div>\n"
+  template: "<div class=\"FilesystemView View\" v-on:keypress.tab=\"onTabPressInTextEditor\">\n"
+  + "    <div class=\"box flex_row\" v-if=\"$locals.fs && $locals.locationInfo\">\n"
+  + "        <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_left\" ref=\"left\" side=\"left\" orientation=\"vertical\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
+  + "        <div class=\"flex_column filesystem_files_area height_100 flex_100\">\n"
+  + "            <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_top\" ref=\"top\" side=\"top\" orientation=\"horizontal\" :filesystem-view=\"this\">\n"
+  + "                <LocationBar ref=\"locationBar\" :filesystem-view=\"this\" />\n"
+  + "            </FilesystemButtonsArea>\n"
+  + "            <div class=\"filesystem_viewer flex_100 area_center\" ref=\"filesystem_viewer\">\n"
+  + "                <template v-if=\"$locals.locationInfo.isFile\">\n"
+  + "                    <textarea class=\"flex_100 editor_textarea\"\n"
+  + "                        :value=\"$locals.locationInfo.content\"\n"
+  + "                        spellcheck=\"false\"\n"
+  + "                        ref=\"editor_textarea\"\n"
+  + "                        v-on:input=\"saveDelayedly\"\n"
+  + "                        v-on:keydown.tab=\"addIndentationInEditor\"\n"
+  + "                        v-focus></textarea>\n"
+  + "                </template>\n"
+  + "                <div class=\"files_container\" v-else-if=\"$locals.locationInfo.isDirectory\">\n"
+  + "                    <div v-if=\"!$locals.locationInfo.children.length\" class=\"pad_4\">Nada todavía en: <span style=\"color: rgb(147, 147, 147)\">{{ $locals.location }}</span></div>\n"
+  + "                    <div class=\"files_table\" ref=\"files_table\" v-else>\n"
+  + "                        <!--div class=\"file_row unselectable_text go_up_row\" v-show=\"$locals.location !== null\"\n"
+  + "                            v-on:click=\"() => goUp()\">\n"
+  + "                            <div class=\"file_column file_icon\"><div class=\"file_column_content\">\n"
+  + "                                <div class=\"button normal select_file_button go_up_button\">⬆️</div>\n"
+  + "                            </div></div>\n"
+  + "                            <div class=\"file_column file_name\"><div class=\"file_column_content\">Subir</div></div>\n"
+  + "                            <div class=\"file_column file_last_modification\"><div class=\"file_column_content\"></div></div>\n"
+  + "                            <div class=\"file_column file_selectable\"><div class=\"file_column_content\"></div></div>\n"
+  + "                        </div-->\n"
+  + "                        <div class=\"file_row unselectable_text\" v-for=\"file, fileIndex in $locals.locationInfo.children\"\n"
+  + "                            :class=\"$locals.selected.includes(file) ? 'selected' : ''\"\n"
+  + "                            v-bind:key=\"'fsnode_child_' + file.path\"\n"
+  + "                            v-on:click=\"() => setLocation(file.path)\">\n"
+  + "                            <div class=\"file_column file_icon outline_none\" v-on:click=\"e => { e.stopPropagation(); toggleSelected(file, fileIndex + 0); }\"><div class=\"file_column_content\">\n"
+  + "                                <div class=\"button normal select_file_button\">{{ file.type === \"file\" ? \"📄\" : \"📁\" }}</div>\n"
+  + "                            </div></div>\n"
+  + "                            <div class=\"file_column file_name\"><div class=\"file_column_content\">{{ getFilenameFromPath(file.path) }}</div></div>\n"
+  + "                            <div class=\"file_column file_last_modification\"><div class=\"file_column_content\">{{ $std.classes.DateFormatter.toHumanLastModification(file.last_modification) }}</div></div>\n"
   + "                        </div>\n"
-  + "                        <div class=\"file_column file_name\"><div class=\"file_column_content\">{{ getFilenameFromPath(file.path) }}</div></div>\n"
-  + "                        <div class=\"file_column file_last_modification\"><div class=\"file_column_content\">{{ file.last_modification }}</div></div>\n"
-  + "                        <div class=\"file_column file_button_to_delete\" v-on:click=\"(event) => deleteNode(file.path, file.type, event)\"><div class=\"file_column_content\"><div class=\"files_table_button button_to_delete\" style=\"color:white;\"><Icon of=\"x\" size=\"25px\" /></div></div></div>\n"
   + "                    </div>\n"
   + "                </div>\n"
   + "            </div>\n"
-  + "            <FilesystemButtonsArea class=\"flex_1 area_bottom\" ref=\"bottom\" side=\"bottom\" orientation=\"horizontal\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
+  + "            <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_bottom\" ref=\"bottom\" side=\"bottom\" orientation=\"horizontal\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
   + "        </div>\n"
-  + "        <FilesystemButtonsArea class=\"flex_1 area_right not_shown\" ref=\"right\" side=\"right\" orientation=\"vertical\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
+  + "        <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_right\" ref=\"right\" side=\"right\" orientation=\"vertical\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
   + "    </div>\n"
   + "</div>\n",
   props: {
@@ -30570,7 +31023,15 @@ $moduler.toolkit.makeInterface([
     driver: {
       type: Object,
       default: () => null,
-    }
+    },
+    dynamicView: {
+      type: Object,
+      default: () => null,
+    },
+    openedBy: {
+      type: String,
+      default: () => null,
+    },
   },
   created() {
     Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.created", arguments || []);;
@@ -30578,73 +31039,108 @@ $moduler.toolkit.makeInterface([
       mode: "explorer", // also: "file selector", "files selector", "directory selector",
       location: false, // 
       selected: [],
+      dynamicView: this.dynamicView,
+      dialog: this.dynamicView?.$attrs.dialog,
+      delayedSaveTimeout: -1,
+      delayedSaveMilliseconds: 1200,
+      copied: {
+        files: [],
+        isCut: false,
+      },
       buttons: {
         top: {
           head: [
-            /* @commented {
-  condition: function (fsview) {
-    return true;
-  },
-  icon: "square-chevron-left", // otros posibles: "panel-left",
-  class: "selected",
-  click: ({ event }) => {
-    event.currentTarget.classList[this.toggleSidePanel("left") ? "remove" : "add"]("selected");
-  },
-} */
-            {
-  condition: function (fsview) {
-    return fsview.$locals.location !== null;
-  },
-  icon: "corner-left-up",
-  click: () => this.goUp(),
-},
+            /* @commented $.compiler.inject.source("./DefaultButtons/TogglePanelLeft.js"), */
+            
           ],
           tail: [
-            {
-  condition: function (fsview) {
-    return fsview.$locals.locationInfo.isFile;
-  },
-  icon: "save",
-  click: async () => {
-    await this.$locals.fs.writeFile(this.$locals.location, this.$refs.editor_textarea.value);
-    this.goUp();
-  },
-},
-            {
-  condition: function (fsview) {
-    return true;
-  },
-  icon: "wrench", // otros posibles: "panel-left",
-  class: "selected",
-  click: ({ event }) => {
-    const isShowingNow = this.$refs.right.$el.classList.contains("not_shown");
-    event.currentTarget.classList[isShowingNow ? "add" : "remove"]("selected");
-    const fsv = Std.classes.Domer.findFirstParentWhere(it => it.matches(".FilesystemView.View"), event.currentTarget).__vue__;
-    fsv.toggleSidePanels(isShowingNow);
-  },
-},
-            /* @commented {
-  condition: function (fsview) {
-    return true;
-  },
-  icon: "square-chevron-right", // otros posibles: "panel-right",
-  class: "selected",
-  click: ({ event }) => {
-    event.currentTarget.classList[this.toggleSidePanel("right") ? "remove" : "add"]("selected");
-  },
-} */
+            /* @commented $.compiler.inject.source("./DefaultButtons/SaveFile.js"), */
+            /* @commented $.compiler.inject.source("./DefaultButtons/ToggleSidebars.js"), */
+            /* @commented $.compiler.inject.source("./DefaultButtons/TogglePanelRight.js"), */
           ],
         },
         left: {
           head: [
-            
+            {
+  condition: function (fsview, { syncEventContext }) {
+    return true;
+  },
+  icon: "lightbulb",
+  class: "dark_mode_toggle_button",
+  click: ({ fsview, event, area }) => {
+    Std.objects.GlobalApplication.toggleDarkMode();
+  },
+},
+            {
+  condition: function (fsview, { syncEventContext }) {
+    return fsview.$locals.locationInfo.isFile;
+  },
+  icon: "a-large-small",
+  click: ({ fsview, event, area }) => {
+    const element = event.currentTarget;
+    const rect = element.getBoundingClientRect();
+    const isMinus = event.clientX >= rect.left + rect.width / 2;
+    const editorStyle = fsview.$refs.editor_textarea.style;
+    const currentSize = editorStyle.fontSize || "10px";
+    console.log(currentSize);
+    const isParseable = (/^[0-9]+px$/g).test(currentSize);
+    if(!isParseable) {
+      editorStyle.fontSize = "10px";
+    } else {
+      const size = parseInt(currentSize.replace("px", ""));
+      editorStyle.fontSize = `${size+(isMinus ? -1 : 1)}px`;
+    }
+  },
+},
+            {
+  condition: function (fsview, { syncEventContext }) {
+    return fsview.$locals.locationInfo.isFile;
+  },
+  icon: "type",
+  click: ({ fsview, event, area }) => {
+    const editorStyle = fsview.$refs.editor_textarea.style;
+    const currentFont = editorStyle.fontFamily || "monospace";
+    if(currentFont === "monospace") {
+      editorStyle.fontFamily = "Arial";
+    } else {
+      editorStyle.fontFamily = "monospace";
+    }
+  },
+},
+            {
+  condition: function (fsview, { syncEventContext }) {
+    return fsview.$locals.locationInfo.isFile;
+  },
+  icon: "text-wrap",
+  click: ({ fsview, event, area }) => {
+    const editorStyle = fsview.$refs.editor_textarea.style;
+    const currentFont = editorStyle.whiteSpace || "nowrap";
+    if(currentFont === "nowrap") {
+      editorStyle.whiteSpace = "normal";
+    } else {
+      editorStyle.whiteSpace = "nowrap";
+    }
+  },
+},
           ],
           tail: [],
         },
         right: {
           head: [
+            // @DESCARTADO toolbox, pero queda de ejemplo para siguientes: (parte 2)
+            // $.compiler.inject.source("./DefaultButtons/CommonTools.js"),
+            // Solo directorio:
             {
   condition: function (fsview) {
+    return true; // fsview.$locals.location !== null;
+    return fsview.$locals.locationInfo.isFile;
+  },
+  icon: "corner-left-up",
+  click: () => this.goUp(),
+},
+            
+            {
+  condition: function (fsview, { syncEventContext }) {
     return fsview.$locals.locationInfo.isDirectory;
   },
   icon: "file-plus-corner",
@@ -30652,17 +31148,17 @@ $moduler.toolkit.makeInterface([
     const filename = await Std.classes.Dialogs.findByElement(this.$el).answerSubdialog({
       title: "Nuevo fichero",
       template: `<div class="pad_2">
-                  <div>Nombre del nuevo fichero:</div>
-                  <input
-                    type="text"
-                    v-model="name"
-                    v-focus
-                    v-on:keydown.enter="() => $std.views.DialogView.static.findDialogFrom($el).accept(name)"
-                    v-on:keydown.esc="() => $std.views.DialogView.static.findDialogFrom($el).close()"
-                  />
-                  <div>Recuerda que estás en el directorio:</div>
-                  <input type="text" :value="currentDir" disabled="true" />
-                </div>`,
+          <div>Nombre del nuevo fichero:</div>
+          <input
+            type="text"
+            v-model="name"
+            v-focus
+            v-on:keydown.enter="() => $std.views.DialogView.static.findDialogFrom($el).accept(name)"
+            v-on:keydown.esc="() => $std.views.DialogView.static.findDialogFrom($el).close()"
+          />
+          <div class="pad_top_4">Recuerda que estás en el directorio:</div>
+          <input class="border_none" type="text" :value="currentDir" disabled="true" />
+        </div>`,
       data: {
         name: "",
         currentDir: this.$locals.location || "/",
@@ -30678,7 +31174,7 @@ $moduler.toolkit.makeInterface([
   },
 },
             {
-  condition: function (fsview) {
+  condition: function (fsview, { syncEventContext }) {
     return fsview.$locals.locationInfo.isDirectory;
   },
   icon: "folder-plus",
@@ -30686,20 +31182,20 @@ $moduler.toolkit.makeInterface([
     const filename = await Std.classes.Dialogs.findByElement(this.$el).answerSubdialog({
       title: "Nueva carpeta",
       template: `<div class="pad_2">
-                  <div>Nombre del nueva carpeta:</div>
-                  <input
-                    type="text"
-                    v-model="name"
-                    v-focus
-                    v-on:keydown.enter="() => $std.views.DialogView.static.findDialogFrom($el).accept(name)"
-                    v-on:keydown.esc="() => $std.views.DialogView.static.findDialogFrom($el).close()"
-                  />
-                  <div>Recuerda que estás en el directorio:</div>
-                  <input type="text" :value="currentDir" disabled="true" />
-                </div>`,
+          <div>Nombre de la nueva carpeta:</div>
+          <input
+            type="text"
+            v-model="name"
+            v-focus
+            v-on:keydown.enter="() => $std.views.DialogView.static.findDialogFrom($el).accept(name)"
+            v-on:keydown.esc="() => $std.views.DialogView.static.findDialogFrom($el).close()"
+          />
+          <div class="pad_top_4">Recuerda que estás en el directorio:</div>
+          <input class="border_none" type="text" :value="currentDir" disabled="true" />
+        </div>`,
       data: {
         name: "",
-        currentDir: this.$locals.location || "/",
+        currentDir: this.$locals.location || "(root)",
       },
       layout: "scrollable",
       size: "medium-small",
@@ -30711,11 +31207,303 @@ $moduler.toolkit.makeInterface([
     await this.resetLocation();
   },
 },
+            {
+  condition: function (fsview, { syncEventContext }) {
+    return fsview.$locals.locationInfo.isDirectory && fsview.$locals.copied.files.length;
+  },
+  icon: "clipboard-paste",
+  class: "background_blue_flat_1",
+  click: async ({ fsview, event, area }) => {
+    const currentDir = fsview.$locals.location;
+    const isCut = fsview.$locals.copied.isCut;
+    Copiar_o_mover_seleccion: {
+      const copiedFiles = fsview.$locals.copied.files;
+      const actionString = isCut ? "move" : "copy";
+      Iterating_files:
+      for(let index=0; index<copiedFiles.length; index++) {
+        const fileRow = copiedFiles[index];
+        const file = fileRow.path;
+        if(!fileRow) {
+          console.log(`[*] Missing file or directory will not do «${actionString}» and «paste»: ${file}`);
+          continue Iterating_files;
+        }
+        if(currentDir === file) {
+          console.log(`[*] Same directory will not do «${actionString}» and «paste»: ${file}`);
+          continue Iterating_files;
+        }
+        const fileType = fileRow.type;
+        const objectString = fileType === "file" ? "File" : "Directory";
+        const methodName = `${actionString}${objectString}`;
+        const filename = file.split("/").at(-1);
+        const outputCopy = currentDir ? $moduler._joinPaths([currentDir, filename]) : filename;
+        if(file === outputCopy) {
+          console.log(`[*] Same file will not do «${actionString}» and «paste»: ${file}`);
+          continue Iterating_files;
+        }
+        await fsview.$locals.fs[methodName](file, outputCopy);
+      }
+    }
+    fsview.$locals.copied.files = [];
+    fsview.$locals.copied.isCut = false;
+    // fsview.clearSelectedRows();
+    // area.refreshView();
+    fsview.resetLocation();
+  },
+},
+
+            {
+  condition: function (fsview, { syncEventContext }) {
+    return fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length;
+  },
+  icon: "copy",
+  click: ({ fsview, event, area }) => {
+    fsview.$locals.copied.files = [].concat(fsview.$locals.selected);
+    fsview.$locals.copied.isCut = false;
+    Std.objects.GlobalToastPort.log((fsview.$locals.copied.files.length === 1 ? "Copiado 1 fichero" : `Copiados ${fsview.$locals.copied.files.length} ficheros`));
+    fsview.clearSelectedRows();
+    // @Cuidado: innecesario refrescar todo el fsview
+    fsview.refreshView();
+  },
+},
+            {
+  condition: function (fsview, { syncEventContext }) {
+    return fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length;
+  },
+  icon: "scissors",
+  click: ({ fsview, event, area }) => {
+    fsview.$locals.copied.files = [].concat(fsview.$locals.selected);
+    fsview.$locals.copied.isCut = true;
+    Std.objects.GlobalToastPort.log((fsview.$locals.copied.files.length === 1 ? "Cortado 1 fichero" : `Cortados ${fsview.$locals.copied.files.length} ficheros`));
+    fsview.clearSelectedRows();
+    // @Cuidado: innecesario refrescar todo el fsview
+    fsview.refreshView();
+  },
+},
+            {
+  condition: function (fsview, { syncEventContext }) {
+    return fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length;
+  },
+  class: "background_red_flat_1",
+  icon: "trash",
+  click: async ({ fsview, event, area }) => {
+    const selection = [].concat(fsview.$locals.selected);
+    const fsdialog = fsview.$locals.dynamicView.$attrs.dialog;
+    const subdialog = await fsdialog.openSubdialog({
+      title: "Eliminar ficheros y directorios",
+      template: `<div class="pad_4">
+        <div>¿Estás seguro de eliminar los siguientes {{ selection.length }} ficheros o directorios?</div>
+        <ol>
+          <li v-for="file, fileIndex in selection" v-bind:key="'nodo_' + fileIndex">
+            {{ file.type === 'file' ? '📄' : '📂' }} {{ file.path }}
+          </li>
+        </ol>
+      </div>`,
+      data: { selection, accept:1, cancel:0 },
+      size: "medium-small",
+      layout: "centered",
+      buttons: [{
+        click: function(event, dialog) {
+          dialog.accept(1);
+        },
+        text: "Sí, eliminar",
+        classes: "background_red_flat_1",
+      }, {
+        click: function(event, dialog) {
+          dialog.close();
+        },
+        text: "Cancelar",
+      }],
+    });
+    const confirmation = await subdialog.promise;
+    if(confirmation === 1) {
+      const deletePromises = [];
+      Eliminar_seleccion: {
+        for(let index=0; index<selection.length; index++) {
+          const { path: filepath, type: filetype } = selection[index];
+          const action = filetype === "file" ? "deleteFile" : "deleteDirectory";
+          const promise = fsview.$locals.fs[action](filepath);
+          deletePromises.push(promise);
+        }
+        await Promise.all(deletePromises);
+      }
+    }
+    fsview.clearSelectedRows();
+    fsview.resetLocation()
+  },
+},
+            {
+  condition: function (fsview, { syncEventContext }) {
+    return fsview.$locals.locationInfo.isDirectory && (fsview.$locals.selected.length === 1);
+  },
+  icon: "text-cursor",
+  click: async ({ fsview }) => {
+    const selection = [].concat(fsview.$locals.selected);
+    const fileObject = selection[0];
+    const fileOrigin = fileObject.path;
+    const fileParts = fileOrigin.split("/");
+    const fsdialog = fsview.$locals.dynamicView.$attrs.dialog;
+    const methodName = fileObject.type === "file" ? "moveFile" : "moveDirectory";
+    const idiomaType = fileObject.type === 'file' ? 'fichero' : 'directorio';
+    const subdialog = await fsdialog.openSubdialog({
+      title: `Renombrar ${ idiomaType }`,
+      template: `<div class="pad_4">
+        <div>Nuevo nombre para el ${ idiomaType }: </div>
+        <input v-model="currentName" v-focus ref="control" v-on:keypress.enter="() => $std.views.DialogView.static.findDialogFrom($el).accept(currentName)" />
+        <div class="pad_top_4">Recuerda que hablamos de:</div>
+        <input class="border_none" disabled="true" :value="currentFile" />
+      </div>`,
+      data: { selection, currentName: fileParts.at(-1), cancel:0, currentFile: fileOrigin },
+      mounted() {
+        const c = this.$refs.control;
+        c.selectionStart = 0;
+        c.selectionEnd = -1;
+      },
+      size: "medium-small",
+      layout: "scrollable",
+      buttons: "Renombrar=currentName|Cancelar=cancel",
+    });
+    const newName = await subdialog.promise;
+    if(!newName) return;
+    Renombrar_fichero: {
+      const fileDir = fileParts.splice(0, fileParts.length-1).join("/");
+      const fileDestination = fileDir ? $moduler._joinPaths([fileDir, newName]) : newName;
+      await fsview.$locals.fs[methodName](fileOrigin, fileDestination);
+      await fsview.resetLocation();
+    }
+  },
+},
+            // Solo fichero:
+            // @commented: $.compiler.inject.source("./DefaultButtons/SaveFileAndReturn.js"),
+            // @commented: $.compiler.inject.source("./DefaultButtons/SaveFile.js"),
+            {
+  condition: function (fsview) {
+    if(fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".js")) return true;
+    if(fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length === 1 && fsview.$locals.selected[0].path.endsWith(".js")) return true;
+    return false;
+  },
+  class: "background_green_flat_1",
+  icon: "play",
+  click: async ({ fsview }) => {
+    const isActionByFile = fsview.$locals.locationInfo.isFile;
+    const source = isActionByFile ? fsview.$refs.editor_textarea?.value : await fsview.$locals.fs.readFile(fsview.$locals.selected[0].path);
+    let wrapper = "";
+    wrapper += `const module = {exports:undefined};\n`;
+    wrapper += `${source}`;
+    window.eval(wrapper);
+  },
+},
+            {
+  condition: function (fsview) {
+    const { location: file, locationInfo, selected } = fsview.$locals;
+    return (locationInfo.isFile && file.endsWith(".md")) || (locationInfo.isDirectory) && (selected.length === 1) && selected[0].path.endsWith(".md");
+  },
+  icon: "rainbow",
+  class: "",
+  click: async ({ fsview, event }) => {
+    await Std.classes.ModuleLoader.load("Marked");
+    const { locationInfo } = fsview.$locals;
+    const source = locationInfo.isDirectory ? await fsview.$locals.fs.readFile(fsview.$locals.selected[0].path) : fsview.$refs.editor_textarea.value;
+    const htmlOutput = await marked.parse(source);
+    Std.classes.Dialogs.findByElement(event.target).openSubdialog({
+      title: "Visualizado de código markdown",
+      template: `<div class="pad_horizontal_4">${htmlOutput}</div>`,
+      cssClasses: "visualizer_dialog",
+      data: {},
+      size: "maximized",
+    });
+  },
+},
+            {
+  condition: function (fsview) {
+    return fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".md");
+  },
+  icon: "telescope",
+  class: "",
+  click: async ({ fsview, event }) => {
+    await Std.classes.SyntaxHighlighter.load();
+    const highlightedCode = await Std.classes.SyntaxHighlighter.highlightByText(fsview.$refs.editor_textarea.value, "md", {
+      block: true,
+      showLineNumbers: true,
+    });
+    Std.classes.Dialogs.findByElement(event.target).openSubdialog({
+      title: "Visualizado de código markdown",
+      template: `<div><pre class="shj-lang-md">${ highlightedCode }</pre></div>`,
+      cssClasses: "visualizer_dialog",
+      data: { highlightedCode },
+      size: "maximized",
+    });
+  },
+},
+            {
+  condition: function (fsview) {
+    return fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".html");
+  },
+  icon: "telescope",
+  class: "",
+  click: async ({ fsview, event }) => {
+    await Std.classes.SyntaxHighlighter.load();
+    const highlightedCode = await Std.classes.SyntaxHighlighter.highlightByText(fsview.$refs.editor_textarea.value, "html", {
+      block: true,
+      showLineNumbers: true,
+    });
+    Std.classes.Dialogs.findByElement(event.target).openSubdialog({
+      title: "Visualizado de código html",
+      template: `<div><pre class="shj-lang-html">${ highlightedCode }</pre></div>`,
+      cssClasses: "visualizer_dialog",
+      data: { highlightedCode },
+      size: "maximized",
+    });
+  },
+},
+            {
+  condition: function (fsview) {
+    return fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".js");
+  },
+  icon: "telescope",
+  class: "",
+  click: async ({ fsview, event }) => {
+    await Std.classes.SyntaxHighlighter.load();
+    const highlightedCode = await Std.classes.SyntaxHighlighter.highlightByText(fsview.$refs.editor_textarea.value, "js", {
+      block: true,
+      showLineNumbers: true,
+    });
+    Std.classes.Dialogs.findByElement(event.target).openSubdialog({
+      title: "Visualizado de código js",
+      template: `<div><pre class="shj-lang-js">${ highlightedCode }</pre></div>`,
+      cssClasses: "visualizer_dialog",
+      data: { highlightedCode },
+      size: "maximized",
+    });
+  },
+},
+            {
+  condition: function (fsview) {
+    return fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".css");
+  },
+  icon: "telescope",
+  class: "",
+  click: async ({ fsview, event }) => {
+    await Std.classes.SyntaxHighlighter.load();
+    const highlightedCode = await Std.classes.SyntaxHighlighter.highlightByText(fsview.$refs.editor_textarea.value, "css", {
+      block: true,
+      showLineNumbers: true,
+    });
+    Std.classes.Dialogs.findByElement(event.target).openSubdialog({
+      title: "Visualizado de código css",
+      template: `<div><pre class="shj-lang-css">${ highlightedCode }</pre></div>`,
+      cssClasses: "visualizer_dialog",
+      data: { highlightedCode },
+      size: "maximized",
+    });
+  },
+},
           ],
           tail: [],
         },
         bottom: {
-          head: [],
+          head: [
+            
+          ],
           tail: [],
         },
       },
@@ -30725,9 +31513,14 @@ $moduler.toolkit.makeInterface([
     } else {
       Std.classes.IdbFilesystem.onGloballyMounted.then(idbfs => {
         this.$locals.fs = idbfs;
-        this.setLocation(null);
+        this.setLocation(this.openedBy);
         return idbfs;
       });
+    }
+  },
+  mounted() {
+    Export_as_last_view: {
+      Std.classes.IdbFilesystem.lastView = this;
     }
   },
   methods: {
@@ -30735,6 +31528,10 @@ $moduler.toolkit.makeInterface([
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.refreshView", arguments || []);;
       this.$forceUpdate(true);
       this.$refs.locationBar?.refreshView();
+      this.refreshSidePanels();
+    },
+    refreshSidePanels() {
+      Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.refreshSidePanels", arguments || []);;
       this.$refs.top?.refreshView();
       this.$refs.bottom?.refreshView();
       this.$refs.left?.refreshView();
@@ -30744,16 +31541,65 @@ $moduler.toolkit.makeInterface([
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.resetLocation", arguments || []);;
       return this.setLocation(this.$locals.location);
     },
+    addIndentationInEditor(event) {
+      event.preventDefault();
+      Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.addIndentationInEditor", arguments || []);;
+      const tabChar = "  ";
+      const l = tabChar.length;
+      const t = this.$refs.editor_textarea;
+      const v = t.value;
+      const s = t.selectionStart;
+      const e = t.selectionEnd;
+      const p = s + l;
+      t.value = v.substr(0,s) + tabChar + v.substr(e);
+      t.selectionStart = p;
+      t.selectionEnd = p;
+    },
+    async saveFile(failSilently = false) {
+      const editor = this.$refs.editor_textarea;
+      const file = this.$locals.location;
+      if(!editor) {
+        if(!failSilently) {
+          const error = new Error("No se encontró el editor");
+          Std.objects.GlobalToastPort.log(`❌ 💾 ${file}\n\n${error.name}: ${error.message}`);
+        }
+        return -1;
+      }
+      Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.saveFile", arguments || []);;
+      clearTimeout(this.$locals.delayedSaveTimeout);
+      await this.$locals.fs.writeFile(this.$locals.location, editor.value);
+      Std.objects.GlobalToastPort.log(`💾 ${file}`);
+      return true;
+    },
+    saveDelayedly() {
+      clearTimeout(this.$locals.delayedSaveTimeout);
+      const editorClassList = this.$refs.editor_textarea?.classList;
+      editorClassList.add("saving");
+      this.$locals.delayedSaveTimeout = setTimeout(async () => {
+        Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.saveDelayedly", arguments || []);;
+        await this.saveFile(true);
+        editorClassList.remove("saving");
+      }, this.$locals.delayedSaveMilliseconds);
+    },
+    onTabPressInTextEditor(event) {
+      Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.onTabPressInTextEditor", arguments || []);;
+      if(event.target.tagName === 'TEXTAREA' && event.target === this.$refs.editor_textarea) {
+        if (event.key === "Tab") {
+          event.preventDefault();
+          event.target.setRangeText("\t", event.target.selectionStart, event.target.selectionEnd, "end");
+        }
+      }
+    },
     getFilenameFromPath(filepath) {
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.getFilenameFromPath", arguments || []);;
       return filepath.split("/").pop();
     },
-    toggleSelected(fullpath, index = -1, event) {
+    toggleSelected(fileObject, index = -1, event) {
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.toggleSelected", arguments || []);;
       if(event) event.stopPropagation();
-      const pos = this.$locals.selected.indexOf(fullpath);
+      const pos = this.$locals.selected.indexOf(fileObject);
       if(pos === -1) {
-        this.$locals.selected.push(fullpath);
+        this.$locals.selected.push(fileObject);
       } else {
         this.$locals.selected.splice(pos, 1);
       }
@@ -30761,6 +31607,7 @@ $moduler.toolkit.makeInterface([
         this.refreshView();
       } else {
         this.synchronizeFilesTableButton(index);
+        this.refreshSidePanels();
       }
     },
     toggleSidePanel(side) {
@@ -30799,8 +31646,39 @@ $moduler.toolkit.makeInterface([
     },
     goUp() {
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.goUp", arguments || []);;
-      const upperDir = this.$locals.location ? $moduler._joinPaths([this.$locals.location, ".."]) : null;
+      if(this.$locals.locationInfo.isFile) {
+        clearTimeout(this.$locals.delayedSaveTimeout);
+        this.saveFile();
+      }
+      const currentLocation = this.$locals.location;
+      const upperDir = currentLocation ? $moduler._joinPaths([currentLocation, ".."]) : null;
       return this.setLocation(upperDir);
+    },
+    findFirstButtonWhere(filter, sides = undefined, parts = undefined) {
+      if(!sides) sides = ["top","bottom","left","right"];
+      for(let indexSide=0; indexSide<sides.length; indexSide++) {
+        const side = sides[indexSide];
+        const match = this.$refs[side].findFirstButtonWhere(filter, parts);
+        if(match) return match;
+      }
+      return null;
+    },
+    toggleCommonTools(toState = undefined, elementShortcut = undefined) {
+      Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.toggleCommonTools", arguments || []);;
+      if(!(elementShortcut instanceof HTMLElement)) {
+        $moduler.assert(typeof elementShortcut === "undefined", "Parameter «elementShortcut» must be instance of HTMLElement or undefined on «FilesystemView.methods.toggleCommonTools»");
+        elementShortcut = this.$el.querySelector("toolbox_button");
+      }
+      if(typeof toState !== "boolean") {
+        $moduler.assert(typeof toState === "undefined", "Parameter «toState» must be boolean or undefined on «FilesystemView.methods.toggleCommonTools»");
+        toState = !elementShortcut.classList.contains("selected");
+      }
+      Change_button: {
+        elementShortcut.classList[toState ? "add" : "remove"]("selected");
+      }
+      Refresh_views: {
+        this.$refs.right.refreshView();
+      }
     },
     appendLocation(fragment) {
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.appendLocation", arguments || []);;
@@ -30812,7 +31690,6 @@ $moduler.toolkit.makeInterface([
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.setLocation", arguments || []);;
       let isFile, isDirectory, children, content;
       const newLocation = newLocationBrute || null;
-      const previousLocation = this.$locals.location;
       children = await this.$locals.fs.try.readDirectory(newLocation, true);
       if(Array.isArray(children)) {
         isDirectory = true;
@@ -30848,19 +31725,22 @@ $moduler.toolkit.makeInterface([
           content,
         }
       });
-      Se_pierden_los_selected_si_es_diff: {
-        if(previousLocation !== newLocation) {
-          this.$locals.selected = [];
-        }
+      Se_pierden_los_selected_siempre: {
+        this.$locals.selected = [];
       }
       return await this.refreshView();
     },
     synchronizeFilesTableButton(index) {
-      this.$refs.files_table.children[index].querySelector(".files_table_button.button_to_select").classList.toggle("selected");
+      this.$refs.files_table.children[index].classList.toggle("selected");
     },
     synchronizeLocationBarText() {
       this.$refs.locationBar?.refreshView();
-    }
+    },
+    clearSelectedRows() {
+      this.$locals.selected = [];
+      [...this.$el.querySelectorAll(".file_row.selected")].forEach(el => el.classList.remove("selected"));
+    },
+
   },
   static: {
     
@@ -30868,10 +31748,8 @@ $moduler.toolkit.makeInterface([
 });
     Std.all.LocationBar = Std.views.LocationBar = Std.classes.ViewsRegistry.set("LocationBar", {
   name: "LocationBar",
-  template: "<div class=\"LocationBar View pad_2 pad_bottom_0\">\n"
-  + "    <div class=\"flex_row\" style=\"gap: 2px;\">\n"
-  + "        <input class=\"flex_100 border_radius_0\" disabled=\"true\" spellcheck=\"false\" type=\"text\" :value=\"$locals.path\" />\n"
-  + "    </div>\n"
+  template: "<div class=\"LocationBar View\">\n"
+  + "    <input class=\"flex_100 border_radius_0\" disabled=\"true\" spellcheck=\"false\" type=\"text\" :value=\"$locals.path\" />\n"
   + "</div>\n",
   props: {
     filesystemView: {
@@ -31361,7 +32239,7 @@ $moduler.toolkit.makeInterface([
 };
     Std.all.DialogView = Std.views.DialogView = Std.classes.ViewsRegistry.set("DialogView", {
   name: "DialogView",
-  template: "<div class=\"DialogView View\" v-on:pointerdown=\"focusMe\">\n"
+  template: "<div class=\"DialogView View\" v-on:pointerdown=\"focusMe\" :class=\"thread.cssClasses ? thread.cssClasses : ''\">\n"
   + "    <div class=\"flex_column flex_100\">\n"
   + "        <div class=\"flex_0 flex_row\">\n"
   + "            <div class=\"flex_0\">\n"
@@ -31407,16 +32285,23 @@ $moduler.toolkit.makeInterface([
   + "                        </div>\n"
   + "                        <div class=\"dialog_topbar_buttons\">\n"
   + "                            <div v-if=\"thread.parent !== $window.Std.objects.GlobalThread\"  class=\"dialog_topbar_button button flexible unbordered light focus_parent_button\" v-on:click=\"focusParent\"><Icon of=\"move-up-left\" size=\"12px\" ref=\"focus_parent_button\" /></div>\n"
-  + "                            <div class=\"dialog_topbar_button button flexible unbordered light minimize_button\" v-on:click=\"minimize\"><Icon of=\"minus\" size=\"12px\" ref=\"minimize_button\" /></div>\n"
-  + "                            <div class=\"dialog_topbar_button button flexible unbordered light maximize_button\" v-on:click=\"toggleMaximize\"><Icon of=\"maximize-2\" size=\"12px\" ref=\"maximize_button\" /></div>\n"
-  + "                            <div class=\"dialog_topbar_button button flexible unbordered light exit_button\" v-on:click=\"close\"><Icon of=\"x\" size=\"12px\" ref=\"exit_button\" /></div>\n"
+  + "                            <div class=\"dialog_topbar_button button flexible unbordered light minimize_button\" v-on:click=\"minimize\">\n"
+  + "                                <Icon of=\"minus\" size=\"12px\" ref=\"minimize_button\" />\n"
+  + "                            </div>\n"
+  + "                            <div class=\"dialog_topbar_button button flexible unbordered light maximize_button\" v-on:click=\"toggleMaximize\">\n"
+  + "                                <Icon of=\"maximize-2\" size=\"12px\" ref=\"maximize_button\" />\n"
+  + "                            </div>\n"
+  + "                            <div class=\"dialog_topbar_button button flexible unbordered light exit_button\" v-on:click=\"close\">\n"
+  + "                                <Icon of=\"x\" size=\"12px\" ref=\"exit_button\" />\n"
+  + "                            </div>\n"
   + "                        </div>\n"
   + "                    </div>\n"
   + "                </div>\n"
-  + "                <div class=\"dialog_body\" :class=\"getDialogBodyContainerClasses()\">\n"
-  + "                    <div class=\"height_100\">\n"
-  + "                        <DynamicView :view=\"thread\" :args=\"{dialog:this}\" ref=\"body\" />\n"
-  + "                    </div>\n"
+  + "                <div class=\"dialog_body\" :class=\"getDialogBodyContainerClasses()\" ref=\"body\">\n"
+  + "                    <DynamicView :view=\"thread\" :args=\"{dialog:this}\" ref=\"content\" />\n"
+  + "                    <!--div class=\"height_100\">\n"
+  + "                        <DynamicView :view=\"thread\" :args=\"{dialog:this}\" ref=\"content\" />\n"
+  + "                    </div-->\n"
   + "                </div>\n"
   + "                <div class=\"dialog_footer\">\n"
   + "                    <div class=\"dialog_buttons\" v-if=\"thread.buttons?.length\">\n"
@@ -31532,7 +32417,7 @@ $moduler.toolkit.makeInterface([
     },
     getContent() {
       Std.all.Tracer?.globalInstance.log("Std.views.DialogView.methods.getBody", arguments || []);;
-      return this.$refs.body.getContent();
+      return this.$refs.content.getContent();
     },
     startDrag(event) {
       if (event.button !== 0) return;
@@ -31714,26 +32599,22 @@ $moduler.toolkit.makeInterface([
     },
     getFocusFallback() {
       Std.all.Tracer?.globalInstance.log("Std.views.DialogView.methods.getFocusFallback", arguments || []);;
-      console.log("getFocusFallback debugging:");
       if(this.thread.parent === Std.objects.GlobalThread) {
-        console.log("returns by 1");
         return { commit: Std.functions.noop, };
       }
       const parentThread = this.thread.parent;
       const matches = Std.classes.Dialogs.find(it => it.thread === parentThread);
       if(!matches?.length) {
-        console.log("returns by 2");
         return { commit: Std.functions.noop, };
       }
       const [parentDialog] = matches;
-      console.log("ok 3");
       return { commit: () => parentDialog.focusMe() };
     },
-    accept(...args) {
+    accept(value) {
       Std.all.Tracer?.globalInstance.log("Std.views.DialogView.methods.accept", arguments || []);;
       const focusFallback = this.getFocusFallback();
       this.thread.close();
-      this.$locals.resolvable.resolve(args.length !== 0 ? args[0] : true);
+      this.$locals.resolvable.resolve(typeof value !== "undefined" ? value : true);
       focusFallback.commit();
       // @DONT: this.refreshPort();
     },
@@ -31742,7 +32623,6 @@ $moduler.toolkit.makeInterface([
       const focusFallback = this.getFocusFallback();
       this.thread.close();
       this.$locals.resolvable.resolve(null);
-      console.log()
       focusFallback.commit();
       // @DONT: this.refreshPort();
     },
@@ -31977,12 +32857,14 @@ $moduler.toolkit.makeInterface([
   + "        <template v-if=\"level\" v-for=\"it in new Array(level)\">\n"
   + "            <div class=\"flex_0 nowrap\" style=\"min-width: 8px;\" v-bind:key=\"it\"></div>\n"
   + "        </template>\n"
-  + "        <div class=\"button normal flex_100 flex_justify_start unfocusable\" v-on:click=\"goToDialog\">\n"
+  + "        <div class=\"button normal open_dialog_button flex_100 flex_justify_start unfocusable\" v-on:click=\"goToDialog\">\n"
   + "            <span ref=\"boundariesSignal\">{{ port.getDialogFromThread(thread)?.$locals.isMinimized ? \"🔹\" : \"🔷\"}}</span>\n"
   + "            <span>{{ thread.title || thread.threadId }}</span>\n"
   + "        </div>\n"
   + "        <div class=\"flex_1\">\n"
-  + "            <div class=\"button square unfocusable\" v-on:click=\"closeDialog\"> ✖️ </div>\n"
+  + "            <div class=\"button normal close_dialog_button unfocusable background_red_flat_1\" v-on:click=\"closeDialog\">\n"
+  + "                <Icon of=\"x\" size=\"22px\" />\n"
+  + "            </div>\n"
   + "        </div>\n"
   + "    </div>\n"
   + "</div>\n",
@@ -32435,7 +33317,6 @@ $moduler.toolkit.makeInterface([
   }
 
   Wave_17_Forms_and_types: {
-    
     Std.all.TypesFormAndOperation = Std.views.TypesFormAndOperation = Std.classes.ViewsRegistry.set("TypesFormAndOperation", {
   name: "TypesFormAndOperation",
   props: {},
@@ -32744,210 +33625,7 @@ $moduler.toolkit.makeInterface([
   }
 
   Wave_18_Calendar: {
-    En_entredicho_por_v2: {
-      Std.all.CalendarParser = Std.objects.CalendarParser = Std.parsers.peggy.generate("Calendar_parser = Sentence\n"
-  + "\n"
-  + "Sentence = New_event_sentence\n"
-  + "\n"
-  + "New_event_sentence = \"ok\" / Json_language / Duration_language\n"
-  + "\n"
-  + "Json_language = \"json\"\n"
-  + "\n"
-  + "Duration_language = \"dur\"\n", {
-  output: "parser" // also: "source", "parser"
-});
-      Std.all.CalendarClasses = Std.objects.CalendarClasses = {
-  Moment: Std.classes.Moment,
-  Duration: Std.classes.Duration,
-  Action: Std.classes.Duration,
-  Task: Std.classes.Task,
-};
-      Std.all.CalendarInterface = Std.interfaces.CalendarInterface = // @interface:CalendarInterface
-{
-  prototype: {
-    classes: Std.objects.CalendarClasses,
-  },
-  static: {},
-};
-      Std.all.Calendar = Std.objects.Calendar = class Calendar {
-
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-      Std.interfaces.CalendarInterface,
-    ], this);
-  }
-
-  static globalInstance = new this();
-
-};
-    }
-    Std.all.CalendarV2 = Std.classes.CalendarV2 = (function() {
-  const CalendarV2 = class CalendarV2 {
-    // $ compiler.inject.source("@/src/Std/apis/calendar/v2/CalendarV2/Utils/Utils.class.js");
-    static Utils = class Utils {
-      // @CHATGPT aqui para que puedas poner métodos utilitarios
-    };
-    static Action = class Action {
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-    ], this);
-  }
-};
-    static Activity = class Activity {
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-    ], this);
-  }
-};
-    static Book = class Book {
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-    ], this);
-  }
-  onCreate() {
-    this.instructions = [];
-  }
-  addInstruction(instructionBrute) {
-    const instruction = Std.all.CalendarV2.Instruction.create(instructionBrute);
-    this.instructions.push(instruction);
-  }
-};
-    static Duration = class Duration {
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-    ], this);
-  }
-};
-    static Interval = class Interval {
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-    ], this);
-  }
-  static validate(intervalInput) {
-    $moduler.assert(typeof intervalInput === "object", `Required parameter «intervalInput» to be object but «${typeof intervalInput}» was found instead on «Interval.validate»`);
-    $moduler.assert(typeof intervalInput.from === "object", `Required parameter «intervalInput.from» to be object but «${typeof intervalInput.from}» was found instead on «Interval.validate»`);
-    $moduler.assert(typeof intervalInput.to === "object", `Required parameter «intervalInput.to» to be object but «${typeof intervalInput.to}» was found instead on «Interval.validate»`);
-    Std.classes.CalendarV2.TimePattern.validate(intervalInput.from);
-    Std.classes.CalendarV2.TimePattern.validate(intervalInput.to);
-  }
-};
-    static Instruction = class Instruction {
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-    ], this);
-  }
-  onCreate(parameters) {
-    $moduler.assert(typeof parameters === "object");
-    $moduler.assert(typeof parameters.timePattern !== "undefined", `Required property «timePattern» to be function on «CalendarV2.Instruction.prototype.onCreate»`);
-    $moduler.assert(typeof parameters.activityPattern !== "undefined", `Required property «activityPattern» to be function on «CalendarV2.Instruction.prototype.onCreate»`);
-    Object.assign(this, parameters);
-  }
-};
-    static TimePattern = class TimePattern {
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-    ], this);
-  }
-  static validate(timePattern) {
-    $moduler.assert(typeof timePattern === "object", `Required parameter «timePattern» to be object but «${typeof timePattern}» was found instead on «TimePattern.validate»`);
-    if("year" in timePattern) $moduler.assert(this.isValidDatePart(timePattern.year), `Required parameter «timePattern.year» to be '*', number or false but «${timePattern.year}» was found instead on «TimePattern.validate»`);
-    if("month" in timePattern) $moduler.assert(this.isValidDatePart(timePattern.month), `Required parameter «timePattern.month» to be '*', number or false but «${timePattern.month}» was found instead on «TimePattern.validate»`);
-    if("day" in timePattern) $moduler.assert(this.isValidDatePart(timePattern.day), `Required parameter «timePattern.day» to be '*', number or false but «${timePattern.day}» was found instead on «TimePattern.validate»`);
-    if("weekday" in timePattern) $moduler.assert(this.isValidDatePart(timePattern.weekday), `Required parameter «timePattern.weekday» to be '*', number or false but «${timePattern.weekday}» was found instead on «TimePattern.validate»`);
-    if("hour" in timePattern) $moduler.assert(this.isValidDatePart(timePattern.hour), `Required parameter «timePattern.hour» to be '*', number or false but «${timePattern.hour}» was found instead on «TimePattern.validate»`);
-    if("minute" in timePattern) $moduler.assert(this.isValidDatePart(timePattern.minute), `Required parameter «timePattern.minute» to be '*', number or false but «${timePattern.minute}» was found instead on «TimePattern.validate»`);
-  }
-  static isValidDatePart(year) {
-    if(typeof year === "number") return true;
-    if(year === "*") return true;
-    if(year === false) return true;
-    return false;
-  }
-  static validWeekdays = ["lunes","martes","miércoles","jueves","viernes","sábado","domingo"];
-  static isValidWeekday(weekday) {
-    if(this.validWeekdays.includes(weekday)) return true;
-    if(weekday === false) return true;
-    return false;
-  }
-};
-    static ActivityFactory = class ActivityFactory {
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-    ], this);
-  }
-};
-    static from = {
-      timePattern: {
-        to: {
-          timeMatrix: (timePattern, timeInterval) => {
-            this.TimePattern.validate(timePattern);
-            this.Interval.validate(timeInterval);
-            const timeMatrix = [];
-            Lo_chunguisimo_aqui_iria: {
-
-            }
-            return timeMatrix;
-          },
-        }
-      },
-      timeMatrix: {
-        to: {
-          timePoints: (timeMatrix, timeInterval) => {
-            const timePoints = [];
-            Lo_chunguisimo_aqui_iria: {
-
-            }
-            return timePoints;
-          },
-        }
-      },
-      timePoints: {
-        to: {
-          timeTree: (timePoints) => {
-            const timeTree = [];
-            Lo_chunguisimo_aqui_iria: {
-
-            }
-            return timeTree;
-          },
-        }
-      }
-    }
-  };
-  Precontexto_a_borrar: {
-    Std.classes.CalendarV2 = CalendarV2;
-  }
-  Test_de_la_clase: {
-    const predefinedInterval = {
-      from: {
-        year: 2026,
-      },
-      to: {
-        year: 2026,
-      }
-    };
-    const timeMatrix = CalendarV2.from.timePattern.to.timeMatrix({
-      year: false,
-      month: 1,
-      day: 5,
-      hour: 10,
-      minute: 20,
-    }, predefinedInterval);
-    const timePoints = CalendarV2.from.timeMatrix.to.timePoints(timeMatrix, predefinedInterval);
-    const timeTree = CalendarV2.from.timePoints.to.timeTree(timePoints, predefinedInterval);
-    console.log(timeTree);
-  }
-  return CalendarV2;
-})();;
+    
   }
 
   Wave_19_Graphics: {
@@ -33087,14 +33765,30 @@ $moduler.toolkit.makeInterface([
   },
   mounted() {
     Std.all.Tracer?.globalInstance.log("Std.views.ApplicationBackgroundWidget.mounted", arguments || []);;
+    (async () => {
+      const backgroundUrl = await Std.objects.Idbfs.import.try("sys/background.js");
+      if(typeof backgroundUrl !== "string") {
+        Me_siento_culpable: {
+          break Me_siento_culpable;
+          this.setBackgroundImage(`https://picsum.photos/id/${Std.classes.Randomizer.getRandomIntegerBetween(1,1080)}/800/1200`);
+        }
+      } else {
+        this.setBackgroundImage(backgroundUrl);
+      }
+    })();
+
   },
   data: function() {
     return {};
   },
   methods: {
-    setBackgroundImage(url = "none") {
-      if(url === "none") this.$el.children[0].style.backgroundImage = "none";
-      else this.$el.children[0].style.backgroundImage = `url(${url})`;
+    setBackgroundImage(urlBrute = "none") {
+      if(urlBrute === "none") {
+        this.$el.children[0].style.backgroundImage = "none";
+      } else {
+        const url = $moduler.normalizationOf(urlBrute);
+        this.$el.children[0].style.backgroundImage = `url(${url})`;
+      }
     }
   },
 });
@@ -33118,14 +33812,20 @@ $moduler.toolkit.makeInterface([
 
   Wave_22_Modules: {
     Std.all.ModuleLoader = Std.classes.ModuleLoader = class ModuleLoader {
+  static state = { cache: {} };
   static loaders = {
-    CompilerV7: () => $moduler.import("@/dist/www/modules/CompilerV7/CompilerV7.dist.js"),
-    DevBinaryV7: () => $moduler.import("@/dist/www/modules/DevBinaryV7/DevBinaryV7.dist.js"),
-    Refrescador: () => $moduler.import("@/dist/www/modules/Refrescador/Refrescador.dist.js"),
+    CompilerV7: () => $moduler.import("@/dist/www/external/CompilerV7/compiler-v7.dist.js"),
+    DevBinaryV7: () => $moduler.import("@/dist/www/external/DevBinaryV7/dev-binary-v7.dist.js"),
+    Refrescador: () => $moduler.import("@/dist/www/external/Refrescador/refrescador.dist.js"),
+    Marked: () => typeof marked !== "undefined" ? marked : import($moduler.normalizationOf("@/dist/www/external/Marked/marked.js")),
+    SyntaxHighlight: () => $moduler.import("@/dist/www/external/Std/SyntaxHighlight/SyntaxHighlight.entry.js"),
+    FastTaskParser: async () => await $moduler.import("@/dist/www/external/FastTaskParser/FastTaskParser.pegjs.dist.js"),
+    StdCalendarAPI: async () => await $moduler.import("@/dist/www/external/Std/Calendar/CalendarAPI.entry.js"),
   };
   static load(id) {
     $moduler.assert(id in this.loaders, `Module «${id}» has not a loader candidate on «ModuleLoader.load»`);
-    return this.loaders[id]();
+    const loader = this.loaders[id];
+    return loader.call(this);
   }
 };
   }
@@ -33213,6 +33913,47 @@ $moduler.toolkit.makeInterface([
 };
   }
 
+  Wave_24_Syntax_highlighter: {
+    Std.all.SyntaxHighlighter = Std.classes.SyntaxHighlighter = class SyntaxHighlighter {
+
+  static framework = null;
+  static theme = null;
+  static async load() {
+    if(this.framework) return false;
+    const [framework, theme] = await Promise.all([
+      import($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/index.js")),
+      import($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/themes/default.js")),
+    ]);
+    await new Promise(async (resolve, reject) => {
+      try {
+        await $moduler.constructor.includeStyle($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/themes/default.css"));
+        await $moduler.constructor.includeStyle($moduler.normalizationOf("@/dist/www/external/SpeedHighlight-corrections/custom.css"));
+        resolve();
+      } catch (error) {
+        reject(error);
+      }
+    });
+    this.framework = framework;
+    this.theme = theme;
+    return true;
+  }
+
+  static defaultOptions = {
+    block: true,
+    showLineNumbers: true,
+  };
+
+  static highlightByText(code, language, options = this.theme || this.defaultOptions) {
+    $moduler.assert(this.framework, "Required to wait for «Std.classes.SyntaxHighlighter.load()» before calling to «SyntaxHighlighter.highlight*»");
+    $moduler.assert(typeof code === "string", "Required parameter «code» to be string on «SyntaxHighlighter.highlight»");
+    $moduler.assert(typeof language === "string", "Required parameter «language» to be string on «SyntaxHighlighter.highlight»");
+    $moduler.assert(typeof options === "object", "Required parameter «options» to be object on «SyntaxHighlighter.highlight»");
+    return this.framework.highlightHTML(code, language, options);
+  }
+
+};
+  }
+
   Wave_95_Application_starter: {
     Std.all.Launcher = Std.classes.Launcher = class Launcher {
   static {
@@ -33270,7 +34011,7 @@ $moduler.toolkit.makeInterface([
   + "    <div v-for=\"button, buttonIndex in $locals.buttons\" v-bind:key=\"'button_' + buttonIndex\"\n"
   + "        class=\"button flexible\"\n"
   + "        v-on:click=\"button.click\">\n"
-  + "        <Icon v-if=\"button.icon\" :of=\"button.icon\" size=\"18px\" v-bind:key=\"'button_' + buttonIndex + '_icon_' + button.icon\" />\n"
+  + "        <Icon v-if=\"button.icon\" :of=\"button.icon\" size=\"22px\" v-bind:key=\"'button_' + buttonIndex + '_icon_' + button.icon\" />\n"
   + "        <span v-else-if=\"button.text\">{{ button.text }}</span>\n"
   + "    </div>\n"
   + "</div>\n",
@@ -33402,7 +34143,7 @@ $moduler.toolkit.makeInterface([
   mounted() {
     Std.all.Tracer?.globalInstance.log("Std.views.FixedPanels.mounted", arguments || []);;
     this.application.setPanels(this);
-    this.application.panels.bottom.right.addButton({
+    this.application.panels.bottom.center.addButton({
       click: () => Std.classes.Launcher.launch("Threads viewer"),
       icon: "menu"
     });
@@ -33422,9 +34163,10 @@ $moduler.toolkit.makeInterface([
   name: "StdAppType1",
   template: "<div class=\"application\" :class=\"getEnvironmentalClasses()\">\n"
   + "    <div class=\"StaticApplicationLayer position_fixed inset_0\">\n"
-  + "        <ApplicationBackgroundWidget />\n"
-  + "        <DialogsPort :application=\"this\" />\n"
-  + "        <FixedPanels :application=\"this\" />\n"
+  + "        <ApplicationBackgroundWidget ref=\"background\" />\n"
+  + "        <DialogsPort ref=\"dialogs\" :application=\"this\" />\n"
+  + "        <FixedPanels ref=\"panels\" :application=\"this\" />\n"
+  + "        <ToastPort ref=\"toasts\" :application=\"this\" />\n"
   + "    </div>\n"
   + "</div>\n",
   created() {
@@ -33432,7 +34174,9 @@ $moduler.toolkit.makeInterface([
   },
   mounted() {
     Std.all.Tracer?.globalInstance.log("Std.views.StdAppType1.mounted", arguments || []);;
+    Std.objects.GlobalApplication = this;
     Std.classes.ApplicationStarter.events.onStarted.evaluateEventSync({ application: this });
+    this.synchronizeBackground();
     console.log("[*] Main application was started successfully.");
   },
   data: function() {
@@ -33447,8 +34191,22 @@ $moduler.toolkit.makeInterface([
     },
     getEnvironmentalClasses() {
       return {
-        is_mobile_by_initial_width: window.innerWidth <= 546,
+        is_mobile_by_initial_width: Std.classes.Environmenter.browser.isMobileByInitialWidth,
       };
+    },
+    isDarkMode() {
+      return this.$el.classList.contains("is_dark_mode");
+    },
+    toggleDarkMode() {
+      const action = this.$el.classList.toggle("is_dark_mode") ? "add" : "remove";
+      document.querySelectorAll(".dark_mode_toggle_button").forEach(el => el.classList[action]("selected"));
+    },
+    async synchronizeBackground() {
+      const backgroundUrl = await Std.objects.Idbfs.importCallback.try("sys/background.js");
+      if(backgroundUrl instanceof Error) {
+        return console.log("[*] Remember you can customize the background at «sys/background.js» using «return» or «module.exports»");
+      }
+      await Std.objects.GlobalBackground.setBackgroundImage(backgroundUrl);
     }
   },
 });
@@ -33474,7 +34232,7 @@ $moduler.toolkit.makeInterface([
     }
     Define_vue2_application: {
       $moduler.assert(!Std.objects.GlobalApplication, "ApplicationStarter.start can only be called once in a runtime");
-      Std.objects.GlobalApplication = this.globalApplication = new Std.externals.Vue2(innerContent ? {
+      this.globalApplication = new Std.externals.Vue2(innerContent ? {
         render: h => h(this.globalFactory, [ h("span", innerContent) ]),
       } : this.globalFactory);
     }

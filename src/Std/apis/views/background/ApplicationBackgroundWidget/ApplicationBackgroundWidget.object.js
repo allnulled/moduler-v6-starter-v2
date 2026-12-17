@@ -10,7 +10,10 @@ Std.classes.ViewsRegistry.set("ApplicationBackgroundWidget", {
     (async () => {
       const backgroundUrl = await Std.objects.Idbfs.import.try("sys/background.js");
       if(typeof backgroundUrl !== "string") {
-        this.setBackgroundImage(`https://picsum.photos/id/${Std.classes.Randomizer.getRandomIntegerBetween(1,1080)}/800/1200`);
+        Me_siento_culpable: {
+          break Me_siento_culpable;
+          this.setBackgroundImage(`https://picsum.photos/id/${Std.classes.Randomizer.getRandomIntegerBetween(1,1080)}/800/1200`);
+        }
       } else {
         this.setBackgroundImage(backgroundUrl);
       }

@@ -4,9 +4,21 @@ class SyntaxHighlighter {
   static theme = null;
   static async load() {
     if(this.framework) return false;
-    const SpeedHighlight = await Std.classes.ModuleLoader.load("SpeedHighlight");
-    this.framework = SpeedHighlight.framework;
-    this.theme = SpeedHighlight.theme;
+    const [framework, theme] = await Promise.all([
+      import($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/index.js")),
+      import($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/themes/default.js")),
+    ]);
+    await new Promise(async (resolve, reject) => {
+      try {
+        await $moduler.constructor.includeStyle($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/themes/default.css"));
+        await $moduler.constructor.includeStyle($moduler.normalizationOf("@/dist/www/external/SpeedHighlight-corrections/custom.css"));
+        resolve();
+      } catch (error) {
+        reject(error);
+      }
+    });
+    this.framework = framework;
+    this.theme = theme;
     return true;
   }
 
@@ -16,7 +28,7 @@ class SyntaxHighlighter {
   };
 
   static highlightByText(code, language, options = this.theme || this.defaultOptions) {
-    $moduler.assert(this.framework, "Required to wait for «Std.classes.SyntaxHighlighter.load()» before calling to «SyntaxHighlighter.highlight»");
+    $moduler.assert(this.framework, "Required to wait for «Std.classes.SyntaxHighlighter.load()» before calling to «SyntaxHighlighter.highlight*»");
     $moduler.assert(typeof code === "string", "Required parameter «code» to be string on «SyntaxHighlighter.highlight»");
     $moduler.assert(typeof language === "string", "Required parameter «language» to be string on «SyntaxHighlighter.highlight»");
     $moduler.assert(typeof options === "object", "Required parameter «options» to be object on «SyntaxHighlighter.highlight»");

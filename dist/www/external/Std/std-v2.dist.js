@@ -16149,7 +16149,7 @@ $moduler.toolkit.makeInterface([
   }
   static globalInstance = this.$ = Std.objects.GlobalTracer = this.new.config({
     id: "main",
-    isTracing: true,
+    isTracing: false,
   });
 };
     Std.all.Checker = Std.classes.Checker = class Checker {
@@ -28890,7 +28890,8 @@ $moduler.toolkit.makeInterface([
   + "        <ToastView\n"
   + "            v-for=\"controller, controllerIndex in $locals.toasts\"\n"
   + "            v-bind:key=\"'toast_controller_' + controllerIndex\"\n"
-  + "            :toast=\"controller.args\"\n"
+  + "            :controller=\"controller\"\n"
+  + "            :parameters=\"controller.args\"\n"
   + "            :port=\"$locals.self\"\n"
   + "        />\n"
   + "    </div>\n"
@@ -28960,12 +28961,12 @@ $moduler.toolkit.makeInterface([
 });;
     Std.all.ToastView = Std.views.ToastView = Std.classes.ViewsRegistry.set("ToastView", {
   name: "ToastView",
-  template: "<div class=\"ToastView\" v-on:click=\"$locals.click || $std.functions.noop\">\n"
+  template: "<div class=\"ToastView\" v-on:click=\"(e) => $locals.click ? ($locals.click(e) === true) && controller.close() : controller.close()\">\n"
   + "    <div class=\"toast_box\">\n"
   + "        <div class=\"toast_title\" v-if=\"$locals.title\">{{ $locals.title || \"Message:\" }}</div>\n"
   + "        <div class=\"toast_body\">\n"
   + "            <div class=\"toast_icon\" v-if=\"$locals.icon\"><Icon :of=\"$locals.icon\" size=\"40px\" /></div>\n"
-  + "            <pre class=\"toast_message\">{{ $locals.message }}</pre>\n"
+  + "            <div class=\"toast_message\">{{ $locals.message }}</div>\n"
   + "        </div>\n"
   + "        <div class=\"toast_footer\" v-if=\"$locals.footer\">{{ $locals.footer }}</div>\n"
   + "    </div>\n"
@@ -28975,15 +28976,17 @@ $moduler.toolkit.makeInterface([
       type: Std.externals.Vue2,
       required: true,
     },
-    toast: {
+    parameters: {
+      type: Object,
+      required: true,
+    },
+    controller: {
       type: Object,
       required: true,
     }
   },
   created() {
-    Object.assign(this.$locals = {
-      click: Std.functions.noop,
-    }, this.toast);
+    Object.assign(this.$locals = {}, this.parameters);
   },
   data() {
     return {};
@@ -30359,6 +30362,8 @@ $moduler.toolkit.makeInterface([
     ], this);
   }
 
+  // COMMON API:
+
   static async mount() {
     // @ASYNC: to polyfill
     return new this();
@@ -30428,6 +30433,8 @@ $moduler.toolkit.makeInterface([
     );
   }
 
+  // MASSIVE OPS API:
+
   async copyFile(srcBrute, dstBrute) {
     const src = $moduler.normalizationOf(srcBrute);
     const dst = $moduler.normalizationOf(dstBrute);
@@ -30465,6 +30472,62 @@ $moduler.toolkit.makeInterface([
   static {
     this.globalInstance = this.$ = Std.objects.Nodefs = this.new;
   }
+
+  // JSON API:
+
+  async loadJson(srcBrute) {
+    const src = $moduler.normalizationOf(srcBrute);
+    const content = await require("fs").promises.readFile(src, "utf8");
+    const data = JSON.parse(content);
+    return data;
+  }
+
+  async saveJson(srcBrute, data) {
+    const src = $moduler.normalizationOf(srcBrute);
+    const content = JSON.stringify(data);
+    await require("fs").promises.writeFile(src, content, "utf8");
+    return data;
+  }
+
+  async loadJsonl(srcBrute) {
+    const src = $moduler.normalizationOf(srcBrute);
+    const content = await require("fs").promises.readFile(src, "utf8");
+    const data = content.split("\n").filter(line => line.trim()).map(line => JSON.parse(line));
+    return data;
+  }
+
+  async saveJsonl(srcBrute, data) {
+    $moduler.assert(Array.isArray(data), "Required parameter «arguments[1]» to be array on «NodejsFilesystem.prototype.saveJsonl»");
+    const src = $moduler.normalizationOf(srcBrute);
+    const content = JSON.stringify(data);
+    await require("fs").promises.writeFile(src, content, "utf8");
+    return data;
+  }
+
+  async appendJsonl(srcBrute, newRow) {
+    const src = $moduler.normalizationOf(srcBrute);
+    const rows = await this.loadJsonl(src);
+    rows.push(newRow);
+    await this.writeJsonl(src, newRow);
+    return rows;
+  }
+
+  async deleteFromJsonl(srcBrute, filter) {
+    const src = $moduler.normalizationOf(srcBrute);
+    const rows = await this.loadJsonl(src);
+    const result = [];
+    const deleted = [];
+    for(let index=0; index<rows.length; index++) {
+      const row = rows[index];
+      const shouldDelete = await filter(row);
+      if(!shouldDelete) result.push(row);
+      else deleted.push(row);
+    }
+    await this.writeJsonl(src, result);
+    return deleted;
+  }
+
+
 
 };
     Std.all.IdbCrud = Std.classes.IdbCrud = class IdbCrud {
@@ -31009,6 +31072,97 @@ $moduler.toolkit.makeInterface([
   class: "dark_mode_toggle_button",
   click: ({ fsview, event, area }) => {
     Std.objects.GlobalApplication.toggleDarkMode();
+  },
+},
+            {
+  condition: function (fsview, { syncEventContext }) {
+    return fsview.$locals.locationInfo.isFile;
+  },
+  icon: "a-large-small",
+  click: ({ fsview, event, area }) => {
+    const element = event.currentTarget;
+    const rect = element.getBoundingClientRect();
+    const isMinus = event.clientX >= rect.left + rect.width / 2;
+    const editorStyle = fsview.$refs.editor_textarea.style;
+    const currentSize = editorStyle.fontSize || "10px";
+    console.log(currentSize);
+    const isParseable = (/^[0-9]+px$/g).test(currentSize);
+    if(!isParseable) {
+      editorStyle.fontSize = "10px";
+    } else {
+      const size = parseInt(currentSize.replace("px", ""));
+      editorStyle.fontSize = `${size+(isMinus ? -1 : 1)}px`;
+    }
+  },
+},
+            {
+  condition: function (fsview, { syncEventContext }) {
+    return fsview.$locals.locationInfo.isFile;
+  },
+  icon: "type",
+  click: ({ fsview, event, area }) => {
+    const editorStyle = fsview.$refs.editor_textarea.style;
+    const currentFont = editorStyle.fontFamily || "monospace";
+    if(currentFont === "monospace") {
+      editorStyle.fontFamily = "Arial";
+    } else {
+      editorStyle.fontFamily = "monospace";
+    }
+  },
+},
+            {
+  condition: function (fsview, { syncEventContext }) {
+    return fsview.$locals.locationInfo.isFile;
+  },
+  icon: "text-wrap",
+  click: ({ fsview, event, area }) => {
+    const editorStyle = fsview.$refs.editor_textarea.style;
+    const currentFont = editorStyle.whiteSpace || "nowrap";
+    if(currentFont === "nowrap") {
+      editorStyle.whiteSpace = "normal";
+    } else {
+      editorStyle.whiteSpace = "nowrap";
+    }
+  },
+},
+            {
+  condition: function (fsview) {
+    return fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".fts");
+  },
+  icon: "file-check",
+  class: "",
+  click: async ({ fsview, event }) => {
+    const filename = fsview.$locals.location.split("/").at(-1);
+    const content = fsview.$refs.editor_textarea.value;
+    const FastTaskParser = await Std.classes.ModuleLoader.load("FastTaskParser");
+    let ast, astError;
+    try {
+      ast = FastTaskParser.parse(content);
+    } catch (error) {
+      astError = error;
+    }
+    if(astError) {
+      Std.objects.GlobalToastPort.log({
+        title: "Syntax error in *.fts",
+        message: `SyntaxError: ${astError.message}`,
+        footer: `Located at: ${astError.location.start.offset}|${astError.location.start.line}:${astError.location.start.column}`,
+        timeout: 5000,
+      });
+      return;
+    }
+    const astJson = JSON.stringify(ast, null, 2);
+    await Std.classes.SyntaxHighlighter.load();
+    const highlightedCode = await Std.classes.SyntaxHighlighter.highlightByText(astJson, "json", {
+      block: true,
+      showLineNumbers: true,
+    });
+    Std.classes.Dialogs.findByElement(event.target).openSubdialog({
+      title: `AST de *.fts: ${filename}`,
+      template: `<div><pre class="shj-lang-json">${ highlightedCode }</pre></div>`,
+      cssClasses: "visualizer_dialog",
+      data: { highlightedCode },
+      size: "maximized",
+    });
   },
 },
           ],
@@ -33514,210 +33668,7 @@ $moduler.toolkit.makeInterface([
   }
 
   Wave_18_Calendar: {
-    En_entredicho_por_v2: {
-      Std.all.CalendarParser = Std.objects.CalendarParser = Std.parsers.peggy.generate("Calendar_parser = Sentence\n"
-  + "\n"
-  + "Sentence = New_event_sentence\n"
-  + "\n"
-  + "New_event_sentence = \"ok\" / Json_language / Duration_language\n"
-  + "\n"
-  + "Json_language = \"json\"\n"
-  + "\n"
-  + "Duration_language = \"dur\"\n", {
-  output: "parser" // also: "source", "parser"
-});
-      Std.all.CalendarClasses = Std.objects.CalendarClasses = {
-  Moment: Std.classes.Moment,
-  Duration: Std.classes.Duration,
-  Action: Std.classes.Duration,
-  Task: Std.classes.Task,
-};
-      Std.all.CalendarInterface = Std.interfaces.CalendarInterface = // @interface:CalendarInterface
-{
-  prototype: {
-    classes: Std.objects.CalendarClasses,
-  },
-  static: {},
-};
-      Std.all.Calendar = Std.objects.Calendar = class Calendar {
-
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-      Std.interfaces.CalendarInterface,
-    ], this);
-  }
-
-  static globalInstance = new this();
-
-};
-    }
-    Std.all.CalendarV2 = Std.classes.CalendarV2 = (function() {
-  const CalendarV2 = class CalendarV2 {
-    // $ compiler.inject.source("@/src/Std/apis/calendar/v2/CalendarV2/Utils/Utils.class.js");
-    static Utils = class Utils {
-      // @CHATGPT aqui para que puedas poner métodos utilitarios
-    };
-    static Action = class Action {
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-    ], this);
-  }
-};
-    static Activity = class Activity {
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-    ], this);
-  }
-};
-    static Book = class Book {
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-    ], this);
-  }
-  onCreate() {
-    this.instructions = [];
-  }
-  addInstruction(instructionBrute) {
-    const instruction = Std.all.CalendarV2.Instruction.create(instructionBrute);
-    this.instructions.push(instruction);
-  }
-};
-    static Duration = class Duration {
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-    ], this);
-  }
-};
-    static Interval = class Interval {
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-    ], this);
-  }
-  static validate(intervalInput) {
-    $moduler.assert(typeof intervalInput === "object", `Required parameter «intervalInput» to be object but «${typeof intervalInput}» was found instead on «Interval.validate»`);
-    $moduler.assert(typeof intervalInput.from === "object", `Required parameter «intervalInput.from» to be object but «${typeof intervalInput.from}» was found instead on «Interval.validate»`);
-    $moduler.assert(typeof intervalInput.to === "object", `Required parameter «intervalInput.to» to be object but «${typeof intervalInput.to}» was found instead on «Interval.validate»`);
-    Std.classes.CalendarV2.TimePattern.validate(intervalInput.from);
-    Std.classes.CalendarV2.TimePattern.validate(intervalInput.to);
-  }
-};
-    static Instruction = class Instruction {
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-    ], this);
-  }
-  onCreate(parameters) {
-    $moduler.assert(typeof parameters === "object");
-    $moduler.assert(typeof parameters.timePattern !== "undefined", `Required property «timePattern» to be function on «CalendarV2.Instruction.prototype.onCreate»`);
-    $moduler.assert(typeof parameters.activityPattern !== "undefined", `Required property «activityPattern» to be function on «CalendarV2.Instruction.prototype.onCreate»`);
-    Object.assign(this, parameters);
-  }
-};
-    static TimePattern = class TimePattern {
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-    ], this);
-  }
-  static validate(timePattern) {
-    $moduler.assert(typeof timePattern === "object", `Required parameter «timePattern» to be object but «${typeof timePattern}» was found instead on «TimePattern.validate»`);
-    if("year" in timePattern) $moduler.assert(this.isValidDatePart(timePattern.year), `Required parameter «timePattern.year» to be '*', number or false but «${timePattern.year}» was found instead on «TimePattern.validate»`);
-    if("month" in timePattern) $moduler.assert(this.isValidDatePart(timePattern.month), `Required parameter «timePattern.month» to be '*', number or false but «${timePattern.month}» was found instead on «TimePattern.validate»`);
-    if("day" in timePattern) $moduler.assert(this.isValidDatePart(timePattern.day), `Required parameter «timePattern.day» to be '*', number or false but «${timePattern.day}» was found instead on «TimePattern.validate»`);
-    if("weekday" in timePattern) $moduler.assert(this.isValidDatePart(timePattern.weekday), `Required parameter «timePattern.weekday» to be '*', number or false but «${timePattern.weekday}» was found instead on «TimePattern.validate»`);
-    if("hour" in timePattern) $moduler.assert(this.isValidDatePart(timePattern.hour), `Required parameter «timePattern.hour» to be '*', number or false but «${timePattern.hour}» was found instead on «TimePattern.validate»`);
-    if("minute" in timePattern) $moduler.assert(this.isValidDatePart(timePattern.minute), `Required parameter «timePattern.minute» to be '*', number or false but «${timePattern.minute}» was found instead on «TimePattern.validate»`);
-  }
-  static isValidDatePart(year) {
-    if(typeof year === "number") return true;
-    if(year === "*") return true;
-    if(year === false) return true;
-    return false;
-  }
-  static validWeekdays = ["lunes","martes","miércoles","jueves","viernes","sábado","domingo"];
-  static isValidWeekday(weekday) {
-    if(this.validWeekdays.includes(weekday)) return true;
-    if(weekday === false) return true;
-    return false;
-  }
-};
-    static ActivityFactory = class ActivityFactory {
-  static {
-    $moduler.toolkit.makeClass([
-      Std.interfaces.InstantiableInterface,
-    ], this);
-  }
-};
-    static from = {
-      timePattern: {
-        to: {
-          timeMatrix: (timePattern, timeInterval) => {
-            this.TimePattern.validate(timePattern);
-            this.Interval.validate(timeInterval);
-            const timeMatrix = [];
-            Lo_chunguisimo_aqui_iria: {
-
-            }
-            return timeMatrix;
-          },
-        }
-      },
-      timeMatrix: {
-        to: {
-          timePoints: (timeMatrix, timeInterval) => {
-            const timePoints = [];
-            Lo_chunguisimo_aqui_iria: {
-
-            }
-            return timePoints;
-          },
-        }
-      },
-      timePoints: {
-        to: {
-          timeTree: (timePoints) => {
-            const timeTree = [];
-            Lo_chunguisimo_aqui_iria: {
-
-            }
-            return timeTree;
-          },
-        }
-      }
-    }
-  };
-  Precontexto_a_borrar: {
-    Std.classes.CalendarV2 = CalendarV2;
-  }
-  Test_de_la_clase: {
-    const predefinedInterval = {
-      from: {
-        year: 2026,
-      },
-      to: {
-        year: 2026,
-      }
-    };
-    const timeMatrix = CalendarV2.from.timePattern.to.timeMatrix({
-      year: false,
-      month: 1,
-      day: 5,
-      hour: 10,
-      minute: 20,
-    }, predefinedInterval);
-    const timePoints = CalendarV2.from.timeMatrix.to.timePoints(timeMatrix, predefinedInterval);
-    const timeTree = CalendarV2.from.timePoints.to.timeTree(timePoints, predefinedInterval);
-    console.log(timeTree);
-  }
-  return CalendarV2;
-})();;
+    
   }
 
   Wave_19_Graphics: {
@@ -33860,7 +33811,10 @@ $moduler.toolkit.makeInterface([
     (async () => {
       const backgroundUrl = await Std.objects.Idbfs.import.try("sys/background.js");
       if(typeof backgroundUrl !== "string") {
-        this.setBackgroundImage(`https://picsum.photos/id/${Std.classes.Randomizer.getRandomIntegerBetween(1,1080)}/800/1200`);
+        Me_siento_culpable: {
+          break Me_siento_culpable;
+          this.setBackgroundImage(`https://picsum.photos/id/${Std.classes.Randomizer.getRandomIntegerBetween(1,1080)}/800/1200`);
+        }
       } else {
         this.setBackgroundImage(backgroundUrl);
       }
@@ -33903,24 +33857,18 @@ $moduler.toolkit.makeInterface([
     Std.all.ModuleLoader = Std.classes.ModuleLoader = class ModuleLoader {
   static state = { cache: {} };
   static loaders = {
-    CompilerV7: () => $moduler.import("@/dist/www/modules/CompilerV7/CompilerV7.dist.js"),
-    DevBinaryV7: () => $moduler.import("@/dist/www/modules/DevBinaryV7/DevBinaryV7.dist.js"),
-    Refrescador: () => $moduler.import("@/dist/www/modules/Refrescador/Refrescador.dist.js"),
-    SpeedHighlight: () => this.state.cache.SpeedHighlight = this.state.cache.SpeedHighlight || Promise.fromObject({
-      framework: import($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/index.js")),
-      theme: import($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/themes/default.js")),
-      styles: new Promise(async ok => {
-        await $moduler.constructor.includeStyle($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/themes/default.css"));
-        await $moduler.constructor.includeStyle($moduler.normalizationOf("@/dist/www/external/SpeedHighlight-corrections/custom.css"));
-        ok();
-      }),
-    }),
+    CompilerV7: () => $moduler.import("@/dist/www/external/CompilerV7/compiler-v7.dist.js"),
+    DevBinaryV7: () => $moduler.import("@/dist/www/external/DevBinaryV7/dev-binary-v7.dist.js"),
+    Refrescador: () => $moduler.import("@/dist/www/external/Refrescador/refrescador.dist.js"),
     Marked: () => typeof marked !== "undefined" ? marked : import($moduler.normalizationOf("@/dist/www/external/Marked/marked.js")),
+    SyntaxHighlight: () => $moduler.import("@/dist/www/external/Std/SyntaxHighlight/SyntaxHighlight.entry.js"),
+    FastTaskParser: async () => await $moduler.import("@/dist/www/external/FastTaskParser/FastTaskParser.pegjs.dist.js"),
+    StdCalendarAPI: async () => await $moduler.import("@/dist/www/external/Std/Calendar/CalendarAPI.entry.js"),
   };
   static load(id) {
     $moduler.assert(id in this.loaders, `Module «${id}» has not a loader candidate on «ModuleLoader.load»`);
     const loader = this.loaders[id];
-    return loader();
+    return loader.call(this);
   }
 };
   }
@@ -34015,9 +33963,21 @@ $moduler.toolkit.makeInterface([
   static theme = null;
   static async load() {
     if(this.framework) return false;
-    const SpeedHighlight = await Std.classes.ModuleLoader.load("SpeedHighlight");
-    this.framework = SpeedHighlight.framework;
-    this.theme = SpeedHighlight.theme;
+    const [framework, theme] = await Promise.all([
+      import($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/index.js")),
+      import($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/themes/default.js")),
+    ]);
+    await new Promise(async (resolve, reject) => {
+      try {
+        await $moduler.constructor.includeStyle($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/themes/default.css"));
+        await $moduler.constructor.includeStyle($moduler.normalizationOf("@/dist/www/external/SpeedHighlight-corrections/custom.css"));
+        resolve();
+      } catch (error) {
+        reject(error);
+      }
+    });
+    this.framework = framework;
+    this.theme = theme;
     return true;
   }
 
@@ -34027,7 +33987,7 @@ $moduler.toolkit.makeInterface([
   };
 
   static highlightByText(code, language, options = this.theme || this.defaultOptions) {
-    $moduler.assert(this.framework, "Required to wait for «Std.classes.SyntaxHighlighter.load()» before calling to «SyntaxHighlighter.highlight»");
+    $moduler.assert(this.framework, "Required to wait for «Std.classes.SyntaxHighlighter.load()» before calling to «SyntaxHighlighter.highlight*»");
     $moduler.assert(typeof code === "string", "Required parameter «code» to be string on «SyntaxHighlighter.highlight»");
     $moduler.assert(typeof language === "string", "Required parameter «language» to be string on «SyntaxHighlighter.highlight»");
     $moduler.assert(typeof options === "object", "Required parameter «options» to be object on «SyntaxHighlighter.highlight»");

@@ -3,7 +3,8 @@
         <ToastView
             v-for="controller, controllerIndex in $locals.toasts"
             v-bind:key="'toast_controller_' + controllerIndex"
-            :toast="controller.args"
+            :controller="controller"
+            :parameters="controller.args"
             :port="$locals.self"
         />
     </div>

@@ -48,6 +48,10 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
         left: {
           head: [
             $compiler.inject.source("./DefaultButtons/DarkMode.js"),
+            $compiler.inject.source("./DefaultButtons/FontSize.js"),
+            $compiler.inject.source("./DefaultButtons/FontFamily.js"),
+            $compiler.inject.source("./DefaultButtons/TextWrap.js"),
+            $compiler.inject.source("./CustomButtons/ValidateFastTaskScript.js"),
           ],
           tail: [],
         },

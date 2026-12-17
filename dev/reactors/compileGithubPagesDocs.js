@@ -11,7 +11,7 @@ module.exports = async function(file, options) {
       await nfs.try.writeDirectory("@/docs");
       await nfs.try.writeDirectory("@/docs/dist");
       await nfs.try.writeDirectory("@/docs/dist/www");
+      silent.print("[*] Successfully compiled Github Pages at «@/docs»");
     })();
   }
-  silent.print("[*] Successfully compiled Github Pages at «@/docs»");
 };

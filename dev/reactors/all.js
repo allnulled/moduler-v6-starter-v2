@@ -11,24 +11,35 @@ module.exports = function (file, options) {
     compileSettings: $moduler.normalizationOf("@/dev/reactors/compileSettings.js"),
     compileGithubPagesDocs: $moduler.normalizationOf("@/dev/reactors/compileGithubPagesDocs.js"),
     refreshBrowserByDevBinaryV7: $moduler.normalizationOf("@/dev/reactors/refreshBrowserByDevBinaryV7.js"),
+    compileJsEntry: $moduler.normalizationOf("@/dev/reactors/compileJsEntry.js"),
+    compilePegjsEntry: $moduler.normalizationOf("@/dev/reactors/compilePegjsEntry.js"),
     consoleFile: $moduler.normalizationOf("@/dev/console.js"),
+    propagateOnTouchDirectory: $moduler.normalizationOf("@/dev/reactors/propagateOnTouchDirectory.js"),
     // Operaciones más concretas:
     distributeAppOfCalisthenically: $moduler.normalizationOf("@/src/www/apps/calisthenically/builder.js"),
     distributeAppOfFileSystemUI: $moduler.normalizationOf("@/src/www/apps/filesystem-ui/builder.js"),
+    compileCalendarAPI: $moduler.normalizationOf("@/dev/reactors/compileCalendarAPI.js"),
+    distributeFastTaskParser: $moduler.normalizationOf("@/dev/reactors/distributeFastTaskParser.js"),
   };
   const getContext = function(file, localInjections = {}) {
     return {
+      ...localInjections,
       rootFile: $moduler.rootdirOf(file),
       __filename: file,
       __dirname: require("path").dirname(file),
       require: require,
       injections,
-      ...localInjections,
     };
   };
   return [{
     from: "@/dev/console.js",
-    do: (file) => DevBinaryV7.requireFreshFromSource(file)(file, getContext(file)),
+    do: async (file) => {
+      try {
+        await DevBinaryV7.requireFreshFromSource(file, getContext(file));
+      } catch (error) {
+        console.log(error);
+      }
+    }
   }, {
     from: "@/dev/settings.js",
     do: (file) => DevBinaryV7.requireFresh(pathOf.compileSettings)(file, getContext(file)),
@@ -70,5 +81,20 @@ module.exports = function (file, options) {
   }, {
     from: "@/docs/*",
     do: (file, options, context) => DevBinaryV7.requireFresh(pathOf.refreshBrowserByDevBinaryV7)(file, getContext(file, { context })),
-  },];
+  }, {
+    from: "@/src/**/*.entry.pegjs",
+    do: (file, options, context) => DevBinaryV7.requireFresh(pathOf.compilePegjsEntry)(file, getContext(file)),
+  }, {
+    from: "@/src/**/*.*",
+    do: (file, options, context) => DevBinaryV7.requireFresh(pathOf.propagateOnTouchDirectory)(file, getContext(file)),
+  }, {
+    from: "@/src/Std/apis/calendar/CalendarAPI/**/*.{html,css,js,pegjs}",
+    do: (file, options, context) => DevBinaryV7.requireFresh(pathOf.compileCalendarAPI)(file, getContext(file)),
+  }, {
+    from: "@/src/Std/apis/calendar/FastTaskParser/FastTaskParser.pegjs.dist.js",
+    do: (file, options, context) => DevBinaryV7.requireFresh(pathOf.distributeFastTaskParser)(file, getContext(file)),
+  }, {
+    from: "@/src/www/**/*.entry.js",
+    do: (file, options, context) => DevBinaryV7.requireFresh(pathOf.compileJsEntry)(file, getContext(file)),
+  }];
 };

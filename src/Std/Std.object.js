@@ -214,13 +214,7 @@
   }
 
   Wave_18_Calendar: {
-    En_entredicho_por_v2: {
-      Std.all.CalendarParser = Std.objects.CalendarParser = $compiler.inject.source("./apis/calendar/CalendarParser/CalendarParser.object.js");
-      Std.all.CalendarClasses = Std.objects.CalendarClasses = $compiler.inject.source("./apis/calendar/Calendar/CalendarClasses.object.js");
-      Std.all.CalendarInterface = Std.interfaces.CalendarInterface = $compiler.inject.source("./apis/calendar/Calendar/CalendarInterface.interface.js");
-      Std.all.Calendar = Std.objects.Calendar = $compiler.inject.source("./apis/calendar/Calendar/Calendar.class.js");
-    }
-    Std.all.CalendarV2 = Std.classes.CalendarV2 = $compiler.inject.source("./apis/calendar/v2/CalendarV2/CalendarV2.class.js");
+    
   }
 
   Wave_19_Graphics: {
