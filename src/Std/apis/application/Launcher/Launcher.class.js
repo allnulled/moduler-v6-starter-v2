@@ -57,7 +57,7 @@ class Launcher {
       callback: function (options, launchable) {
         return Std.classes.Dialogs.open({
           title: launchable.name,
-          template: "<FilesystemView />",
+          template: `<FilesystemExplorer :dynamic-view="this" />`,
           // uniqueActionId: "Threads viewer",
           ...options,
         })

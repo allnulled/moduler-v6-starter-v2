@@ -479,6 +479,9 @@ just:
   -ms-user-select: none;
   user-select: none;
 }
+.font_color_black {
+  color: black;
+}
 
 /* COMMON STATES */
 
@@ -1421,6 +1424,10 @@ just:
 .DialogsTreeNode.is_focused .dialog_tree_node_row .button.normal.open_dialog_button {
   background-color: var(--grey35);
   color: white;
+}
+
+.date_format_style {
+  font-size: 9px;
 }
 .DialogsTree {
     padding: 2px;

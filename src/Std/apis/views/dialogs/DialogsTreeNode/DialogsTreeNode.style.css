@@ -20,3 +20,7 @@
   background-color: var(--grey35);
   color: white;
 }
+
+.date_format_style {
+  font-size: 9px;
+}

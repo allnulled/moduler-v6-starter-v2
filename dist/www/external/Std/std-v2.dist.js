@@ -31433,7 +31433,8 @@ $moduler.toolkit.makeInterface([
     const fileObject = selection[0];
     const fileOrigin = fileObject.path;
     const fileParts = fileOrigin.split("/");
-    const fsdialog = fsview.$locals.dynamicView.$attrs.dialog;
+    console.log(fsview);
+    const fsdialog = fsview.dynamicView.$attrs.dialog;
     const methodName = fileObject.type === "file" ? "moveFile" : "moveDirectory";
     const idiomaType = fileObject.type === 'file' ? 'fichero' : 'directorio';
     const subdialog = await fsdialog.openSubdialog({
@@ -31842,6 +31843,19 @@ $moduler.toolkit.makeInterface([
     
   }
 });
+    Std.all.FilesystemExplorer = Std.views.FilesystemExplorer = Std.classes.ViewsRegistry.set("FilesystemExplorer", {
+  name: "FilesystemExplorer",
+  template: "<div class=\"FilesystemExplorer View\">\n"
+  + "    <FilesystemView :dynamic-view=\"dynamicView\" />\n"
+  + "    <!--TabbedView></TabbedView-->\n"
+  + "</div>\n",
+  props: {
+    dynamicView: {
+      type: Object,
+      required: true,
+    },
+  },
+});
     Std.all.LocationBar = Std.views.LocationBar = Std.classes.ViewsRegistry.set("LocationBar", {
   name: "LocationBar",
   template: "<div class=\"LocationBar View\">\n"
@@ -32006,6 +32020,7 @@ $moduler.toolkit.makeInterface([
         this.parent = null;
         this.children = [];
         this.isClosed = false;
+        this.startedAt = new Date();
       }
       Polyfillment: {
         // @SIP: aquí se están juntando las APIs de Dialogs y Thread, intencionalmente, por cierto:
@@ -32702,6 +32717,10 @@ $moduler.toolkit.makeInterface([
         }]);
       }
     },
+    toggleMinimize() {
+      const shouldMinimize = !!!this.$locals.isMinimized;
+      return this[shouldMinimize ? "minimize" : "unminimize"]();
+    },
     maximize() {
       return this.toggleMaximize(true);
     },
@@ -32743,6 +32762,15 @@ $moduler.toolkit.makeInterface([
       }
       const [parentDialog] = matches;
       return { commit: () => parentDialog.focusMe() };
+    },
+    focalize() {
+      Std.all.Tracer?.globalInstance.log("Std.views.DialogView.methods.focalize", arguments || []);;
+      this.$locals.port.forEachDialog(it => {
+        if(it === this) return;
+        it.minimize();
+      });
+      this.unminimize();
+      this.focusMe();
     },
     accept(value) {
       Std.all.Tracer?.globalInstance.log("Std.views.DialogView.methods.accept", arguments || []);;
@@ -32991,9 +33019,19 @@ $moduler.toolkit.makeInterface([
   + "        <template v-if=\"level\" v-for=\"it in new Array(level)\">\n"
   + "            <div class=\"flex_0 nowrap\" style=\"min-width: 8px;\" v-bind:key=\"it\"></div>\n"
   + "        </template>\n"
-  + "        <div class=\"button normal open_dialog_button flex_100 flex_justify_start unfocusable\" v-on:click=\"goToDialog\">\n"
-  + "            <span ref=\"boundariesSignal\">{{ port.getDialogFromThread(thread)?.$locals.isMinimized ? \"🔹\" : \"🔷\"}}</span>\n"
-  + "            <span>{{ thread.title || thread.threadId }}</span>\n"
+  + "        <div class=\"button normal flex_1 close_dialog_button unfocusable\" v-on:click=\"toggleMinimizeDialog\">\n"
+  + "            <div ref=\"boundariesSignal\">{{ port.getDialogFromThread(thread)?.$locals.isMinimized ? \"🔹\" : \"🔷\"}}</div>\n"
+  + "        </div>\n"
+  + "        <div class=\"button normal open_dialog_button flex_100 flex_justify_start unfocusable flex_row\" v-on:click=\"goToDialog\">\n"
+  + "            <div class=\"flex_100\">{{ thread.title || thread.threadId }}</div>\n"
+  + "            <div class=\"flex_1 date_format_style\">{{ $std.classes.DateFormatter.formatDate(thread.startedAt) }}</div>\n"
+  + "        </div>\n"
+  + "        <div class=\"flex_1\">\n"
+  + "            <div class=\"button normal close_dialog_button unfocusable\" v-on:click=\"focalizeDialog\">\n"
+  + "                <span class=\"font_color_black\">\n"
+  + "                    <Icon of=\"fullscreen\" size=\"22px\" />\n"
+  + "                </span>\n"
+  + "            </div>\n"
   + "        </div>\n"
   + "        <div class=\"flex_1\">\n"
   + "            <div class=\"button normal close_dialog_button unfocusable background_red_flat_1\" v-on:click=\"closeDialog\">\n"
@@ -33055,6 +33093,12 @@ $moduler.toolkit.makeInterface([
     closeDialog() {
       Std.all.Tracer?.globalInstance.log("Std.views.DialogsTree.methods.closeDialog", arguments || []);;
       this.thread.close();
+    },
+    focalizeDialog() {
+      return this.port.focalizeThread(this.thread);
+    },
+    toggleMinimizeDialog() {
+      return this.port.findDialogsWhere(it => it.thread === this.thread)[0].toggleMinimize();
     }
   },
   static: {
@@ -33304,6 +33348,7 @@ $moduler.toolkit.makeInterface([
     focusPrevious() {
       Std.all.Tracer?.globalInstance.log("Std.views.DialogsPort.methods.focusPrevious", arguments || []);;
       let pos = this.$locals.opened.indexOf(this.$locals.lastFocusedDialog.thread);
+      if(!this.$refs.currentDialogs.length) return -2;
       pos = (pos < 0) ? this.$refs.currentDialogs.length - 1 : pos;
       const currentDialog = this.$refs.currentDialogs.at(pos-1) || this.$refs.currentDialogs.at(-1);
       currentDialog.focusMe();
@@ -33311,9 +33356,14 @@ $moduler.toolkit.makeInterface([
     focusNext() {
       Std.all.Tracer?.globalInstance.log("Std.views.DialogsPort.methods.focusNext", arguments || []);;
       let pos = this.$locals.opened.indexOf(this.$locals.lastFocusedDialog.thread);
+      if(!this.$refs.currentDialogs.length) return -2;
       pos = (pos >= this.$refs.currentDialogs.length) ? 0 : pos;
       const currentDialog = this.$refs.currentDialogs.at(pos+1) || this.$refs.currentDialogs.at(0);
       currentDialog.focusMe();
+    },
+    focalizeThread(thread) {
+      const dialog = this.findDialogsWhere(it => it.thread === thread)[0];
+      return dialog.focalize();
     },
   },
   static: {
@@ -34174,7 +34224,7 @@ $moduler.toolkit.makeInterface([
       callback: function (options, launchable) {
         return Std.classes.Dialogs.open({
           title: launchable.name,
-          template: "<FilesystemView />",
+          template: `<FilesystemExplorer :dynamic-view="this" />`,
           // uniqueActionId: "Threads viewer",
           ...options,
         })

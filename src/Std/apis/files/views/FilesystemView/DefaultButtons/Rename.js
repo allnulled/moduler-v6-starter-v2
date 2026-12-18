@@ -8,7 +8,8 @@
     const fileObject = selection[0];
     const fileOrigin = fileObject.path;
     const fileParts = fileOrigin.split("/");
-    const fsdialog = fsview.$locals.dynamicView.$attrs.dialog;
+    console.log(fsview);
+    const fsdialog = fsview.dynamicView.$attrs.dialog;
     const methodName = fileObject.type === "file" ? "moveFile" : "moveDirectory";
     const idiomaType = fileObject.type === 'file' ? 'fichero' : 'directorio';
     const subdialog = await fsdialog.openSubdialog({

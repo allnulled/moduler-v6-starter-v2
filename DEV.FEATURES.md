@@ -1,3 +1,10 @@
+# 18/12/2026 | viernes
+
+- [x] botones de diálogos concomitantes en área general
+- [x] bug en rename
+- [x] botón de minimizar 1 en threads viewer
+- [x] botón de minimizar todos excepto 1 en threads viewer
+
 # 17/12/2026 | jueves
 
 - [x] botones de word-wrap, font-size y font-family en editor

@@ -1,1 +1,1 @@
-lanzadera + hilos
+botones para moverse entre dialogos

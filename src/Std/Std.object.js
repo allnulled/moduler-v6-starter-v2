@@ -163,6 +163,7 @@
     Std.all.makeFunctionByProperties = Std.functions.makeFunctionByProperties = $compiler.inject.source("@/src/Std/apis/reflection/makeFunctionByProperties/makeFunctionByProperties.function.js");
     Std.all.FilesystemButtonsArea = Std.views.FilesystemButtonsArea = $compiler.inject.source("./apis/files/views/FilesystemButtonsArea/FilesystemButtonsArea.object.js");
     Std.all.FilesystemView = Std.views.FilesystemView = $compiler.inject.source("./apis/files/views/FilesystemView/FilesystemView.object.js");
+    Std.all.FilesystemExplorer = Std.views.FilesystemExplorer = $compiler.inject.source("./apis/files/views/FilesystemExplorer/FilesystemExplorer.object.js");
     Std.all.LocationBar = Std.views.LocationBar = $compiler.inject.source("./apis/files/views/LocationBar/LocationBar.object.js");
   }
   Wave_9_Abstractions: {

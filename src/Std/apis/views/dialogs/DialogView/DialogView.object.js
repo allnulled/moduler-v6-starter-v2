@@ -208,6 +208,10 @@ Std.classes.ViewsRegistry.set("DialogView", {
         }]);
       }
     },
+    toggleMinimize() {
+      const shouldMinimize = !!!this.$locals.isMinimized;
+      return this[shouldMinimize ? "minimize" : "unminimize"]();
+    },
     maximize() {
       return this.toggleMaximize(true);
     },
@@ -249,6 +253,15 @@ Std.classes.ViewsRegistry.set("DialogView", {
       }
       const [parentDialog] = matches;
       return { commit: () => parentDialog.focusMe() };
+    },
+    focalize() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogView.methods.focalize" });
+      this.$locals.port.forEachDialog(it => {
+        if(it === this) return;
+        it.minimize();
+      });
+      this.unminimize();
+      this.focusMe();
     },
     accept(value) {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogView.methods.accept" });

@@ -311,6 +311,9 @@ just:
   -ms-user-select: none;
   user-select: none;
 }
+.font_color_black {
+  color: black;
+}
 
 /* COMMON STATES */
 

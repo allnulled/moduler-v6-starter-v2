@@ -235,6 +235,7 @@ Std.classes.ViewsRegistry.set("DialogsPort", {
     focusPrevious() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogsPort.methods.focusPrevious" });
       let pos = this.$locals.opened.indexOf(this.$locals.lastFocusedDialog.thread);
+      if(!this.$refs.currentDialogs.length) return -2;
       pos = (pos < 0) ? this.$refs.currentDialogs.length - 1 : pos;
       const currentDialog = this.$refs.currentDialogs.at(pos-1) || this.$refs.currentDialogs.at(-1);
       currentDialog.focusMe();
@@ -242,9 +243,14 @@ Std.classes.ViewsRegistry.set("DialogsPort", {
     focusNext() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogsPort.methods.focusNext" });
       let pos = this.$locals.opened.indexOf(this.$locals.lastFocusedDialog.thread);
+      if(!this.$refs.currentDialogs.length) return -2;
       pos = (pos >= this.$refs.currentDialogs.length) ? 0 : pos;
       const currentDialog = this.$refs.currentDialogs.at(pos+1) || this.$refs.currentDialogs.at(0);
       currentDialog.focusMe();
+    },
+    focalizeThread(thread) {
+      const dialog = this.findDialogsWhere(it => it.thread === thread)[0];
+      return dialog.focalize();
     },
   },
   static: {

@@ -12,6 +12,7 @@
         this.parent = null;
         this.children = [];
         this.isClosed = false;
+        this.startedAt = new Date();
       }
       Polyfillment: {
         // @SIP: aquí se están juntando las APIs de Dialogs y Thread, intencionalmente, por cierto:

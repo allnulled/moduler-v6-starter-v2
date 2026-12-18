@@ -54,6 +54,12 @@ Std.classes.ViewsRegistry.set("DialogsTreeNode", {
     closeDialog() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogsTree.methods.closeDialog" });
       this.thread.close();
+    },
+    focalizeDialog() {
+      return this.port.focalizeThread(this.thread);
+    },
+    toggleMinimizeDialog() {
+      return this.port.findDialogsWhere(it => it.thread === this.thread)[0].toggleMinimize();
     }
   },
   static: {
