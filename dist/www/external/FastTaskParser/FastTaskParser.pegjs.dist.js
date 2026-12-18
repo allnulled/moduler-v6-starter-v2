@@ -222,9 +222,9 @@ function peg$parse(input, options) {
   const peg$e23 = peg$literalExpectation("\r\n", false);
   const peg$e24 = peg$classExpectation(["\n", "\r"], false, false, false);
 
-  function peg$f0(s) {    return s  }
-  function peg$f1(e) {    return e  }
-  function peg$f2(h, a) {    return [h, ...a]  }
+  function peg$f0(s) {    return Object.assign({}, s)  }
+  function peg$f1(e) {    return { type: "new event", info: e }  }
+  function peg$f2(h, a) {    return [h, ...a.filter(it => !!it)]  }
   function peg$f3(t) {    return { aspect: "moment", ...t };  }
   function peg$f4(a, b) {    return { started_at: a, finished_at: b }  }
   function peg$f5(a) {    return { hour: a, minute: 0 }  }
@@ -517,7 +517,7 @@ function peg$parse(input, options) {
     s0 = peg$currPos;
     s1 = peg$parseHour_to_hour();
     if (s1 === peg$FAILED) {
-      s1 = peg$parseHour_only();
+      s1 = peg$parseHour_minute_or_hour_only();
     }
     if (s1 !== peg$FAILED) {
       peg$savedPos = s0;
@@ -711,6 +711,9 @@ function peg$parse(input, options) {
     if (s2 !== peg$FAILED) {
       s3 = peg$parse_();
       s4 = peg$parseEvent_aspect_one();
+      if (s4 === peg$FAILED) {
+        s4 = '';
+      }
       if (s4 !== peg$FAILED) {
         peg$savedPos = s0;
         s0 = peg$f9(s4);

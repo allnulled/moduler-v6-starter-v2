@@ -524,12 +524,16 @@ just:
 
 .FixedArea .button {
   color: #333;
-  background-color: #919191;
+  background-color: #8888;
   border-radius: 50%;
   pointer-events: all;
   min-width: 30px;
   min-height: 30px;
   margin-bottom: 3px;
+  border-color: transparent;
+}
+.FixedArea .button:hover {
+  background-color: #CCCF;
 }
 .FixedPanel.direction_vertical {
     display: flex;
@@ -1548,4 +1552,24 @@ html, body {
     font-size: 9px;
     border-top: 1px solid #FFF;
     padding: 4px;
+}
+
+.LauncherView .launcher_list {
+    padding-right: 2px;
+}
+.LauncherView .launcher_list > .launcher_cell {
+    display: flex;
+    flex-direction: row;
+    padding: 2px;
+    padding-right: 0px;
+    padding-bottom: 0px;
+    align-items: center;
+}
+.LauncherView .launcher_list > .launcher_cell > .launcher_button {
+    flex: 1;
+    padding: 3px;
+}
+.LauncherView .launcher_list > .launcher_cell > .launcher_name {
+    flex: 100;
+    padding-left: 4px;
 }

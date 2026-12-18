@@ -13901,6 +13901,20 @@ $moduler.toolkit.makeInterface([
     Std.all.capitalizeString = Std.functions.capitalizeString = function capitalizeString(text) {
   return text.substr(0,1).toUpperCase() + text.substr(1);
 };
+    Std.all.createAsyncFunction = Std.functions.createAsyncFunction = function createAsyncFunction(originalCode, params = [], clue = "undefined context") {
+  const code = `try {\n  ${originalCode }\n} catch(error) {\n  console.error("Errors arised from «createAsyncFunction» used at «${clue}»", error);\n  throw error;\n}`;
+  return new (async function () {}.constructor)(...params, code);
+};
+    Std.all.createSyncFunction = Std.functions.createSyncFunction = function createSyncFunction(originalCode, params = [], clue = "undefined context") {
+  const code = `try {\n  ${originalCode }\n} catch(error) {\n  console.error("Errors arised from «createSyncFunction» used at «${clue}»", error);\n  throw error;\n}`;
+  return new (function () {}.constructor)(...params, code);
+};
+    Std.all.callAsyncSource = Std.functions.callAsyncSource = function callSyncFunction(code, args = {}, clue = "undefined context", scope = globalThis) {
+  return Std.functions.createAsyncFunction(code, Object.keys(args), clue).call(scope, ...Object.values(args));
+};
+    Std.all.callSyncSource = Std.functions.callSyncSource = function callSyncFunction(code, args = {}, clue = "undefined context", scope = globalThis) {
+  return Std.functions.createSyncFunction(code, Object.keys(args), clue).call(scope, ...Object.values(args));
+};
     Std.all.classicStringFormat = Std.functions.classicStringFormat = function classicStringFormat(text, params = {}) {
   return text.replace(/\$\{([^}]+)\}/g, (match, expression) => {
     try {
@@ -28994,6 +29008,41 @@ $moduler.toolkit.makeInterface([
   computed: {},
   methods: {},
 });;
+    Std.all.ToastView = Std.views.ToastView = Std.classes.ViewsRegistry.set("ToastView", {
+  name: "ToastView",
+  template: "<div class=\"ToastView\" v-on:click=\"(e) => $locals.click ? ($locals.click(e) === true) && controller.close() : controller.close()\">\n"
+  + "    <div class=\"toast_box\">\n"
+  + "        <div class=\"toast_title\" v-if=\"$locals.title\">{{ $locals.title || \"Message:\" }}</div>\n"
+  + "        <div class=\"toast_body\">\n"
+  + "            <div class=\"toast_icon\" v-if=\"$locals.icon\"><Icon :of=\"$locals.icon\" size=\"40px\" /></div>\n"
+  + "            <div class=\"toast_message\">{{ $locals.message }}</div>\n"
+  + "        </div>\n"
+  + "        <div class=\"toast_footer\" v-if=\"$locals.footer\">{{ $locals.footer }}</div>\n"
+  + "    </div>\n"
+  + "</div>\n",
+  props: {
+    port: {
+      type: Std.externals.Vue2,
+      required: true,
+    },
+    parameters: {
+      type: Object,
+      required: true,
+    },
+    controller: {
+      type: Object,
+      required: true,
+    }
+  },
+  created() {
+    Object.assign(this.$locals = {}, this.parameters);
+  },
+  data() {
+    return {};
+  },
+  computed: {},
+  methods: {},
+});;
   }
   Wave_7_Types_system: {
     Std.all.TypesParser = Std.objects.TypesParser = Std.parsers.typeslang = Std.parsers.peggy.generate("{\n"
@@ -30985,7 +31034,8 @@ $moduler.toolkit.makeInterface([
   + "                        spellcheck=\"false\"\n"
   + "                        ref=\"editor_textarea\"\n"
   + "                        v-on:input=\"saveDelayedly\"\n"
-  + "                        v-on:keydown.tab=\"addIndentationInEditor\"></textarea>\n"
+  + "                        v-on:keydown.tab=\"addIndentationInEditor\"\n"
+  + "                        v-on:keydown.ctrl.enter=\"evaluateJsIfAny\"></textarea>\n"
   + "                </template>\n"
   + "                <div class=\"files_container\" v-else-if=\"$locals.locationInfo.isDirectory\">\n"
   + "                    <div v-if=\"!$locals.locationInfo.children.length\" class=\"pad_4\">Nada todavía en: <span style=\"color: rgb(147, 147, 147)\">{{ $locals.location }}</span></div>\n"
@@ -31623,6 +31673,10 @@ $moduler.toolkit.makeInterface([
         editorClassList.remove("saving");
       }, this.$locals.delayedSaveMilliseconds);
     },
+    evaluateJsIfAny() {
+      if(!this.$locals.locationInfo.isFile) return -1;
+      Std.functions.createAsyncFunction(this.$refs.editor_textarea.value, {});
+    },
     onTabPressInTextEditor(event) {
       Std.all.Tracer?.globalInstance.log("Std.views.FilesystemView.methods.onTabPressInTextEditor", arguments || []);;
       if(event.target.tagName === 'TEXTAREA' && event.target === this.$refs.editor_textarea) {
@@ -32047,6 +32101,35 @@ $moduler.toolkit.makeInterface([
   delete require.cache[normalized];
   return require(normalized);
 };
+    Std.all.LauncherView = Std.views.LauncherView = Std.classes.ViewsRegistry.set("LauncherView", {
+  name: "LauncherView",
+  template: "<div class=\"LauncherView View\">\n"
+  + "    <div class=\"launcher_list\">\n"
+  + "        <div class=\"launcher_cell\"\n"
+  + "            v-for=\"launcher, name in $std.classes.Launcher.list()\"\n"
+  + "            v-bind:key=\"'launcher_' + name\">\n"
+  + "            <div class=\"button launcher_button\"\n"
+  + "                v-on:click=\"() => $std.classes.Launcher.launch(name, {})\">\n"
+  + "                <Icon :of=\"launcher.icon\" size=\"25px\" />\n"
+  + "            </div>\n"
+  + "            <div class=\"launcher_name\">{{ name }}</div>\n"
+  + "        </div>\n"
+  + "    </div>\n"
+  + "</div>\n",
+  props: {
+    
+  },
+  created() {
+    Std.all.Tracer?.globalInstance.log("Std.views.LauncherView.created", arguments || []);;
+  },
+  mounted() {
+    Std.all.Tracer?.globalInstance.log("Std.views.LauncherView.mounted", arguments || []);;
+  },
+  data: function() {
+    return {};
+  },
+  methods: {},
+});
   }
 
   Wave_13_Errors: {
@@ -34016,16 +34099,19 @@ $moduler.toolkit.makeInterface([
       ),
     ], this);
   }
-  static register(id, input) {
+  static register(id, inputBrute) {
     $moduler.assert(!(id in this.launchables), `Launchable «${id}» cannot be registered because it is already registered on «Std.classes.Launcher.register»`);
-    if(typeof input === "function") {
-      this.set(id, {
-        callback: input,
-      });
-    } else if(typeof input === "object") {
-      $moduler.assert(typeof input.callback === "function", `Required property «callback» to be function on «Std.classes.Launcher.register»`);
-      this.set(id, input);
-    } else throw Error.normalize(`Parameter «input» must be function or object on «Std.classes.Launcher.register»`);
+    let input;
+    Validate_and_format: {
+      if (typeof inputBrute === "function") {
+        input = { callback: inputBrute };
+      } else if (typeof inputBrute === "object") {
+        $moduler.assert(typeof inputBrute.callback === "function", `Required property «callback» to be function on «Std.classes.Launcher.register»`);
+        input = inputBrute;
+      } else throw Error.normalize(`Parameter «input» must be function or object on «Std.classes.Launcher.register»`);
+    }
+    input.name = id;
+    this.set(id, input);
   }
   static unregister(id) {
     $moduler.assert(id in this.launchables, `Launchable «${id}» cannot be unregistered because it is not registered on «Std.classes.Launcher.unregister»`);
@@ -34035,15 +34121,40 @@ $moduler.toolkit.makeInterface([
     $moduler.assert(id in this.launchables, `Launchable «${id}» cannot be launched because it is not registered on «Std.classes.Launcher.launch»`);
     const launchable = this.launchables[id];
     return launchable.callback(immediateParams, launchable);
-  } 
+  }
   static {
-    Launcher.register("Threads viewer", function(options) {
-      return Std.classes.Dialogs.open({
-        title: "Visor de hilos",
-        template: "<DialogsTree />",
-        uniqueActionId: "Threads viewer",
-        ...options,
-      });
+    Launcher.register("Visualizador de hilos", {
+      icon: "spool",
+      callback: function (options, launchable) {
+        return Std.classes.Dialogs.open({
+          title: launchable.name,
+          template: "<DialogsTree />",
+          uniqueActionId: "Threads viewer",
+          ...options,
+        })
+      }
+    });
+    Launcher.register("Explorador de ficheros", {
+      icon: "folder-search",
+      callback: function (options, launchable) {
+        return Std.classes.Dialogs.open({
+          title: launchable.name,
+          template: "<FilesystemView />",
+          // uniqueActionId: "Threads viewer",
+          ...options,
+        })
+      }
+    });
+    Launcher.register("Lanzadera de aplicativos", {
+      icon: "home",
+      callback: function (options, launchable) {
+        return Std.classes.Dialogs.open({
+          title: launchable.name,
+          template: "<LauncherView />",
+          uniqueActionId: "Launcher viewer",
+          ...options,
+        })
+      }
     });
   }
 };
@@ -34185,9 +34296,13 @@ $moduler.toolkit.makeInterface([
   mounted() {
     Std.all.Tracer?.globalInstance.log("Std.views.FixedPanels.mounted", arguments || []);;
     this.application.setPanels(this);
+    this.application.panels.top.center.addButton({
+      click: () => Std.classes.Launcher.launch("Visualizador de hilos"),
+      icon: "globe"
+    });
     this.application.panels.bottom.center.addButton({
-      click: () => Std.classes.Launcher.launch("Threads viewer"),
-      icon: "menu"
+      click: () => Std.classes.Launcher.launch("Lanzadera de aplicativos"),
+      icon: "home"
     });
   },
   computed: {

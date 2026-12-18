@@ -1,1 +1,1 @@
-sin v-focus en el editor
+lanzadera + hilos

@@ -12,7 +12,8 @@
                         spellcheck="false"
                         ref="editor_textarea"
                         v-on:input="saveDelayedly"
-                        v-on:keydown.tab="addIndentationInEditor"></textarea>
+                        v-on:keydown.tab="addIndentationInEditor"
+                        v-on:keydown.ctrl.enter="evaluateJsIfAny"></textarea>
                 </template>
                 <div class="files_container" v-else-if="$locals.locationInfo.isDirectory">
                     <div v-if="!$locals.locationInfo.children.length" class="pad_4">Nada todavía en: <span style="color: rgb(147, 147, 147)">{{ $locals.location }}</span></div>

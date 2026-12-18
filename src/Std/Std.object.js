@@ -67,6 +67,10 @@
     Std.all.trify = Std.functions.trify = $compiler.inject.source("./apis/errors/trify/trify.function.js");
     Std.all.extractSubstrings = Std.functions.extractSubstrings = $compiler.inject.source("./apis/string/extractSubstrings/extractSubstrings.function.js");
     Std.all.capitalizeString = Std.functions.capitalizeString = $compiler.inject.source("./apis/string/capitalizeString.function.js");
+    Std.all.createAsyncFunction = Std.functions.createAsyncFunction = $compiler.inject.source("./apis/function/function.createAsyncFunction.js");
+    Std.all.createSyncFunction = Std.functions.createSyncFunction = $compiler.inject.source("./apis/function/function.createSyncFunction.js");
+    Std.all.callAsyncSource = Std.functions.callAsyncSource = $compiler.inject.source("./apis/function/function.callAsyncSource.js");
+    Std.all.callSyncSource = Std.functions.callSyncSource = $compiler.inject.source("./apis/function/function.callSyncSource.js");
     Std.all.classicStringFormat = Std.functions.classicStringFormat = $compiler.inject.source("./apis/string/function.classicStringFormat.js");
     Std.all.DateFormatter = Std.classes.DateFormatter = $compiler.inject.source("./apis/time/DateFormatter/DateFormatter.class.js");
     Std.all.Timeout = Std.classes.Timeout = $compiler.inject.source("./apis/time/Timeout/Timeout.class.js");
@@ -136,6 +140,7 @@
     Std.all.TabbedView = Std.views.TabbedView = $compiler.inject.source("./apis/views/containers/TabbedView/TabbedView.object.js");
     Std.all.ToastPort = Std.views.ToastPort = $compiler.inject.source("./apis/views/toasts/ToastPort/ToastPort.object.js");
     Std.all.ToastView = Std.views.ToastView = $compiler.inject.source("./apis/views/toasts/ToastView/ToastView.object.js");
+    Std.all.ToastView = Std.views.ToastView = $compiler.inject.source("./apis/views/toasts/ToastView/ToastView.object.js");
   }
   Wave_7_Types_system: {
     Std.all.TypesParser = Std.objects.TypesParser = Std.parsers.typeslang = $compiler.inject.source("./apis/types/TypesParser/TypesParser.object.js");
@@ -172,6 +177,7 @@
     Std.all.ThreadInterface = Std.interfaces.ThreadInterface = $compiler.inject.source("./apis/os/threads/ThreadInterface/ThreadInterface.interface.js");
     Std.all.Thread = Std.classes.Thread = $compiler.inject.source("./apis/os/threads/Thread/Thread.class.js");
     Std.all.requireNewly = Std.functions.requireNewly = $compiler.inject.source("./apis/os/function.requireNewly.js");
+    Std.all.LauncherView = Std.views.LauncherView = $compiler.inject.source("./apis/application/Launcher/LauncherView.object.js");
   }
 
   Wave_13_Errors: {

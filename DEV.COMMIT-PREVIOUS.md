@@ -1,1 +1,1 @@
-botones en editor para font-size, font-family y word-wrap + estilos de contraste con tema oscuro + parser de tareas rapidas con incipiente api de calendario + reactor para src/www/**/*.entry.js
+sin v-focus en el editor

@@ -17,16 +17,19 @@ class Launcher {
       ),
     ], this);
   }
-  static register(id, input) {
+  static register(id, inputBrute) {
     $moduler.assert(!(id in this.launchables), `Launchable «${id}» cannot be registered because it is already registered on «Std.classes.Launcher.register»`);
-    if(typeof input === "function") {
-      this.set(id, {
-        callback: input,
-      });
-    } else if(typeof input === "object") {
-      $moduler.assert(typeof input.callback === "function", `Required property «callback» to be function on «Std.classes.Launcher.register»`);
-      this.set(id, input);
-    } else throw Error.normalize(`Parameter «input» must be function or object on «Std.classes.Launcher.register»`);
+    let input;
+    Validate_and_format: {
+      if (typeof inputBrute === "function") {
+        input = { callback: inputBrute };
+      } else if (typeof inputBrute === "object") {
+        $moduler.assert(typeof inputBrute.callback === "function", `Required property «callback» to be function on «Std.classes.Launcher.register»`);
+        input = inputBrute;
+      } else throw Error.normalize(`Parameter «input» must be function or object on «Std.classes.Launcher.register»`);
+    }
+    input.name = id;
+    this.set(id, input);
   }
   static unregister(id) {
     $moduler.assert(id in this.launchables, `Launchable «${id}» cannot be unregistered because it is not registered on «Std.classes.Launcher.unregister»`);
@@ -36,15 +39,40 @@ class Launcher {
     $moduler.assert(id in this.launchables, `Launchable «${id}» cannot be launched because it is not registered on «Std.classes.Launcher.launch»`);
     const launchable = this.launchables[id];
     return launchable.callback(immediateParams, launchable);
-  } 
+  }
   static {
-    Launcher.register("Threads viewer", function(options) {
-      return Std.classes.Dialogs.open({
-        title: "Visor de hilos",
-        template: "<DialogsTree />",
-        uniqueActionId: "Threads viewer",
-        ...options,
-      });
+    Launcher.register("Visualizador de hilos", {
+      icon: "spool",
+      callback: function (options, launchable) {
+        return Std.classes.Dialogs.open({
+          title: launchable.name,
+          template: "<DialogsTree />",
+          uniqueActionId: "Threads viewer",
+          ...options,
+        })
+      }
+    });
+    Launcher.register("Explorador de ficheros", {
+      icon: "folder-search",
+      callback: function (options, launchable) {
+        return Std.classes.Dialogs.open({
+          title: launchable.name,
+          template: "<FilesystemView />",
+          // uniqueActionId: "Threads viewer",
+          ...options,
+        })
+      }
+    });
+    Launcher.register("Lanzadera de aplicativos", {
+      icon: "home",
+      callback: function (options, launchable) {
+        return Std.classes.Dialogs.open({
+          title: launchable.name,
+          template: "<LauncherView />",
+          uniqueActionId: "Launcher viewer",
+          ...options,
+        })
+      }
     });
   }
 }

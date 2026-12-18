@@ -1,0 +1,13 @@
+<div class="LauncherView View">
+    <div class="launcher_list">
+        <div class="launcher_cell"
+            v-for="launcher, name in $std.classes.Launcher.list()"
+            v-bind:key="'launcher_' + name">
+            <div class="button launcher_button"
+                v-on:click="() => $std.classes.Launcher.launch(name, {})">
+                <Icon :of="launcher.icon" size="25px" />
+            </div>
+            <div class="launcher_name">{{ name }}</div>
+        </div>
+    </div>
+</div>

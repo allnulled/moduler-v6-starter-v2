@@ -163,6 +163,10 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
         editorClassList.remove("saving");
       }, this.$locals.delayedSaveMilliseconds);
     },
+    evaluateJsIfAny() {
+      if(!this.$locals.locationInfo.isFile) return -1;
+      Std.functions.createAsyncFunction(this.$refs.editor_textarea.value, {});
+    },
     onTabPressInTextEditor(event) {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.FilesystemView.methods.onTabPressInTextEditor" });
       if(event.target.tagName === 'TEXTAREA' && event.target === this.$refs.editor_textarea) {
