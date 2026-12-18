@@ -14,12 +14,20 @@ Std.classes.ViewsRegistry.set("FixedPanels", {
     $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.views.FixedPanels.mounted"});
     this.application.setPanels(this);
     this.application.panels.top.center.addButton({
+      click: () => Std.classes.Launcher.launch("Lanzadera de aplicativos"),
+      icon: "home"
+    });
+    this.application.panels.bottom.center.addButton({
+      click: () => Std.classes.Dialogs.focusPrevious(),
+      icon: "chevron-left"
+    });
+    this.application.panels.bottom.center.addButton({
       click: () => Std.classes.Launcher.launch("Visualizador de hilos"),
       icon: "globe"
     });
     this.application.panels.bottom.center.addButton({
-      click: () => Std.classes.Launcher.launch("Lanzadera de aplicativos"),
-      icon: "home"
+      click: () => Std.classes.Dialogs.focusNext(),
+      icon: "chevron-right"
     });
   },
   computed: {

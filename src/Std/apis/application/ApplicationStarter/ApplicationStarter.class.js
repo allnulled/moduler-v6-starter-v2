@@ -33,8 +33,8 @@ class ApplicationStarter {
           resolve(parameters);
         }
         Execute_tests: {
-          console.log("[*] Starting tests in browser");
           if(["dev","test"].includes($moduler.settings.data.env)) {
+            console.log("[*] Starting tests in browser");
             await Std.all.Tester.evaluateBrowserDirectory({ title: "Integridad", directory: "@/dist/www/dev/test/integrity" });
             await Std.all.Tester.evaluateBrowserDirectory({ title: "Unitarios", directory: "@/dist/www/dev/test/unit" });
             await Std.all.Tester.evaluateBrowserDirectory({ title: "Prestaciones", directory: "@/dist/www/dev/test/feature" });

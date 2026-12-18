@@ -520,6 +520,7 @@ just:
   /*border: 1px solid white;*/
   min-width: 10px;
   min-height: 10px;
+  gap: 2px;
 }
 
 .FixedArea .button {
@@ -1556,14 +1557,20 @@ html, body {
 
 .LauncherView .launcher_list {
     padding-right: 2px;
+    padding-top: 1px;
 }
 .LauncherView .launcher_list > .launcher_cell {
     display: flex;
     flex-direction: row;
-    padding: 2px;
+    padding-left: 2px;
     padding-right: 0px;
-    padding-bottom: 0px;
+    padding-top: 1px;
+    padding-bottom: 1px;
     align-items: center;
+    cursor: pointer;
+}
+.LauncherView .launcher_list > .launcher_cell:hover {
+    background-color: rgba(146, 146, 146, 0.464);
 }
 .LauncherView .launcher_list > .launcher_cell > .launcher_button {
     flex: 1;

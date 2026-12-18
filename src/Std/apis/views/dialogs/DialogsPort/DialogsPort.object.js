@@ -29,6 +29,18 @@ Std.classes.ViewsRegistry.set("DialogsPort", {
       get() {
         return this.$refs.currentDialogs;
       }
+    },
+    focusedDialog: {
+      get() {
+        const last = this.port.$locals.lastFocusedDialog;
+        return this.port.findDialogsWhere(it => it === last)[0];
+      }
+    },
+    focusedThread: {
+      get() {
+        const last = this.port.$locals.lastFocusedDialog;
+        return this.port.findDialogsWhere(it => it === last)[0].thread;
+      }
     }
   },
   methods: {
@@ -219,7 +231,21 @@ Std.classes.ViewsRegistry.set("DialogsPort", {
         template: "<DialogsTree />",
         uniqueActionId: "Threads viewer",
       });
-    }
+    },
+    focusPrevious() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogsPort.methods.focusPrevious" });
+      let pos = this.$locals.opened.indexOf(this.$locals.lastFocusedDialog.thread);
+      pos = (pos < 0) ? this.$refs.currentDialogs.length - 1 : pos;
+      const currentDialog = this.$refs.currentDialogs.at(pos-1) || this.$refs.currentDialogs.at(-1);
+      currentDialog.focusMe();
+    },
+    focusNext() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogsPort.methods.focusNext" });
+      let pos = this.$locals.opened.indexOf(this.$locals.lastFocusedDialog.thread);
+      pos = (pos >= this.$refs.currentDialogs.length) ? 0 : pos;
+      const currentDialog = this.$refs.currentDialogs.at(pos+1) || this.$refs.currentDialogs.at(0);
+      currentDialog.focusMe();
+    },
   },
   static: {
     viewport: {

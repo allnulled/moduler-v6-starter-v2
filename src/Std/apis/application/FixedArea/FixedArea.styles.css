@@ -3,6 +3,7 @@
   /*border: 1px solid white;*/
   min-width: 10px;
   min-height: 10px;
+  gap: 2px;
 }
 
 .FixedArea .button {

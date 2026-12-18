@@ -29,8 +29,17 @@ class Dialogs {
   static findByElement(el) {
     return Std.views.DialogView.static.findDialogFrom(el);
   }
-  static get focused() {
-    return this.port.findDialogsWhere(it => it === this.port.$locals.lastFocusedDialog)[0];
+  static get focusedDialog() {
+    return this.port.focusedDialog;
+  }
+  static get focusedThread() {
+    return this.port.focusedThread;
+  }
+  static focusPrevious() {
+    return this.port.focusPrevious();
+  }
+  static focusNext() {
+    return this.port.focusNext();
   }
   static type(...args) {
     return this.factory.type(...args);

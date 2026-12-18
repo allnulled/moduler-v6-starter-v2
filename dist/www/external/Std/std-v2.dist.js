@@ -32106,10 +32106,10 @@ $moduler.toolkit.makeInterface([
   template: "<div class=\"LauncherView View\">\n"
   + "    <div class=\"launcher_list\">\n"
   + "        <div class=\"launcher_cell\"\n"
+  + "            v-on:click=\"() => $std.classes.Launcher.launch(name, {})\"\n"
   + "            v-for=\"launcher, name in $std.classes.Launcher.list()\"\n"
   + "            v-bind:key=\"'launcher_' + name\">\n"
-  + "            <div class=\"button launcher_button\"\n"
-  + "                v-on:click=\"() => $std.classes.Launcher.launch(name, {})\">\n"
+  + "            <div class=\"launcher_button\">\n"
   + "                <Icon :of=\"launcher.icon\" size=\"25px\" />\n"
   + "            </div>\n"
   + "            <div class=\"launcher_name\">{{ name }}</div>\n"
@@ -32355,8 +32355,17 @@ $moduler.toolkit.makeInterface([
   static findByElement(el) {
     return Std.views.DialogView.static.findDialogFrom(el);
   }
-  static get focused() {
-    return this.port.findDialogsWhere(it => it === this.port.$locals.lastFocusedDialog)[0];
+  static get focusedDialog() {
+    return this.port.focusedDialog;
+  }
+  static get focusedThread() {
+    return this.port.focusedThread;
+  }
+  static focusPrevious() {
+    return this.port.focusPrevious();
+  }
+  static focusNext() {
+    return this.port.focusNext();
   }
   static type(...args) {
     return this.factory.type(...args);
@@ -33089,6 +33098,18 @@ $moduler.toolkit.makeInterface([
       get() {
         return this.$refs.currentDialogs;
       }
+    },
+    focusedDialog: {
+      get() {
+        const last = this.port.$locals.lastFocusedDialog;
+        return this.port.findDialogsWhere(it => it === last)[0];
+      }
+    },
+    focusedThread: {
+      get() {
+        const last = this.port.$locals.lastFocusedDialog;
+        return this.port.findDialogsWhere(it => it === last)[0].thread;
+      }
     }
   },
   methods: {
@@ -33279,7 +33300,21 @@ $moduler.toolkit.makeInterface([
         template: "<DialogsTree />",
         uniqueActionId: "Threads viewer",
       });
-    }
+    },
+    focusPrevious() {
+      Std.all.Tracer?.globalInstance.log("Std.views.DialogsPort.methods.focusPrevious", arguments || []);;
+      let pos = this.$locals.opened.indexOf(this.$locals.lastFocusedDialog.thread);
+      pos = (pos < 0) ? this.$refs.currentDialogs.length - 1 : pos;
+      const currentDialog = this.$refs.currentDialogs.at(pos-1) || this.$refs.currentDialogs.at(-1);
+      currentDialog.focusMe();
+    },
+    focusNext() {
+      Std.all.Tracer?.globalInstance.log("Std.views.DialogsPort.methods.focusNext", arguments || []);;
+      let pos = this.$locals.opened.indexOf(this.$locals.lastFocusedDialog.thread);
+      pos = (pos >= this.$refs.currentDialogs.length) ? 0 : pos;
+      const currentDialog = this.$refs.currentDialogs.at(pos+1) || this.$refs.currentDialogs.at(0);
+      currentDialog.focusMe();
+    },
   },
   static: {
     viewport: {
@@ -34297,12 +34332,20 @@ $moduler.toolkit.makeInterface([
     Std.all.Tracer?.globalInstance.log("Std.views.FixedPanels.mounted", arguments || []);;
     this.application.setPanels(this);
     this.application.panels.top.center.addButton({
+      click: () => Std.classes.Launcher.launch("Lanzadera de aplicativos"),
+      icon: "home"
+    });
+    this.application.panels.bottom.center.addButton({
+      click: () => Std.classes.Dialogs.focusPrevious(),
+      icon: "chevron-left"
+    });
+    this.application.panels.bottom.center.addButton({
       click: () => Std.classes.Launcher.launch("Visualizador de hilos"),
       icon: "globe"
     });
     this.application.panels.bottom.center.addButton({
-      click: () => Std.classes.Launcher.launch("Lanzadera de aplicativos"),
-      icon: "home"
+      click: () => Std.classes.Dialogs.focusNext(),
+      icon: "chevron-right"
     });
   },
   computed: {
@@ -34402,8 +34445,8 @@ $moduler.toolkit.makeInterface([
           resolve(parameters);
         }
         Execute_tests: {
-          console.log("[*] Starting tests in browser");
           if(["dev","test"].includes($moduler.settings.data.env)) {
+            console.log("[*] Starting tests in browser");
             await Std.all.Tester.evaluateBrowserDirectory({ title: "Integridad", directory: "@/dist/www/dev/test/integrity" });
             await Std.all.Tester.evaluateBrowserDirectory({ title: "Unitarios", directory: "@/dist/www/dev/test/unit" });
             await Std.all.Tester.evaluateBrowserDirectory({ title: "Prestaciones", directory: "@/dist/www/dev/test/feature" });
