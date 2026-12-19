@@ -1,7 +1,36 @@
 .TabbedView {
     display: flex;
     flex-direction: column;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
 }
+
+.TabbedView .buttons_area {
+    flex: 1;
+    min-height: 30px;
+    border-bottom: 1px solid #DDD;
+}
+
+.TabbedView .buttons_area > .tab_buttons,
+.TabbedView .buttons_area > .extra_buttons {
+    border-radius: 50%;
+}
+
+.TabbedView .buttons_area > .tab_buttons {}
+.TabbedView .buttons_area > .tab_buttons > .button.tab_button {}
+.TabbedView .buttons_area > .extra_buttons {}
+.TabbedView .buttons_area > .extra_buttons > .button.extra_button {}
+.TabbedView .tabs_area {
+    flex: 1000;
+}
+.TabbedView .tabs_area > .tab {}
+
+
+
+/* antes: */
 
 .TabbedView .tab {
     

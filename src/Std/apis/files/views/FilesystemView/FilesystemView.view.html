@@ -1,4 +1,4 @@
-<div class="FilesystemView View" v-on:keypress.tab="onTabPressInTextEditor">
+<div class="FilesystemView View" :class="$locals?.locationInfo?.isFile ? 'is_in_file' : $locals?.locationInfo?.isDirectory ? 'is_in_directory' : ''" v-on:keypress.tab="onTabPressInTextEditor">
     <div class="box flex_row" v-if="$locals.fs && $locals.locationInfo">
         <FilesystemButtonsArea class="flex_1 filesystem_rectable_area area_left" ref="left" side="left" orientation="vertical" :filesystem-view="this"></FilesystemButtonsArea>
         <div class="flex_column filesystem_files_area height_100 flex_100">

@@ -2,40 +2,33 @@ Std.classes.ViewsRegistry.set("TabbedView", {
   name: "TabbedView",
   template: $compiler.inject.string("@/src/Std/apis/views/containers/TabbedView/TabbedView.view.html"),
   props: {
-    view: {
-      type: Object,
-      default: () => ({}),
+    extraButtons: {
+      type: Array,
+      default: () => [],
     },
-    args: {
+    defaultTab: {
       type: Object,
-      default: () => ({}),
-    }
+      default: () => null,
+    },
   },
   created() {
     $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.views.TabbedView.created"});
-    Sanitize_unwrapped_templates: {
-      this.view.template = this.fixUnwrappedHtml(this.view.template);
-    }
     this.$locals = {
-      currentView: this.view,
-      currentArgs: this.args,
+      openedTabs: [],
     };
   },
   mounted() {
     $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.views.TabbedView.mounted"});
-    this.setView(this.$locals.currentView, this.$locals.currentArgs);
+    this.addTab(this.defaultTab || Std.classes.Launcher.prepare("Lanzadera de aplicativos"));
   },
   methods: {
-    fixUnwrappedHtml(html) {
-      if(html.trim().startsWith("<")) return html;
-      return `<div>${html}</div>`;
-    },
-    refreshView() {
-      $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.views.TabbedView.methods.refreshView"});
-      this.$forceUpdate(true);
-    },
-
+    
     // @TOREVIEW: de aquí para adelante, revisar.
+
+    addTab(parameters) {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.views.TabbedView.methods.addTab"});
+      $moduler.assert(typeof parameters === "object", "Required «parameters» to be object on «TabbedView.methods.addTab»");
+    },
 
     setView(view, args = {}) {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.views.TabbedView.methods.setView"});

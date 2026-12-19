@@ -324,7 +324,7 @@ just:
 .background_red_flat_1 { background-color: #e16767 !important; }
 .button.background_red_flat_1:hover { background-color: rgb(213, 65, 65) !important; }
 
-.background_blue_flat_1 { background-color: #74b9ff !important; }
+.background_blue_flat_1 { background-color: var(--color_blue_flat_1) !important; }
 .button.background_blue_flat_1:hover { background-color: #469aef !important; }
 
 .background_green_flat_1 { background-color: #76db6f !important; }

@@ -1,27 +1,27 @@
 <div class="TabbedView">
-    <div class="all_tabs_area">
-        <div class="user_tabs_area">
-            <div class="tab">
-                <div class="tab_content">1</div>
-            </div>
-            <div class="tab">
-                <div class="tab_content">2</div>
-            </div>
-            <div class="tab">
-                <div class="tab_content">3</div>
+    <div class="buttons_area">
+        <div class="tab_buttons">
+            <div class="button tab_button"
+                v-for="tab, tabIndex in $locals.openedTabs"
+                v-bind:key="'tab_button_' + tabIndex">
+                {{ tabIndex+1 }}
             </div>
             <div class="flex_100"></div>
         </div>
-        <div class="widget_tabs_area">
-            <div class="tab selected">
-                <div class="tab_content">Clone</div>
-            </div>
-            <div class="tab">
-                <div class="tab_content">New</div>
+        <div class="extra_buttons">
+            <div class="button extra_button"
+                v-for="btn, btnIndex in $locals.extraButtons"
+                v-bind:key="'btn_' + btnIndex">
+                <Icon :of="btn.icon" size="12px" />
             </div>
         </div>
     </div>
-    <div class="opened_tab_area">
-        <slot></slot>
+    <div class="tabs_area">
+        <div class="tab"
+            v-for="tab, tabIndex in $locals.openedTabs"
+            v-bind:key="'tab_panel_' + tabIndex"
+            :class="tab.isSelected ? 'selected' : ''">
+            {{ tab }}
+        </div>
     </div>
 </div>

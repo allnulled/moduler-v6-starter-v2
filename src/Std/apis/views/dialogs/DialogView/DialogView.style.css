@@ -95,6 +95,9 @@
     min-width: 0;
     min-height: 0;
     overflow: auto;
+    position: relative;
+    container-type: size;
+    container-name: dialog_body;
 }
 .DialogView .dialog_body.is_scrollable {
     position: relative;

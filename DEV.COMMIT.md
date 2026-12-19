@@ -1,1 +1,1 @@
-bug de fsview
+botones optimizados para movil en fsview - muestra de estilos css dependientes de contenedor en dialogos

@@ -3,7 +3,8 @@
         <div class="launcher_cell"
             v-on:click="() => $std.classes.Launcher.launch(name, {})"
             v-for="launcher, name in $std.classes.Launcher.list()"
-            v-bind:key="'launcher_' + name">
+            v-bind:key="'launcher_' + name"
+            v-if="launcher.name !== 'Lanzadera de aplicativos'">
             <div class="launcher_button">
                 <Icon :of="launcher.icon" size="25px" />
             </div>

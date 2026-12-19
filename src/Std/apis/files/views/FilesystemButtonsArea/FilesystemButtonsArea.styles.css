@@ -7,9 +7,6 @@
     background-color: rgba(225, 225, 225, 0.1);
     width: 100%;
 }
-.FilesystemButtonsArea.area_right {
-    padding-right: 2px;
-}
 .FilesystemButtonsArea.orientation_horizontal.not_shown {
     min-height: 2px;
     max-height: 2px;
@@ -39,7 +36,6 @@
     min-height: 38px;
     background-color: #91919185;
     color: currentColor;
-    margin-left: 3px;
     border-radius: 3pt;
 }
 .FilesystemButtonsArea .filesystem_util_button:hover {
@@ -66,7 +62,6 @@
 .FilesystemButtonsArea.orientation_vertical .buttons_area {
     flex-direction: column;
     height: 100%;
-    min-width: 44px;
 }
 
 .FilesystemButtonsArea.orientation_horizontal .area_start,
@@ -87,14 +82,13 @@
 }
 
 .FilesystemButtonsArea.area_right .filesystem_util_button {
-    height: 18px;
-    width: 36px;
-    min-width: 56px;
-    min-height: 32px;
+    width: 100%;
 }
 
 /* MOBILE SPECIFICATIONS */
 
-.application.is_mobile_by_initial_width .FilesystemButtonsArea.area_right .filesystem_util_button {
-    
+@container dialog_body (max-width: 680px) {
+    .FilesystemView.is_in_directory .FilesystemButtonsArea.area_right .filesystem_util_button {
+        min-width: 80px;
+    }
 }

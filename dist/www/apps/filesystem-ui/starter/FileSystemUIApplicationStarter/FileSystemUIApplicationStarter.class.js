@@ -6,6 +6,10 @@ Std.classes.FileSystemUIApplicationStarter = class FileSystemUIApplicationStarte
       size: "maximized"
     });
     return app;
+    await Std.classes.Launcher.launch("Panel multipestaña", {
+      size: "maximized"
+    });
+    return app;
   };
 
 }

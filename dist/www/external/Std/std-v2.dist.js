@@ -28780,67 +28780,60 @@ $moduler.toolkit.makeInterface([
     Std.all.TabbedView = Std.views.TabbedView = Std.classes.ViewsRegistry.set("TabbedView", {
   name: "TabbedView",
   template: "<div class=\"TabbedView\">\n"
-  + "    <div class=\"all_tabs_area\">\n"
-  + "        <div class=\"user_tabs_area\">\n"
-  + "            <div class=\"tab\">\n"
-  + "                <div class=\"tab_content\">1</div>\n"
-  + "            </div>\n"
-  + "            <div class=\"tab\">\n"
-  + "                <div class=\"tab_content\">2</div>\n"
-  + "            </div>\n"
-  + "            <div class=\"tab\">\n"
-  + "                <div class=\"tab_content\">3</div>\n"
+  + "    <div class=\"buttons_area\">\n"
+  + "        <div class=\"tab_buttons\">\n"
+  + "            <div class=\"button tab_button\"\n"
+  + "                v-for=\"tab, tabIndex in $locals.openedTabs\"\n"
+  + "                v-bind:key=\"'tab_button_' + tabIndex\">\n"
+  + "                {{ tabIndex+1 }}\n"
   + "            </div>\n"
   + "            <div class=\"flex_100\"></div>\n"
   + "        </div>\n"
-  + "        <div class=\"widget_tabs_area\">\n"
-  + "            <div class=\"tab selected\">\n"
-  + "                <div class=\"tab_content\">Clone</div>\n"
-  + "            </div>\n"
-  + "            <div class=\"tab\">\n"
-  + "                <div class=\"tab_content\">New</div>\n"
+  + "        <div class=\"extra_buttons\">\n"
+  + "            <div class=\"button extra_button\"\n"
+  + "                v-for=\"btn, btnIndex in $locals.extraButtons\"\n"
+  + "                v-bind:key=\"'btn_' + btnIndex\">\n"
+  + "                <Icon :of=\"btn.icon\" size=\"12px\" />\n"
   + "            </div>\n"
   + "        </div>\n"
   + "    </div>\n"
-  + "    <div class=\"opened_tab_area\">\n"
-  + "        <slot></slot>\n"
+  + "    <div class=\"tabs_area\">\n"
+  + "        <div class=\"tab\"\n"
+  + "            v-for=\"tab, tabIndex in $locals.openedTabs\"\n"
+  + "            v-bind:key=\"'tab_panel_' + tabIndex\"\n"
+  + "            :class=\"tab.isSelected ? 'selected' : ''\">\n"
+  + "            {{ tab }}\n"
+  + "        </div>\n"
   + "    </div>\n"
   + "</div>\n",
   props: {
-    view: {
-      type: Object,
-      default: () => ({}),
+    extraButtons: {
+      type: Array,
+      default: () => [],
     },
-    args: {
+    defaultTab: {
       type: Object,
-      default: () => ({}),
-    }
+      default: () => null,
+    },
   },
   created() {
     Std.all.Tracer?.globalInstance.log("Std.views.TabbedView.created", arguments || []);;
-    Sanitize_unwrapped_templates: {
-      this.view.template = this.fixUnwrappedHtml(this.view.template);
-    }
     this.$locals = {
-      currentView: this.view,
-      currentArgs: this.args,
+      openedTabs: [],
     };
   },
   mounted() {
     Std.all.Tracer?.globalInstance.log("Std.views.TabbedView.mounted", arguments || []);;
-    this.setView(this.$locals.currentView, this.$locals.currentArgs);
+    this.addTab(this.defaultTab || Std.classes.Launcher.prepare("Lanzadera de aplicativos"));
   },
   methods: {
-    fixUnwrappedHtml(html) {
-      if(html.trim().startsWith("<")) return html;
-      return `<div>${html}</div>`;
-    },
-    refreshView() {
-      Std.all.Tracer?.globalInstance.log("Std.views.TabbedView.methods.refreshView", arguments || []);;
-      this.$forceUpdate(true);
-    },
-
+    
     // @TOREVIEW: de aquí para adelante, revisar.
+
+    addTab(parameters) {
+      Std.all.Tracer?.globalInstance.log("Std.views.TabbedView.methods.addTab", arguments || []);;
+      $moduler.assert(typeof parameters === "object", "Required «parameters» to be object on «TabbedView.methods.addTab»");
+    },
 
     setView(view, args = {}) {
       Std.all.Tracer?.globalInstance.log("Std.views.TabbedView.methods.setView", arguments || []);;
@@ -31020,7 +31013,7 @@ $moduler.toolkit.makeInterface([
 });
     Std.all.FilesystemView = Std.views.FilesystemView = Std.classes.ViewsRegistry.set("FilesystemView", {
   name: "FilesystemView",
-  template: "<div class=\"FilesystemView View\" v-on:keypress.tab=\"onTabPressInTextEditor\">\n"
+  template: "<div class=\"FilesystemView View\" :class=\"$locals?.locationInfo?.isFile ? 'is_in_file' : $locals?.locationInfo?.isDirectory ? 'is_in_directory' : ''\" v-on:keypress.tab=\"onTabPressInTextEditor\">\n"
   + "    <div class=\"box flex_row\" v-if=\"$locals.fs && $locals.locationInfo\">\n"
   + "        <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_left\" ref=\"left\" side=\"left\" orientation=\"vertical\" :filesystem-view=\"this\"></FilesystemButtonsArea>\n"
   + "        <div class=\"flex_column filesystem_files_area height_100 flex_100\">\n"
@@ -31124,6 +31117,63 @@ $moduler.toolkit.makeInterface([
   },
 },
             {
+  condition: function (fsview) {
+    if(fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".js")) return true;
+    if(fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length === 1 && fsview.$locals.selected[0].path.endsWith(".js")) return true;
+    return false;
+  },
+  class: "background_green_flat_1",
+  icon: "play",
+  click: async ({ fsview }) => {
+    const isActionByFile = fsview.$locals.locationInfo.isFile;
+    const source = isActionByFile ? fsview.$refs.editor_textarea?.value : await fsview.$locals.fs.readFile(fsview.$locals.selected[0].path);
+    let wrapper = "";
+    wrapper += `const module = {exports:undefined};\n`;
+    wrapper += `${source}`;
+    window.eval(wrapper);
+  },
+},
+            {
+  condition: function (fsview) {
+    return fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".fts");
+  },
+  icon: "file-check",
+  class: "",
+  click: async ({ fsview, event }) => {
+    const filename = fsview.$locals.location.split("/").at(-1);
+    const content = fsview.$refs.editor_textarea.value;
+    const FastTaskParser = await Std.classes.ModuleLoader.load("FastTaskParser");
+    let ast, astError;
+    try {
+      ast = FastTaskParser.parse(content);
+    } catch (error) {
+      astError = error;
+    }
+    if(astError) {
+      Std.objects.GlobalToastPort.log({
+        title: "Syntax error in *.fts",
+        message: `SyntaxError: ${astError.message}`,
+        footer: `Located at: ${astError.location.start.offset}|${astError.location.start.line}:${astError.location.start.column}`,
+        timeout: 5000,
+      });
+      return;
+    }
+    const astJson = JSON.stringify(ast, null, 2);
+    await Std.classes.SyntaxHighlighter.load();
+    const highlightedCode = await Std.classes.SyntaxHighlighter.highlightByText(astJson, "json", {
+      block: true,
+      showLineNumbers: true,
+    });
+    Std.classes.Dialogs.findByElement(event.target).openSubdialog({
+      title: `AST de *.fts: ${filename}`,
+      template: `<div><pre class="shj-lang-json">${ highlightedCode }</pre></div>`,
+      cssClasses: "visualizer_dialog",
+      data: { highlightedCode },
+      size: "maximized",
+    });
+  },
+},
+            {
   condition: function (fsview, { syncEventContext }) {
     return fsview.$locals.locationInfo.isFile;
   },
@@ -31172,46 +31222,6 @@ $moduler.toolkit.makeInterface([
     } else {
       editorStyle.whiteSpace = "nowrap";
     }
-  },
-},
-            {
-  condition: function (fsview) {
-    return fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".fts");
-  },
-  icon: "file-check",
-  class: "",
-  click: async ({ fsview, event }) => {
-    const filename = fsview.$locals.location.split("/").at(-1);
-    const content = fsview.$refs.editor_textarea.value;
-    const FastTaskParser = await Std.classes.ModuleLoader.load("FastTaskParser");
-    let ast, astError;
-    try {
-      ast = FastTaskParser.parse(content);
-    } catch (error) {
-      astError = error;
-    }
-    if(astError) {
-      Std.objects.GlobalToastPort.log({
-        title: "Syntax error in *.fts",
-        message: `SyntaxError: ${astError.message}`,
-        footer: `Located at: ${astError.location.start.offset}|${astError.location.start.line}:${astError.location.start.column}`,
-        timeout: 5000,
-      });
-      return;
-    }
-    const astJson = JSON.stringify(ast, null, 2);
-    await Std.classes.SyntaxHighlighter.load();
-    const highlightedCode = await Std.classes.SyntaxHighlighter.highlightByText(astJson, "json", {
-      block: true,
-      showLineNumbers: true,
-    });
-    Std.classes.Dialogs.findByElement(event.target).openSubdialog({
-      title: `AST de *.fts: ${filename}`,
-      template: `<div><pre class="shj-lang-json">${ highlightedCode }</pre></div>`,
-      cssClasses: "visualizer_dialog",
-      data: { highlightedCode },
-      size: "maximized",
-    });
   },
 },
           ],
@@ -31468,23 +31478,6 @@ $moduler.toolkit.makeInterface([
             // Solo fichero:
             // @commented: $.compiler.inject.source("./DefaultButtons/SaveFileAndReturn.js"),
             // @commented: $.compiler.inject.source("./DefaultButtons/SaveFile.js"),
-            {
-  condition: function (fsview) {
-    if(fsview.$locals.locationInfo.isFile && fsview.$locals.location.endsWith(".js")) return true;
-    if(fsview.$locals.locationInfo.isDirectory && fsview.$locals.selected.length === 1 && fsview.$locals.selected[0].path.endsWith(".js")) return true;
-    return false;
-  },
-  class: "background_green_flat_1",
-  icon: "play",
-  click: async ({ fsview }) => {
-    const isActionByFile = fsview.$locals.locationInfo.isFile;
-    const source = isActionByFile ? fsview.$refs.editor_textarea?.value : await fsview.$locals.fs.readFile(fsview.$locals.selected[0].path);
-    let wrapper = "";
-    wrapper += `const module = {exports:undefined};\n`;
-    wrapper += `${source}`;
-    window.eval(wrapper);
-  },
-},
             {
   condition: function (fsview) {
     const { location: file, locationInfo, selected } = fsview.$locals;
@@ -32123,7 +32116,8 @@ $moduler.toolkit.makeInterface([
   + "        <div class=\"launcher_cell\"\n"
   + "            v-on:click=\"() => $std.classes.Launcher.launch(name, {})\"\n"
   + "            v-for=\"launcher, name in $std.classes.Launcher.list()\"\n"
-  + "            v-bind:key=\"'launcher_' + name\">\n"
+  + "            v-bind:key=\"'launcher_' + name\"\n"
+  + "            v-if=\"launcher.name !== 'Lanzadera de aplicativos'\">\n"
   + "            <div class=\"launcher_button\">\n"
   + "                <Icon :of=\"launcher.icon\" size=\"25px\" />\n"
   + "            </div>\n"
@@ -34205,42 +34199,74 @@ $moduler.toolkit.makeInterface([
   static launch(id, immediateParams = {}) {
     $moduler.assert(id in this.launchables, `Launchable «${id}» cannot be launched because it is not registered on «Std.classes.Launcher.launch»`);
     const launchable = this.launchables[id];
+    const dialogParameters = launchable.callback(immediateParams, launchable);
+    return Std.classes.Dialogs.open(dialogParameters);
+  }
+  static prepare(id, immediateParams = {}) {
+    $moduler.assert(id in this.launchables, `Launchable «${id}» cannot be launched because it is not registered on «Std.classes.Launcher.launch»`);
+    const launchable = this.launchables[id];
     return launchable.callback(immediateParams, launchable);
   }
   static {
     Launcher.register("Visualizador de hilos", {
       icon: "spool",
       callback: function (options, launchable) {
-        return Std.classes.Dialogs.open({
+        return {
           title: launchable.name,
           template: "<DialogsTree />",
           uniqueActionId: "Threads viewer",
           ...options,
-        })
-      }
-    });
-    Launcher.register("Explorador de ficheros", {
-      icon: "folder-search",
-      callback: function (options, launchable) {
-        return Std.classes.Dialogs.open({
-          title: launchable.name,
-          template: `<FilesystemExplorer :dynamic-view="this" />`,
-          // uniqueActionId: "Threads viewer",
-          ...options,
-        })
+        };
       }
     });
     Launcher.register("Lanzadera de aplicativos", {
       icon: "home",
       callback: function (options, launchable) {
-        return Std.classes.Dialogs.open({
+        return {
           title: launchable.name,
           template: "<LauncherView />",
           uniqueActionId: "Launcher viewer",
           ...options,
-        })
+        };
       }
     });
+    Launcher.register("Explorador de ficheros", {
+      icon: "folder-search",
+      callback: function (options, launchable) {
+        return {
+          title: launchable.name,
+          template: `<FilesystemExplorer :dynamic-view="this" />`,
+          // uniqueActionId: "Threads viewer",
+          ...options,
+        };
+      }
+    });
+    /*
+    Launcher.register("Panel multipestaña", {
+      icon: "columns-2-plus-right",
+      callback: function (options, launchable) {
+        return {
+          title: launchable.name,
+          template: `<TabbedView :extra-buttons="extraButtons" />`,
+          // uniqueActionId: "Threads viewer",
+          data: {
+            extraButtons: [{
+              icon: "copy-plus",
+              click: function() {
+                
+              }
+            }, {
+              icon: "plus",
+              click: function() {
+                
+              }
+            }]
+          },
+          ...options,
+        };
+      }
+    });
+    //*/
   }
 };
     Std.all.FixedArea = Std.views.FixedArea = Std.classes.ViewsRegistry.set("FixedArea", {

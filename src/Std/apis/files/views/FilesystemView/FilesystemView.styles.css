@@ -32,9 +32,9 @@
 .FilesystemView .area_right,
 .FilesystemView .area_left {
     padding-top: 2px;
-    padding-bottom: 0px;
-    padding-right: 0px;
-    padding-left: 0px;
+    padding-bottom: 2px;
+    padding-right: 2px;
+    padding-left: 2px;
 }
 .FilesystemView .area_bottom {
     padding-top: 0px;
@@ -143,16 +143,20 @@
 }
 .FilesystemView .files_table > .file_row > .file_column.file_icon {
     grid-area: icon;
-    padding-left: 1px;
+    padding-left: 4px;
     padding-right: 4px;
 }
-.FilesystemView .files_table > .file_row > .file_column.file_button_to_select > .file_column_content > .button_to_select {
-    background-color: rgb(225, 225, 225);
+.FilesystemView .files_table > .file_row > .file_column.file_icon > .file_column_content > .select_file_button {
+    width: 100%;
+    background-color: #91919161;
+    border-radius: 3pt;
+    border: none;
+    background-color: rgba(255, 255, 255, 0.466);
+    min-width: 24px;
+    min-height: 24px;
 }
-.FilesystemView .files_table > .file_row > .file_column.file_button_to_select > .file_column_content > .button_to_select.selected {
-    color: black;
-    background-color: rgb(130, 221, 131);
-    box-shadow: 0 0 4px white;
+.FilesystemView .files_table > .file_row.selected > .file_column.file_icon > .file_column_content > .select_file_button {
+    background-color: var(--color_blue_flat_1);
 }
 .FilesystemView .files_table > .file_row > .file_column.file_name {
     grid-area: name;
@@ -202,20 +206,6 @@
     cursor: pointer;
 }
 
-.FilesystemView .file_column_content > .button.select_file_button {
-    width: 42px;
-    min-width: 42px !important;
-    height: 26px;
-    min-height: 26px !important;
-    background-color: #91919161;
-    border-radius: 3pt;
-    border-right: 1px solid var(--files_border_color_1);
-    border-right: 3px double var(--files_border_color_1);
-    border: none;
-}
-.FilesystemView .file_row.selected .file_column_content > .button.select_file_button {
-    background-color: white;
-}
 .FilesystemView .file_column_content > .button.select_file_button.go_up_button {
     border: 1px solid transparent;
     background-color: transparent;
@@ -224,19 +214,24 @@
 
 /* MOBILE SPECIFICATIONS */
 
-.application.is_mobile_by_initial_width .FilesystemView .files_table > .file_row {
-    grid-template-areas: "date name icon";
-}
-.application.is_mobile_by_initial_width .FilesystemView .files_table > .file_row > .file_column.file_name {
-    justify-content: end;
-}
-.application.is_mobile_by_initial_width .FilesystemView .files_table > .file_row > .file_column.file_last_modification {
-    text-align: left;
-}
-.application.is_mobile_by_initial_width .FilesystemView .files_table > .file_row > .file_column.file_icon {
-    grid-area: icon;
-    padding-left: 4px;
-    padding-right: 1px;
+@container dialog_body (max-width: 680px) {
+    .FilesystemView .files_table > .file_row {
+        grid-template-areas: "date name icon";
+    }
+    .FilesystemView .files_table > .file_row > .file_column.file_name {
+        justify-content: end;
+    }
+    .FilesystemView .files_table > .file_row > .file_column.file_last_modification {
+        text-align: left;
+    }
+    .FilesystemView .files_table > .file_row > .file_column.file_icon {
+        grid-area: icon;
+        padding-left: 4px;
+        padding-right: 1px;
+    }
+    .FilesystemView .files_table > .file_row > .file_column.file_icon > .file_column_content > .select_file_button {
+        min-width: 50px;
+    }
 }
 
 /* DIALOG SPECIFICATIONS */

@@ -48,10 +48,11 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
         left: {
           head: [
             $compiler.inject.source("./DefaultButtons/DarkMode.js"),
+            $compiler.inject.source("./DefaultButtons/EvaluateJs.js"),
+            $compiler.inject.source("./CustomButtons/ValidateFastTaskScript.js"),
             $compiler.inject.source("./DefaultButtons/FontSize.js"),
             $compiler.inject.source("./DefaultButtons/FontFamily.js"),
             $compiler.inject.source("./DefaultButtons/TextWrap.js"),
-            $compiler.inject.source("./CustomButtons/ValidateFastTaskScript.js"),
           ],
           tail: [],
         },
@@ -73,7 +74,6 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
             // Solo fichero:
             // @commented: $.compiler.inject.source("./DefaultButtons/SaveFileAndReturn.js"),
             // @commented: $.compiler.inject.source("./DefaultButtons/SaveFile.js"),
-            $compiler.inject.source("./DefaultButtons/EvaluateJs.js"),
             $compiler.inject.source("./DefaultButtons/RenderizeMd.js"),
             $compiler.inject.source("./DefaultButtons/VisualizeMd.js"),
             $compiler.inject.source("./DefaultButtons/VisualizeHtml.js"),
