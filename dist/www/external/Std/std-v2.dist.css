@@ -961,6 +961,9 @@ just:
 .application.is_mobile_by_initial_width .FilesystemButtonsArea.area_right .filesystem_util_button {
     
 }
+.FilesystemExplorer.View {
+    height: 100%;
+}
 .LocationBar {
     padding-top: 1px;
 }

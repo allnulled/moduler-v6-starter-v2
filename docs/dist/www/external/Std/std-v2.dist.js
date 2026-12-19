@@ -31027,7 +31027,7 @@ $moduler.toolkit.makeInterface([
   + "            <FilesystemButtonsArea class=\"flex_1 filesystem_rectable_area area_top\" ref=\"top\" side=\"top\" orientation=\"horizontal\" :filesystem-view=\"this\">\n"
   + "                <LocationBar ref=\"locationBar\" :filesystem-view=\"this\" />\n"
   + "            </FilesystemButtonsArea>\n"
-  + "            <div class=\"filesystem_viewer flex_100 area_center\" ref=\"filesystem_viewer\">\n"
+  + "            <div class=\"filesystem_viewer flex_100 area_center height_100\" ref=\"filesystem_viewer\">\n"
   + "                <template v-if=\"$locals.locationInfo.isFile\">\n"
   + "                    <textarea class=\"flex_100 editor_textarea\"\n"
   + "                        :value=\"$locals.locationInfo.content\"\n"

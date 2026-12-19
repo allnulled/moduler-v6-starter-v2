@@ -9,6 +9,7 @@
 
 /*$compiler.inject.source("@/src/Std/apis/files/views/FilesystemView/FilesystemView.styles.css")*/
 /*$compiler.inject.source("@/src/Std/apis/files/views/FilesystemButtonsArea/FilesystemButtonsArea.styles.css")*/
+/*$compiler.inject.source("@/src/Std/apis/files/views/FilesystemExplorer/FilesystemExplorer.style.css")*/
 /*$compiler.inject.source("@/src/Std/apis/files/views/LocationBar/LocationBar.styles.css")*/
 
 /*$compiler.inject.source("@/src/Std/apis/views/background/ApplicationBackgroundConfigurer/ApplicationBackgroundConfigurer.styles.css")*/

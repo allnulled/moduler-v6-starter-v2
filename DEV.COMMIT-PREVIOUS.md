@@ -1,1 +1,1 @@
-botones para moverse entre dialogos
+botones de minimizar y focalizar en el threads + bugs en rename y delete

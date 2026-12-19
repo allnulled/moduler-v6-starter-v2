@@ -5,7 +5,7 @@
             <FilesystemButtonsArea class="flex_1 filesystem_rectable_area area_top" ref="top" side="top" orientation="horizontal" :filesystem-view="this">
                 <LocationBar ref="locationBar" :filesystem-view="this" />
             </FilesystemButtonsArea>
-            <div class="filesystem_viewer flex_100 area_center" ref="filesystem_viewer">
+            <div class="filesystem_viewer flex_100 area_center height_100" ref="filesystem_viewer">
                 <template v-if="$locals.locationInfo.isFile">
                     <textarea class="flex_100 editor_textarea"
                         :value="$locals.locationInfo.content"
