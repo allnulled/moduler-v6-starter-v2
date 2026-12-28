@@ -1,9 +1,10 @@
-module.exports = async function({ devbin, file }) {
-  const inputFile = devbin.moduler.normalizationOf(`@/src/www/modules/CompilerV7/Parser/CompilerV7Parser.parser.pegjs`);
+module.exports = async function(file) {
+  const inputFile = $moduler.normalizationOf(`@/src/www/modules/CompilerV7/Parser/CompilerV7Parser.parser.pegjs`);
+  console.log(file);
   if(file !== inputFile) return;
   const content = await require("fs").promises.readFile(file, "utf8");
-  const outputFile = devbin.moduler.normalizationOf(`@/src/www/modules/CompilerV7/Parser/CompilerV7Parser.object.js`);
-  let output = require("peggy").generate(content, {
+  const outputFile = $moduler.normalizationOf(`@/src/www/modules/CompilerV7/Parser/CompilerV7Parser.object.js`);
+  let output = Std.parsers.peggy.generate(content, {
     format: "globals",
     exportVar: "CompilerV7Parser",
     output: "source",

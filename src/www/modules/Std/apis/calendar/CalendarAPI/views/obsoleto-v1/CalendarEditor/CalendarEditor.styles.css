@@ -1,0 +1,22 @@
+.CalendarEditor {}
+.CalendarEditor textarea.calendar_editor {
+    font-family: Arial;
+    font-size: 12px;
+}
+.CalendarEditor .calendar_editor_header {
+    font-size: 12px;
+    min-height: 32px;
+    padding: 2px;
+}
+.CalendarEditor .calendar_selector_panel {
+    display: none;
+    padding: 8px;
+    gap: 2px;
+}
+.CalendarEditor .calendar_selector_box {
+    background-color: white;
+    border: 1px solid black;
+}
+.CalendarEditor .calendar_selector_panel.selected {
+    display: block;
+}

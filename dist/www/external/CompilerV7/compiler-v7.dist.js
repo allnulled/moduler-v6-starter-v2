@@ -212,10 +212,11 @@ function peg$parse(input, options) {
   const peg$c12 = "source(";
   const peg$c13 = "string(";
   const peg$c14 = "plain(";
-  const peg$c15 = "template(";
-  const peg$c16 = "modules(";
-  const peg$c17 = "module(";
-  const peg$c18 = "action(";
+  const peg$c15 = "plainModule(";
+  const peg$c16 = "template(";
+  const peg$c17 = "modules(";
+  const peg$c18 = "module(";
+  const peg$c19 = "action(";
 
   const peg$r0 = /^[A-Za-z$_]/;
   const peg$r1 = /^[A-Za-z0-9$_]/;
@@ -236,12 +237,13 @@ function peg$parse(input, options) {
   const peg$e13 = peg$literalExpectation("source(", false);
   const peg$e14 = peg$literalExpectation("string(", false);
   const peg$e15 = peg$literalExpectation("plain(", false);
-  const peg$e16 = peg$literalExpectation("template(", false);
-  const peg$e17 = peg$literalExpectation("modules(", false);
-  const peg$e18 = peg$literalExpectation("module(", false);
-  const peg$e19 = peg$literalExpectation("action(", false);
-  const peg$e20 = peg$classExpectation([["A", "Z"], ["a", "z"], "$", "_"], false, false, false);
-  const peg$e21 = peg$classExpectation([["A", "Z"], ["a", "z"], ["0", "9"], "$", "_"], false, false, false);
+  const peg$e16 = peg$literalExpectation("plainModule(", false);
+  const peg$e17 = peg$literalExpectation("template(", false);
+  const peg$e18 = peg$literalExpectation("modules(", false);
+  const peg$e19 = peg$literalExpectation("module(", false);
+  const peg$e20 = peg$literalExpectation("action(", false);
+  const peg$e21 = peg$classExpectation([["A", "Z"], ["a", "z"], "$", "_"], false, false, false);
+  const peg$e22 = peg$classExpectation([["A", "Z"], ["a", "z"], ["0", "9"], "$", "_"], false, false, false);
 
   function peg$f0() {    return getTokens(text())  }
   function peg$f1() {    return getTokens(text())  }
@@ -1302,25 +1304,25 @@ function peg$parse(input, options) {
           if (peg$silentFails === 0) { peg$fail(peg$e15); }
         }
         if (s1 === peg$FAILED) {
-          if (input.substr(peg$currPos, 9) === peg$c15) {
+          if (input.substr(peg$currPos, 12) === peg$c15) {
             s1 = peg$c15;
-            peg$currPos += 9;
+            peg$currPos += 12;
           } else {
             s1 = peg$FAILED;
             if (peg$silentFails === 0) { peg$fail(peg$e16); }
           }
           if (s1 === peg$FAILED) {
-            if (input.substr(peg$currPos, 8) === peg$c16) {
+            if (input.substr(peg$currPos, 9) === peg$c16) {
               s1 = peg$c16;
-              peg$currPos += 8;
+              peg$currPos += 9;
             } else {
               s1 = peg$FAILED;
               if (peg$silentFails === 0) { peg$fail(peg$e17); }
             }
             if (s1 === peg$FAILED) {
-              if (input.substr(peg$currPos, 7) === peg$c17) {
+              if (input.substr(peg$currPos, 8) === peg$c17) {
                 s1 = peg$c17;
-                peg$currPos += 7;
+                peg$currPos += 8;
               } else {
                 s1 = peg$FAILED;
                 if (peg$silentFails === 0) { peg$fail(peg$e18); }
@@ -1332,6 +1334,15 @@ function peg$parse(input, options) {
                 } else {
                   s1 = peg$FAILED;
                   if (peg$silentFails === 0) { peg$fail(peg$e19); }
+                }
+                if (s1 === peg$FAILED) {
+                  if (input.substr(peg$currPos, 7) === peg$c19) {
+                    s1 = peg$c19;
+                    peg$currPos += 7;
+                  } else {
+                    s1 = peg$FAILED;
+                    if (peg$silentFails === 0) { peg$fail(peg$e20); }
+                  }
                 }
               }
             }
@@ -1357,7 +1368,7 @@ function peg$parse(input, options) {
       peg$currPos++;
     } else {
       s1 = peg$FAILED;
-      if (peg$silentFails === 0) { peg$fail(peg$e20); }
+      if (peg$silentFails === 0) { peg$fail(peg$e21); }
     }
     if (s1 !== peg$FAILED) {
       s2 = [];
@@ -1366,7 +1377,7 @@ function peg$parse(input, options) {
         peg$currPos++;
       } else {
         s3 = peg$FAILED;
-        if (peg$silentFails === 0) { peg$fail(peg$e21); }
+        if (peg$silentFails === 0) { peg$fail(peg$e22); }
       }
       while (s3 !== peg$FAILED) {
         s2.push(s3);
@@ -1375,7 +1386,7 @@ function peg$parse(input, options) {
           peg$currPos++;
         } else {
           s3 = peg$FAILED;
-          if (peg$silentFails === 0) { peg$fail(peg$e21); }
+          if (peg$silentFails === 0) { peg$fail(peg$e22); }
         }
       }
       peg$savedPos = s0;
@@ -1653,6 +1664,18 @@ function peg$parse(input, options) {
     return { token, replacedBy: replacement };
   }
 },
+              plainModule: {
+  async detokenize(context) {
+    const { token, state, index, compiler} = context;
+    const innerCode = state.input.source.slice(...token.innerLocation);
+    const innerParameters = state.constructor.evaluateJs(`return [${innerCode}];`);
+    const targetFileBrute = innerParameters[0];
+    $moduler.assert(!targetFileBrute.startsWith("."), `Instruction «$compiler.inject.plainModule» does not accept relative paths due to historically demonstrated unnecessary misunderstandings`);
+    const submoduler = compiler.moduler.cloneForFile(state.input.file.path);
+    const replacement = await submoduler._readPath(targetFileBrute);
+    return { token, replacedBy: compiler._wrapAsPlainModule(replacement, targetFileBrute) };
+  }
+},
               template: {
   async detokenize({ token, state, index, compiler}) {
     const innerCode = state.input.source.slice(...token.innerLocation);
@@ -1850,6 +1873,20 @@ function peg$parse(input, options) {
               `    ${source}`,
               `  }).call(this));`,
               `}).call(this, ${modulerVarname}.reserveFile("${rootpath}"))`,
+            ].join("\n");
+          },
+          _wrapAsPlainModule(source, rootpath, modulerVarname = "$moduler") {
+            return [
+              `(function() {`,
+              `  const module = { exports: {} };`,
+              `  try {`,
+              `    ${source}`,
+              `  } catch(error) {`,
+              `    throw error;`,
+              `  } finally {`,
+              `    return module.exports;`,
+              `  }`,
+              `})()`,
             ].join("\n");
           },
           async _wrapAsModulesCollection(collection, rootpath, context, modulerVarname = "$moduler") {

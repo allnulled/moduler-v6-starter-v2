@@ -1,0 +1,149 @@
+Std.classes.ViewsRegistry.set("CalendarEditor", {
+  name: "CalendarEditor",
+  template: $compiler.inject.string("./CalendarEditor.view.html"),
+  props: {
+    explorer: {
+      type: Std.externals.Vue2,
+      required: true,
+    }
+  },
+  data() {
+    return {};
+  },
+  created() {
+    $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarEditor.created" });
+    this.$locals = {
+      // Principales:
+      pages: null,
+      pageSelector: null,
+      pageContent: null,
+      // Secundarios:
+      readerForCache: null,
+      readerForPayload: null,
+    };
+  },
+  async mounted() {
+    $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarEditor.mounted" });
+    this.syncView();
+    window.lce = this;
+  },
+  computed: {},
+  methods: {
+    updateData() {
+      this.updatePagesFromSource();
+      this.updatePage();
+    },
+    updatePage() {
+      this.$locals.pageSelector = this.explorer.$locals.cached.moment.day;
+      if (this.$locals.pageSelector in this.$locals.pages) {
+        this.$locals.pageContent = this.$locals.pages[this.$locals.pageSelector].content;
+      } else {
+        this.$locals.pageContent = "";
+      }
+    },
+    syncView() {
+      this.updateData();
+      this.syncTextarea();
+    },
+    syncTextarea() {
+      this.$refs.editorTextarea.value = this.$locals.pageContent.trim();
+    },
+    goToPreviousDay() {
+      return this.explorer.goto("edit/" + this.explorer.$locals.selected.moment.newClone.decrease({ day: 1 }).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT));
+    },
+    goToNextDay() {
+      return this.explorer.goto("edit/" + this.explorer.$locals.selected.moment.newClone.increase({ day: 1 }).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT));
+    },
+    savePage(withoutCache = true) {
+      const sourceInput = this.explorer.$locals.cached.script.source;
+      const pages = this.$locals.pages;
+      const dayString = this.explorer.$locals.cached.moment.day;
+      pages[dayString] = Object.assign(pages[dayString] || {}, {
+        header: `Day("${dayString}");`,
+        content: this.$refs.editorTextarea.value.trim(),
+      });
+      const newSourceInput = Object.keys(pages).sort((a, b) => a === "preload" ? -1 : b === "preload" ? 1 : a > b ? 1 : 0).reduce((out, it) => {
+        const page = pages[it];
+        out += "\n";
+        out += page.header;
+        out += page.content.trim();
+        return out;
+      }, "");
+      Proceso_de_cacheo_para_ir_mas_rapido:
+      if (!withoutCache) {
+        break Proceso_de_cacheo_para_ir_mas_rapido;
+        const pageId = this.$locals.pageSelector;
+        const pageSource = this.$refs.editorTextarea.value;
+        const pageData = pages[pageId];
+        const pageIndex = pageData ? pageData.headerPos : -1;
+        console.log({
+          pageId,
+          pageSource,
+          pageData,
+          pageIndex,
+        });
+      }
+      this.explorer.saveFile(newSourceInput);
+      return Object.assign(this.explorer.$locals.cached.script, {
+        readerForCache: null,
+        readerForPayload: null,
+      });
+    },
+    viewHighlightedCode() {
+      return Std.classes.SyntaxHighlighter.showHighlightedCodeOf(this.$refs.editorTextarea.value, "js", this.$el);
+    },
+    tryEval(input) {
+      try {
+        const Day = (...it) => it;
+        return eval(`${input}`);
+      } catch (error) { }
+    },
+    updatePagesFromSource() {
+      const sourceInput = this.explorer.$locals.cached.script.source;
+      const splitters = [...sourceInput.matchAll(/(^|(?!\n))Day\([^\)]+\);?\n?/g)].reduce((out, it) => {
+        const textMatch = it[0];
+        const dayArgs = this.tryEval(textMatch);
+        if ((!dayArgs) || (!dayArgs.length)) return out;
+        const day = StdDate.safelyFrom(dayArgs[0], null);
+        if (!day) return out;
+        const title = dayArgs[1] || null;
+        if (day) out.push({
+          text: textMatch,
+          pos: it.index,
+          id: day.format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT),
+          title: title,
+        });
+        return out;
+      }, []);
+      const pages = splitters.reduce((out, it, index) => {
+        const previousPage = out.at(-1);
+        const currentStart = previousPage.headerPos + (previousPage.header?.length || 0);
+        const currentContent = sourceInput.substring(currentStart, it.pos);
+        previousPage.content = currentContent;
+        out.push({
+          day: it.id,
+          title: it.title,
+          header: it.text,
+          headerPos: it.pos,
+          content: null,
+        });
+        if (index === splitters.length - 1) {
+          out.at(-1).content = sourceInput.substring(it.pos + it.text.length);
+        }
+        return out;
+      }, [{
+        day: null,
+        title: "preload",
+        header: "",
+        headerPos: 0,
+        content: "",
+      }]);
+      // return pages;
+      return this.$locals.pages = pages.reduce((out, page) => {
+        out[page.day || page.title] = page;
+        return out;
+      }, {});
+    }
+  },
+  static: {},
+})

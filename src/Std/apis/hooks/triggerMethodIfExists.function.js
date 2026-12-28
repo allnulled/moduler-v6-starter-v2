@@ -13,7 +13,9 @@ function triggerMethodIfExists(base, method, args = [], scope = false) {
    */
   $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.functions.triggerMethodIfExists"});
   let output = undefined;
+  $moduler.assert(typeof method === "string", `Required «method=arguments[1]» to be string but «${typeof method}» was found instead on «Std.functions.triggerMethodIfExists»`);
   if(base && (typeof base[method] === "function")) {
+    $moduler.assert(Array.isArray(args), `Required «args=arguments[2]» to be array but «${typeof args}» was found instead on «Std.functions.triggerMethodIfExists»`);
     if(scope) {
       const output = base[method].call(scope, ...args);
       return output;

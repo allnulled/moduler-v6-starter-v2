@@ -1,0 +1,73 @@
+<div class="CalendarEditor View flex_column position_absolute inset_0" v-if="$locals.isLoaded">
+    
+    <div class="editor_body flex_1 flex_row">
+        <div class="flex_column flex_100 position_relative pad_left_2 pad_bottom_2">
+            <div class="flex_none flex_row calendar_editor_header">
+                <div class="flex_100 calendar_editor_title" ref="title">
+                    {{ currentPage.head?.title || "-" }}
+                </div>
+                <div class="flex_1 calendar_editor_day" ref="day">
+                    {{ currentPage?.head?.day || "-" }}
+                </div>
+            </div>
+            <textarea
+                class="flex_1 normal calendar_editor overflow_scroll"
+                spellcheck="false"
+                ref="source"
+                :value="currentPage?.body?.content.trim() || ''"
+                v-focus
+            />
+            <div class="calendar_selector_panel position_absolute inset_0 pad_left_4 pad_bottom_4" ref="calendarSelector">
+                <pre class="source_code_1">{{ calendar.$locals.cache.selectedDateFormattedToDay }}</pre>
+                <div class="day_row"
+                    v-for="dayContent, dayId in calendar.$locals.controller.reader.data.days"
+                    v-bind:key="'day_' + dayId"
+                    v-if="dayId === calendar.$locals.cache.selectedDateFormattedToDay">
+                    <div>Día {{ dayId }}:</div>
+                    <div class="hour_row"
+                        v-for="hourContent, hourId in dayContent"
+                        v-bind:key="'day_' + dayId + '_hour_' + hourId">
+                        <div>A las {{ hourId }}:</div>
+                        <div class="input_row"
+                            v-for="inputContent, inputId in hourContent"
+                            v-bind:key="'day_' + dayId + '_hour_' + hourId + '_input_' + inputId">
+                            <div>{{ inputContent.tasks }}</div>
+                        </div>
+                    </div>
+                </div>
+                <pre class="source_code_1">{{ $locals.pages }}</pre>
+                <pre class="source_code_1">{{ calendar.$locals.controller.reader.data }}</pre>
+            </div>
+        </div>
+        <div class="flex_none flex_column gap_2 pad_horizontal_2">
+            <div class="button normal calendar_util_button" v-on:click="saveSource">
+                <Icon of="save" size="18px" />
+            </div>
+            <div class="button normal calendar_util_button" v-on:click="showHighlightedCode">
+                <Icon of="braces" size="18px" />
+            </div>
+            <div class="button normal calendar_util_button" v-on:click="showHighlightedFile">
+                <Icon of="telescope" size="18px" />
+            </div>
+            <div class="button normal calendar_util_button" v-on:click="toggleCalendarDays">
+                <Icon of="calendar-days" size="18px" />
+            </div>
+            <div class="button normal calendar_util_button" v-on:click="goToToday">
+                <Icon of="calendar-sync" size="18px" />
+            </div>
+            <div class="button normal calendar_util_button" v-on:click="goToPreviousWeekDay">
+                <Icon of="arrow-up" size="18px" />
+            </div>
+            <div class="button normal calendar_util_button" v-on:click="goToPreviousDay">
+                <Icon of="arrow-left" size="18px" />
+            </div>
+            <div class="button normal calendar_util_button" v-on:click="goToNextDay">
+                <Icon of="arrow-right" size="18px" />
+            </div>
+            <div class="button normal calendar_util_button" v-on:click="goToNextWeekDay">
+                <Icon of="arrow-down" size="18px" />
+            </div>
+        </div>
+    </div>
+
+</div>

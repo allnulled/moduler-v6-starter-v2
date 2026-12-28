@@ -1,0 +1,16 @@
+.CalendarEditor {}
+.CalendarEditor textarea.calendar_editor {
+    font-family: Arial;
+    font-size: 12px;
+}
+
+.application.is_dark_mode .CalendarEditor textarea.calendar_editor {
+    background-color: rgba(0,0,0,0.6);
+}
+.CalendarEditor .agenda_buttons_panel {
+    
+}
+.CalendarEditor .agenda_button {
+    min-width: 46px;
+    min-height: 23px;
+}

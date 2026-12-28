@@ -12,10 +12,16 @@
 /*$compiler.inject.source("@/src/Std/apis/files/views/FilesystemExplorer/FilesystemExplorer.style.css")*/
 /*$compiler.inject.source("@/src/Std/apis/files/views/LocationBar/LocationBar.styles.css")*/
 
+/*$compiler.inject.source("@/src/www/modules/Std/apis/calendar/CalendarAPI/views/CalendarEditor/CalendarEditor.styles.css")*/
+/*$compiler.inject.source("@/src/www/modules/Std/apis/calendar/CalendarAPI/views/CalendarExplorer1/CalendarExplorer1.style.css")*/
+/*$compiler.inject.source("@/src/www/modules/Std/apis/calendar/CalendarAPI/views/CalendarViewer/CalendarViewer.styles.css")*/
+
 /*$compiler.inject.source("@/src/Std/apis/views/background/ApplicationBackgroundConfigurer/ApplicationBackgroundConfigurer.styles.css")*/
 /*$compiler.inject.source("@/src/Std/apis/views/background/ApplicationBackgroundWidget/ApplicationBackgroundWidget.styles.css")*/
 /*$compiler.inject.source("@/src/Std/apis/views/containers/ContextualView/ContextualView.style.css")*/
 /*$compiler.inject.source("@/src/Std/apis/views/containers/TabbedView/TabbedView.style.css")*/
+/*$compiler.inject.source("@/src/Std/apis/views/breadcrumb/Breadcrumb/Breadcrumb.styles.css")*/
+
 /*$compiler.inject.source("@/src/Std/apis/views/dialogs/DialogsPort/DialogsPort.style.css")*/
 /*$compiler.inject.source("@/src/Std/apis/views/dialogs/DialogView/DialogView.style.css")*/
 /*$compiler.inject.source("@/src/Std/apis/views/dialogs/DialogsTreeNode/DialogsTreeNode.style.css")*/

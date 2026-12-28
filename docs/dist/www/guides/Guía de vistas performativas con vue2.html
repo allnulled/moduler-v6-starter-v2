@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>Gu&iacute;a de vistas performativas con vue2</title>
+            <style>
+/* From extension vscode.github */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+.vscode-dark img[src$=\#gh-light-mode-only],
+.vscode-light img[src$=\#gh-dark-mode-only],
+.vscode-high-contrast:not(.vscode-high-contrast-light) img[src$=\#gh-light-mode-only],
+.vscode-high-contrast-light img[src$=\#gh-dark-mode-only] {
+	display: none;
+}
+
+</style>
+            <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex/dist/katex.min.css">
+<link href="https://cdn.jsdelivr.net/npm/katex-copytex@latest/dist/katex-copytex.min.css" rel="stylesheet" type="text/css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/markdown.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/highlight.css">
+<style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe WPC', 'Segoe UI', system-ui, 'Ubuntu', 'Droid Sans', sans-serif;
+                font-size: 14px;
+                line-height: 1.6;
+            }
+        </style>
+        <style>
+.task-list-item {
+    list-style-type: none;
+}
+
+.task-list-item-checkbox {
+    margin-left: -20px;
+    vertical-align: middle;
+    pointer-events: none;
+}
+</style>
+<style>
+:root {
+  --color-note: #0969da;
+  --color-tip: #1a7f37;
+  --color-warning: #9a6700;
+  --color-severe: #bc4c00;
+  --color-caution: #d1242f;
+  --color-important: #8250df;
+}
+
+</style>
+<style>
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-note: #2f81f7;
+    --color-tip: #3fb950;
+    --color-warning: #d29922;
+    --color-severe: #db6d28;
+    --color-caution: #f85149;
+    --color-important: #a371f7;
+  }
+}
+
+</style>
+<style>
+.markdown-alert {
+  padding: 0.5rem 1rem;
+  margin-bottom: 16px;
+  color: inherit;
+  border-left: .25em solid #888;
+}
+
+.markdown-alert>:first-child {
+  margin-top: 0
+}
+
+.markdown-alert>:last-child {
+  margin-bottom: 0
+}
+
+.markdown-alert .markdown-alert-title {
+  display: flex;
+  font-weight: 500;
+  align-items: center;
+  line-height: 1
+}
+
+.markdown-alert .markdown-alert-title .octicon {
+  margin-right: 0.5rem;
+  display: inline-block;
+  overflow: visible !important;
+  vertical-align: text-bottom;
+  fill: currentColor;
+}
+
+.markdown-alert.markdown-alert-note {
+  border-left-color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-note .markdown-alert-title {
+  color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-important {
+  border-left-color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-important .markdown-alert-title {
+  color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-warning {
+  border-left-color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-warning .markdown-alert-title {
+  color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-tip {
+  border-left-color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-tip .markdown-alert-title {
+  color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-caution {
+  border-left-color: var(--color-caution);
+}
+
+.markdown-alert.markdown-alert-caution .markdown-alert-title {
+  color: var(--color-caution);
+}
+
+</style>
+        
+        </head>
+        <body class="vscode-body vscode-light">
+            <span id="markdown-mermaid" aria-hidden="true" data-config="{&quot;darkModeTheme&quot;:&quot;vscode&quot;,&quot;lightModeTheme&quot;:&quot;vscode&quot;,&quot;maxTextSize&quot;:50000,&quot;clickDrag&quot;:&quot;alt&quot;,&quot;showControls&quot;:&quot;onHoverOrFocus&quot;,&quot;resizable&quot;:true,&quot;maxHeight&quot;:&quot;&quot;}"></span>
+				<h1 id="guía-de-vistas-performativas-con-vue2">Guía de vistas performativas con vue2</h1>
+<p>Vue2 viene con muchas features para hacer más fácil el desarrollo, pero se penaliza la performance.</p>
+<p>Con estos consejos evitas las features que tienen esa penalización, y ofrezco una alternativa más performance-friendly en cada caso.</p>
+<h1 id="índice">Índice</h1>
+<ul>
+<li><a href="#gu%C3%ADa-de-vistas-performativas-con-vue2">Guía de vistas performativas con vue2</a></li>
+<li><a href="#%C3%ADndice">Índice</a></li>
+<li><a href="#tabla-de-features-prohibidas">Tabla de features prohibidas</a></li>
+<li><a href="#tabla-de-features-permitidas">Tabla de features permitidas</a></li>
+<li><a href="#pr%C3%A1cticas-necesarias">Prácticas necesarias</a></li>
+<li><a href="#preguntas">Preguntas</a>
+<ul>
+<li><a href="#cu%C3%A1l-ser%C3%ADa-la-idea-de-este-m%C3%A9todo-entonces">Cuál sería la idea de este método entonces?</a></li>
+<li><a href="#por-qu%C3%A9-evitar-forceupdate">Por qué evitar $forceUpdate?</a></li>
+<li><a href="#por-qu%C3%A9-usan-forceupdate-entonces">Por qué usan $forceUpdate entonces?</a></li>
+</ul>
+</li>
+</ul>
+<h1 id="tabla-de-features-prohibidas">Tabla de features prohibidas</h1>
+<p>Las features prohibidas pasan por (no están todas):</p>
+<table>
+<thead>
+<tr>
+<th>Prohibido</th>
+<th>Alternativa</th>
+<th>Problema intrínseco</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>v-model</code></td>
+<td><code>save &amp; load buttons</code></td>
+<td>Saturan el event loop</td>
+</tr>
+<tr>
+<td><code>v-if</code></td>
+<td><code>syncMethod</code> + <code>css(display:none)</code></td>
+<td>Dependen del $forceUpdate</td>
+</tr>
+<tr>
+<td><code>v-show / v-hide</code></td>
+<td><code>syncMethod</code> + <code>css(display:none)</code></td>
+<td>Dependen del $forceUpdate</td>
+</tr>
+<tr>
+<td><code>v-show / v-hide</code></td>
+<td><code>syncMethod</code> + <code>css(display:none)</code></td>
+<td>Dependen del $forceUpdate</td>
+</tr>
+<tr>
+<td><code>$el.querySelectorAll</code></td>
+<td><code>ref</code></td>
+<td>Son operaciones muy masivas</td>
+</tr>
+<tr>
+<td><code>$el.querySelector</code></td>
+<td><code>ref</code></td>
+<td>Entre estas dos, mejor ref</td>
+</tr>
+<tr>
+<td><code>$el.{children/parentElement}</code></td>
+<td><code>ref</code></td>
+<td>Entre estas dos, mejor ref</td>
+</tr>
+<tr>
+<td><code>:atributos-dinamicos</code></td>
+<td><code>syncMethod</code></td>
+<td>Dependen del $forceUpdate</td>
+</tr>
+<tr>
+<td><code>v-for</code></td>
+<td><code>&lt;CustomComponent&gt;</code> + <code>syncMethod a ref.syncView</code></td>
+<td>Dependen del $forceUpdate</td>
+</tr>
+<tr>
+<td><code>{{ template.prints }}</code></td>
+<td><code>syncMethod</code> + <code>textContent</code></td>
+<td>Dependen del $forceUpdate</td>
+</tr>
+<tr>
+<td><code>&lt;C&gt;slots&lt;/C&gt;</code></td>
+<td><code>DynamicView</code> + <code>setView</code></td>
+<td>Dependen del $forceUpdate</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>$locals</code> + <code>updateMethod</code></td>
+<td>Preasumen omni-reactividad, con workarounds raros</td>
+</tr>
+<tr>
+<td><code>watched</code></td>
+<td><code>$locals</code> + <code>Proxy</code> + <code>updateMethod</code></td>
+<td>Preasumen omni-reactividad</td>
+</tr>
+<tr>
+<td><code>computed</code> + <code>get</code></td>
+<td><code>$locals</code> + <code>Proxy</code> + <code>updateMethod</code></td>
+<td>Impiden cacheo en template</td>
+</tr>
+<tr>
+<td><code>computed</code> + <code>set</code></td>
+<td><code>$locals</code> + <code>Proxy</code></td>
+<td>Para una que no tiene pegas, no compres toda la API</td>
+</tr>
+</tbody>
+</table>
+<h1 id="tabla-de-features-permitidas">Tabla de features permitidas</h1>
+<p>Las features permitidas pasan por (no están todas):</p>
+<table>
+<thead>
+<tr>
+<th>Permitido</th>
+<th>Razón</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;elementos atributos=&quot;*&quot;&gt;</code></td>
+<td>Son el alfabeto.</td>
+</tr>
+<tr>
+<td><code>&lt;CustomComponents&gt;</code></td>
+<td>Son las palabras.</td>
+</tr>
+<tr>
+<td><code>v-on:events</code></td>
+<td>No dependen de la función render</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td>Son el puente al DOM, a la realidad sería</td>
+</tr>
+</tbody>
+</table>
+<h1 id="prácticas-necesarias">Prácticas necesarias</h1>
+<p>Además de incurrir y evitar las features anteriores, habría que:</p>
+<ul>
+<li>Familia de métodos <code>update*</code>
+<ul>
+<li>que actualicen las partes del <strong>modelo</strong>, los datos locales</li>
+<li>que se agrupen en un método: <code>updateData</code></li>
+<li>que no use <code>$forceUpdate</code> en ningún caso</li>
+</ul>
+</li>
+<li>Familia de métodos <code>sync*</code>
+<ul>
+<li>que actualicen las partes de la <strong>vista</strong>, del DOM</li>
+<li>que se agrupen en un método: <code>syncView</code></li>
+<li>que no use <code>$forceUpdate</code> en ningún caso</li>
+<li>el <code>syncView</code> llama al <code>updateData</code> dentro (como <code>$forceUpdate</code> a <code>data</code> en vue2)</li>
+</ul>
+</li>
+<li>Subcomponentes siempre con <code>syncView</code>
+<ul>
+<li>la sincronización de la vista debe poder pasarse a los hijos sin problemas</li>
+<li>el método <code>syncView</code> es la convención de canal para esta propagación en la jerarquía</li>
+</ul>
+</li>
+</ul>
+<h1 id="preguntas">Preguntas</h1>
+<p>A continuación algunas preguntas para completar la explicación.</p>
+<h2 id="cuál-sería-la-idea-de-este-método-entonces">Cuál sería la idea de este método entonces?</h2>
+<ul>
+<li>Evitar usar a vue2 para re-renderizar datos (evitar $forceUpdate, puedes escucharlo con <code>updated</code>)
+<ul>
+<li>las plantillas de vue2 deben construir el árbol DOM
+<ul>
+<li>imprescindible: el que necesitas sí o sí
+<ul>
+<li>para establecer un puente con el DOM, la realidad</li>
+</ul>
+</li>
+<li>irremplazable: sin v-if ni v-for
+<ul>
+<li>para no encontrarse que un $refs[x] pueda estar o no</li>
+</ul>
+</li>
+<li>evitando las features anteriormente descritas
+<ul>
+<li>para que el componente sea coherente con esta metodología</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>luego en el <code>mounted</code> llamar a <code>updateData</code> + <code>syncView</code></li>
+</ul>
+</li>
+<li>De esta forma, evitando $forceUpdate, podemos construir plantillas que no se auto-reconstruyen y penalizan performance</li>
+</ul>
+<h2 id="por-qué-evitar-forceupdate">Por qué evitar $forceUpdate?</h2>
+<ul>
+<li>El re-cargado de datos (<code>.data</code>) es costoso e innecesario</li>
+<li>El re-renderizado (<code>.$forceUpdate</code>) es muy costoso e innecesario</li>
+<li>El algoritmo de renderizado de $forceUpdate:
+<ul>
+<li>no permite actualización parcial ni de la vista, ni del modelo
+<ul>
+<li>si el usuario cambia una tontería que con js sería un <code>classList.toggle</code></li>
+<li>el <code>$forceUpdate</code> va a repasar toda la template igualmente</li>
+<li>para programar está bien, porque te evitas cubrir los caminitos cortos de la interacción</li>
+<li>pero en userland es tiempo comprobando cosas que no vienen al caso
+<ul>
+<li>que se comprueban para no dar más trabajo al programador</li>
+<li>y vue y estos tienen un algoritmo de cacheo que muchas veces puede ser rápido
+<ul>
+<li>porque es: compruebo el nombre del <code>tagName</code> y el <code>key</code> y sigo</li>
+<li>y muchas veces, con esas 2 preguntas ya te evitas reconstruir no 1 componente, sino una branca de indeterminados componentes</li>
+<li>pero a la que incurres 1 sola vez, ya está, se puede perder</li>
+<li>y luego tienes la casuística 2 donde:
+<ul>
+<li>&quot;ay, no se refresca, pon un $forceUpdate&quot;</li>
+<li>fin. project-killer es, esta tontería:
+<ul>
+<li>Se empieza a liar la cosa</li>
+<li>Ahora me pasa aquí</li>
+<li>Empieza con un &quot;recursive call stack&quot; de <code>mounted</code>-<code>$forceUpdate</code>-<code>updated</code></li>
+<li>Y cuando te quieres dar cuenta, &quot;eh, un momento, por qué pasa 2 veces por aquí&quot;</li>
+<li>Y aquí muere la aplicación, y el framework queda tocadísimo, a veces también</li>
+<li>Todo esto pasa por no controlar los 2 flujos:
+<ul>
+<li>actualización del modelo</li>
+<li>actualización de la vista</li>
+</ul>
+</li>
+<li>El $forceUpdate ha estado bien para aprender, pero es 1 polyfill <em>si has entendido lo que hace vs lo que podría hacer</em></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="por-qué-usan-forceupdate-entonces">Por qué usan $forceUpdate entonces?</h2>
+<ul>
+<li>Porque para programar es más fácil</li>
+<li>Pero algorítmicamente tiene asunciones que degradan mucho el re-pintado del UI
+<ul>
+<li><code>v-model</code> asume un doble-binding con los datos que es performance-killer al escalar mínimamente</li>
+<li><code>data</code> igual</li>
+<li><code>watched</code> igual</li>
+<li><code>computed</code> no lleva el cacheo solo, necesitas:
+<ul>
+<li>a otra memoria más mínimo
+<ul>
+<li>para caché</li>
+</ul>
+</li>
+<li>control del re-renderizado, que <code>render</code> por template te lo quita
+<ul>
+<li>para actualizar la caché</li>
+</ul>
+</li>
+</ul>
+</li>
+<li></li>
+</ul>
+</li>
+</ul>
+
+            <script async src="https://cdn.jsdelivr.net/npm/katex-copytex@latest/dist/katex-copytex.min.js"></script>
+            
+        </body>
+        </html>

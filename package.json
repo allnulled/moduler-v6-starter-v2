@@ -16,11 +16,15 @@
   "devDependencies": {
     "@speed-highlight/core": "^2.2.3",
     "chokidar": "^5.0.0",
+    "esbuild": "^0.28.2",
     "express": "^5.3.0",
     "picomatch": "^4.0.7",
     "socket.io": "^4.8.4"
   },
   "dependencies": {
+    "acorn": "^8.19.2",
+    "acorn-walk": "^8.3.5",
+    "astring": "^1.9.0",
     "cli-table3": "^0.6.5"
   }
 }

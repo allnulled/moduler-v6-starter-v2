@@ -13,7 +13,7 @@
     text-align: left;
     min-width: 160px;
     max-width: 90%;
-    overflow: scroll;
+    overflow: visible;
 }
 .ToastView > .toast_title,
 .ToastView > .toast_message,

@@ -26,6 +26,7 @@
     min-height: 2px;
 }
 
+.CalendarExplorer1 .calendar_util_button,
 .FilesystemButtonsArea .filesystem_util_button {
     color: black;
     box-shadow: none;
@@ -38,9 +39,11 @@
     color: currentColor;
     border-radius: 3pt;
 }
+.CalendarExplorer1 .calendar_util_button:hove,
 .FilesystemButtonsArea .filesystem_util_button:hover {
     background-color: #b7b7b7;
 }
+.CalendarExplorer1 .calendar_util_button.selected,
 .FilesystemButtonsArea .filesystem_util_button.selected  {
     box-shadow: inset 0 0 2px black;
     color: #000 !important;
@@ -81,6 +84,7 @@
     display: none;
 }
 
+.CalendarExplorer1 .calendar_util_button,
 .FilesystemButtonsArea.area_right .filesystem_util_button {
     width: 100%;
 }
@@ -88,6 +92,7 @@
 /* MOBILE SPECIFICATIONS */
 
 @container dialog_body (max-width: 680px) {
+    .CalendarExplorer1 .calendar_util_button,
     .FilesystemView.is_in_directory .FilesystemButtonsArea.area_right .filesystem_util_button {
         min-width: 80px;
     }

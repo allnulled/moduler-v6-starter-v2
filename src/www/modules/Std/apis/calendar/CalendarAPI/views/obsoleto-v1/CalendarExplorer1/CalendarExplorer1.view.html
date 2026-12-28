@@ -1,0 +1,39 @@
+<div class="CalendarExplorer1 View flex_column position_relative">
+    <div class="position_absolute inset_0 flex_column"
+        v-if="$locals.isLoaded">
+        <div class="flex_none flex_row gap_2 pad_2">
+            <div class="flex_1">
+                <div class="button normal calendar_util_button"
+                    :class="$locals.selected.panel === 'view' ? 'selected' : ''"
+                    ref="view_button"
+                    v-on:click="() => selectPanel('view')">
+                    <Icon of="eye"
+                        size="18px" />
+                </div>
+            </div>
+            <div class="flex_1">
+                <div class="button normal calendar_util_button"
+                    :class="$locals.selected.panel === 'edit' ? 'selected' : ''"
+                    ref="edit_button"
+                    v-on:click="() => selectPanel('edit')">
+                    <Icon of="pencil"
+                        size="18px" />
+                </div>
+            </div>
+        </div>
+        <span v-bind:key="'dbg_' + $locals.uid">{{ $locals.selected.panel }}</span>
+        <div class="flex_1 position_relative overflow_hidden"
+            v-bind:key="'calendar_explorer_instance_' + $locals.uid">
+            <div class="calendar_panel tabbed_panel position_absolute inset_0"
+                :class="$locals.selected.panel === 'view' ? 'selected' : ''">
+                <CalendarViewer ref="viewer"
+                    :calendar="this" />
+            </div>
+            <div class="agenda_panel tabbed_panel position_absolute inset_0"
+                :class="$locals.selected.panel === 'edit' ? 'selected' : ''">
+                <CalendarEditor ref="editor"
+                    :calendar="this" />
+            </div>
+        </div>
+    </div>
+</div>

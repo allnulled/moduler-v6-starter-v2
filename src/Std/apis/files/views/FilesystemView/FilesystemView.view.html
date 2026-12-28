@@ -35,7 +35,7 @@
                                 <div class="button normal select_file_button">{{ file.type === "file" ? "📄" : "📁" }}</div>
                             </div></div>
                             <div class="file_column file_name"><div class="file_column_content">{{ getFilenameFromPath(file.path) }}</div></div>
-                            <div class="file_column file_last_modification"><div class="file_column_content">{{ $std.classes.DateFormatter.toHumanLastModification(file.last_modification) }}</div></div>
+                            <div class="file_column file_last_modification"><div class="file_column_content nowrap">{{ file.last_modification ? $std.classes.DateFormatter.toHumanLastModification(file.last_modification) : '' }}</div></div>
                         </div>
                     </div>
                 </div>

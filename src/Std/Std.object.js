@@ -56,6 +56,7 @@
     Std.all.ClonableInterface = Std.interfaces.ClonableInterface = $compiler.inject.source("./apis/patterns/ClonableInterface/ClonableInterface.interface.js");
     Std.all.ConfigurableInterface = Std.interfaces.ConfigurableInterface = $compiler.inject.source("./apis/patterns/ConfigurableInterface/ConfigurableInterface.interface.js");
     Std.all.InstantiableInterface = Std.interfaces.InstantiableInterface = $compiler.inject.source("./apis/patterns/InstantiableInterface/InstantiableInterface.interface.js");
+    Std.all.RoutableInterface = Std.interfaces.RoutableInterface = $compiler.inject.source("./apis/patterns/RoutableInterface/RoutableInterface.interface.js");
   }
   
   Wave_2_Native_extensions_and_dependencies: {
@@ -66,6 +67,7 @@
     Std.assert = Std.all.assert = Std.functions.assert = $compiler.inject.source("./assert.function.js");
     Std.all.trify = Std.functions.trify = $compiler.inject.source("./apis/errors/trify/trify.function.js");
     Std.all.extractSubstrings = Std.functions.extractSubstrings = $compiler.inject.source("./apis/string/extractSubstrings/extractSubstrings.function.js");
+    Std.all.extractMatches = Std.functions.extractMatches = $compiler.inject.source("./apis/string/extractMatches.function.js");
     Std.all.capitalizeString = Std.functions.capitalizeString = $compiler.inject.source("./apis/string/capitalizeString.function.js");
     Std.all.createAsyncFunction = Std.functions.createAsyncFunction = $compiler.inject.source("./apis/function/function.createAsyncFunction.js");
     Std.all.createSyncFunction = Std.functions.createSyncFunction = $compiler.inject.source("./apis/function/function.createSyncFunction.js");
@@ -90,10 +92,12 @@
     Std.all.ObjectReflector = Std.classes.ObjectReflector = $compiler.inject.source("./apis/reflection/ObjectReflector/ObjectReflector.class.js");
     Std.all.FunctionReflector = Std.classes.FunctionReflector = $compiler.inject.source("./apis/reflection/FunctionReflector/FunctionReflector.class.js");
     Std.all.ClassReflector = Std.classes.ClassReflector = $compiler.inject.source("./apis/reflection/ClassReflector/ClassReflector.class.js");
+    Std.all.SourceReflector = Std.classes.SourceReflector = $compiler.inject.source("./apis/reflection/SourceReflector/SourceReflector.class.js");
     Std.all.ComputedProperties = Std.classes.ComputedProperties = $compiler.inject.source("./apis/reflection/ComputedProperties/ComputedProperties.class.js");
     Std.all.Finders = Std.objects.Finders = $compiler.inject.source("./apis/reflection/Finders/Finders.object.js");
     Std.all.UniqueEvent = Std.classes.UniqueEvent = $compiler.inject.source("./apis/events/UniqueEvent/UniqueEvent.class.js");
     Std.all.FunctionsList = Std.classes.FunctionsList = $compiler.inject.source("./apis/events/FunctionsList/FunctionsList.class.js");
+    globalThis.StdDate = Std.all.StdDate = Std.classes.StdDate = $compiler.inject.source("./apis/time/StdDate/StdDate.class.js");
   }
   Wave_4_Utility_interfaces: {
     Std.all.EventsBox = Std.classes.EventsBox = $compiler.inject.source("./apis/events/EventsBox/EventsBox.class.js");
@@ -111,6 +115,7 @@
   }
   Wave_5_Utility_classes: {
     Std.all.Basedir = Std.classes.Basedir = $compiler.inject.source("./apis/files/Basedir/Basedir.class.js");
+    Std.all.Router = Std.classes.Router = $compiler.inject.source("./apis/patterns/RoutableInterface/Router.class.js");
     Std.all.Introspector = Std.classes.Introspector = $compiler.inject.source("./apis/reflection/Introspector/Introspector.class.js");
     Std.all.DynamicProxy = Std.classes.DynamicProxy = $compiler.inject.source("./apis/reflection/proxy/DynamicProxy/DynamicProxy.class.js");
     Std.all.Urler = Std.classes.Urler = $compiler.inject.source("./apis/urls/Urler/Urler.class.js");
@@ -140,7 +145,7 @@
     Std.all.TabbedView = Std.views.TabbedView = $compiler.inject.source("./apis/views/containers/TabbedView/TabbedView.object.js");
     Std.all.ToastPort = Std.views.ToastPort = $compiler.inject.source("./apis/views/toasts/ToastPort/ToastPort.object.js");
     Std.all.ToastView = Std.views.ToastView = $compiler.inject.source("./apis/views/toasts/ToastView/ToastView.object.js");
-    Std.all.ToastView = Std.views.ToastView = $compiler.inject.source("./apis/views/toasts/ToastView/ToastView.object.js");
+    Std.all.Breadcrumb = Std.views.Breadcrumb = $compiler.inject.source("./apis/views/breadcrumb/Breadcrumb/Breadcrumb.object.js");
   }
   Wave_7_Types_system: {
     Std.all.TypesParser = Std.objects.TypesParser = Std.parsers.typeslang = $compiler.inject.source("./apis/types/TypesParser/TypesParser.object.js");
@@ -186,7 +191,7 @@
   }
 
   Wave_14_View_traits: {
-    Std.objects.ViewTraits.InstallLocals = $compiler.inject.source("./apis/views/traits/InstallLocals.object.js");
+    Std.objects.ViewTraits.CachedRefs = $compiler.inject.source("./apis/views/traits/CachedRefs.object.js");
     Std.objects.ViewTraits.LoadControlResource = $compiler.inject.source("./apis/views/traits/LoadControlResource.object.js");
   }
 
@@ -221,7 +226,8 @@
   }
 
   Wave_18_Calendar: {
-    
+    Std.all.ScriptMemory = Std.classes.ScriptMemory = $compiler.inject.source("./apis/es06/JsTransformer/ScriptMemory/ScriptMemory.class.js");
+    Std.all.CalendarExplorer1 = Std.views.CalendarExplorer1 = $compiler.inject.source("@/src/www/modules/Std/apis/calendar/CalendarAPI/views/CalendarExplorer1/CalendarExplorer1.object.js");
   }
 
   Wave_19_Graphics: {
@@ -249,6 +255,18 @@
 
   Wave_24_Syntax_highlighter: {
     Std.all.SyntaxHighlighter = Std.classes.SyntaxHighlighter = $compiler.inject.source("./apis/syntax-highlight/SyntaxHighlighter/SyntaxHighlighter.class.js");
+  }
+
+  Wave_25_Javascript_parsing_and_transforming: {
+    Std.all.JsTransformer = Std.classes.JsTransformer = $compiler.inject.source("./apis/es06/JsTransformer/JsTransformer.class.js");
+  }
+
+  Wave_26_Universal_units: {
+    try {
+      Std.all.CommonFormatParserL1 = Std.parsers.CommonFormatParserL1 = $compiler.inject.plainModule("@/src/Std/apis/parser/CommonFormatParserL1/CommonFormatParserL1.pegjs.dist.js");
+    } catch(error) {
+      console.error(error);
+    }
   }
 
   Wave_95_Application_starter: {

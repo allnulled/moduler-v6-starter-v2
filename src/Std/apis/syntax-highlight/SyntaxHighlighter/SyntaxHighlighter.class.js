@@ -35,4 +35,25 @@ class SyntaxHighlighter {
     return this.framework.highlightHTML(code, language, options);
   }
 
+  static async showHighlightedCodeOf(code, lang = "js", element = false, overriders = {}) {
+    let superdialog = false;
+    if(element) {
+      superdialog = Std.classes.Dialogs.findByElement(element);
+    }
+    await Std.classes.SyntaxHighlighter.load();
+    const highlightedCode = await Std.classes.SyntaxHighlighter.highlightByText(code, "js", {
+      block: true,
+      showLineNumbers: true,
+    });
+    const dialogParams = {
+      title: `Visualizado de código ${lang}`,
+      template: `<div><pre class="shj-lang-${lang}">${ highlightedCode }</pre></div>`,
+      cssClasses: "visualizer_dialog",
+      data: { highlightedCode },
+      size: "big",
+      ...overriders,
+    };
+    return await superdialog ? superdialog.openSubdialog(dialogParams) : Std.classes.Dialogs.open(dialogParams);
+  }
+
 }

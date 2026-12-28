@@ -1,0 +1,13 @@
+<div class="Breadcrumb View">
+    <div class="flex_row" v-bind:key="'uid_' + $locals.uid">
+        <div class="breacrumb_item flex_none flex_row gap_2 flex_align_center" v-for="part, partIndex in $locals.parts"
+            v-bind:key="'part_' + partIndex">
+            <div class="flex_none"> {{ partIndex !== 0 ? " » " : ""}} </div>
+            <div class="button normal breacrumb_button breacrumb_content flex_none" v-on:click="part.click">
+                <Icon size="16px" :of="part.icon" v-if="part.icon" />
+                <span class="" v-else-if="part.text"> {{ part.text }} </span>
+            </div>
+            <div class="flex_100"></div>
+        </div>
+    </div>
+</div>

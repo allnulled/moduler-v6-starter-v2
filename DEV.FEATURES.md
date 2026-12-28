@@ -1,3 +1,9 @@
+# 19/12/2026 | sábado
+
+- [x] FilesystemView con estilos móvil adaptables según medidas del diálogo
+  - [x] botones del lateral derecho y seleccionadores de ficheros más anchos en diálogos pequeños
+- [ ] Aplicación de calendario + el launcher
+
 # 18/12/2026 | viernes
 
 - [x] botones de diálogos concomitantes en área general

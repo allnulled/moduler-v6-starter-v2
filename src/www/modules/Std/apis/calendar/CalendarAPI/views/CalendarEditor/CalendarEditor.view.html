@@ -1,0 +1,21 @@
+<div class="CalendarEditor View position_absolute inset_0 flex_row pad_2 pad_top_0">
+    <div class="flex_100 flex_column">
+        <textarea ref="editorTextarea" class="flex_1 calendar_editor editor_textarea" :value="$locals.pageContent" spellcheck="false" />
+    </div>
+    <div class="flex_none">
+        <div class="agenda_buttons_panel flex_column gap_2 pad_left_2">
+            <div class="agenda_button button normal" v-on:click="savePage">
+                <Icon of="save" size="16px" />
+            </div>
+            <div class="agenda_button button normal" v-on:click="goToPreviousDay">
+                <Icon of="arrow-left" size="16px" />
+            </div>
+            <div class="agenda_button button normal" v-on:click="goToNextDay">
+                <Icon of="arrow-right" size="16px" />
+            </div>
+            <div class="agenda_button button normal" v-on:click="viewHighlightedCode">
+                <Icon of="rainbow" size="16px" />
+            </div>
+        </div>
+    </div>
+</div>

@@ -9,7 +9,7 @@ module.exports = async function(file, options) {
   const outputDir = path.dirname(outputFile);
   Compilation: {
     compilation = await CompilerV7.compile(file);
-    outputation = await compilation.out.toDirectory(outputDir, outputFilename.replace(/\.js$/g, ""));
+    outputation = await compilation.out.toDirectory(outputDir, outputFilename.replace(/\.entry\.js$/g, ".distr.js"));
   }
   Std.classes.AnsiProfiles.as("silent").print(`[*] JavaScript entry file was successfully compiled at «${outputRootpath}»`);
 };

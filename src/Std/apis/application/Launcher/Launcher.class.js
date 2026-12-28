@@ -80,6 +80,18 @@ class Launcher {
         };
       }
     });
+    Launcher.register("Calendario", {
+      icon: "calendar",
+      callback: function (options, launchable) {
+        return {
+          title: launchable.name,
+          template: `<CalendarExplorer1 :dynamic-view="this" />`,
+          // uniqueActionId: "Threads viewer",
+          ...options,
+          layout: "absolute",
+        };
+      }
+    });
     /*
     Launcher.register("Panel multipestaña", {
       icon: "columns-2-plus-right",

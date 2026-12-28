@@ -16,9 +16,9 @@ module.exports = function (file, options) {
     consoleFile: $moduler.normalizationOf("@/dev/console.js"),
     propagateOnTouchDirectory: $moduler.normalizationOf("@/dev/reactors/propagateOnTouchDirectory.js"),
     // Operaciones más concretas:
+    compileCalendarAPI: $moduler.normalizationOf("@/dev/reactors/compileCalendarAPI.js"),
     distributeAppOfCalisthenically: $moduler.normalizationOf("@/src/www/apps/calisthenically/builder.js"),
     distributeAppOfFileSystemUI: $moduler.normalizationOf("@/src/www/apps/filesystem-ui/builder.js"),
-    compileCalendarAPI: $moduler.normalizationOf("@/dev/reactors/compileCalendarAPI.js"),
     distributeFastTaskParser: $moduler.normalizationOf("@/dev/reactors/distributeFastTaskParser.js"),
   };
   const getContext = function(file, localInjections = {}) {
@@ -88,7 +88,7 @@ module.exports = function (file, options) {
     from: "@/src/**/*.*",
     do: (file, options, context) => DevBinaryV7.requireFresh(pathOf.propagateOnTouchDirectory)(file, getContext(file)),
   }, {
-    from: "@/src/Std/apis/calendar/CalendarAPI/**/*.{html,css,js,pegjs}",
+    from: "@/src/www/modules/Std/apis/calendar/CalendarAPI/**/*.{html,css,js,pegjs}",
     do: (file, options, context) => DevBinaryV7.requireFresh(pathOf.compileCalendarAPI)(file, getContext(file)),
   }, {
     from: "@/src/Std/apis/calendar/FastTaskParser/FastTaskParser.pegjs.dist.js",

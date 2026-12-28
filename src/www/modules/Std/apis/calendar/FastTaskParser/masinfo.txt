@@ -1,0 +1,81 @@
+def $"Primer bloque" =
+  > Programar;1h #% {}
+def $"Segundo bloque" = new list [
+  > Programar;1h #% {}
+  > Cocinar;1h #% {}
+  > Comer;1h #% {}
+  > Fumar;1h #% {}
+  > Pensar;1h #% {}
+] #% {}
+def $"Tercer bloque" = new random list [
+  > Bicicleta;1h #% {}
+  > Correr;1h #% {}
+  > Calistenia;1h #% {}
+  > Gimnasio;1h #% {}
+] #% {}
+def $"Tercer bloque" = new option list [
+  > Porrillo;1h #% {}
+  > Correr;1h #% {}
+  > Calistenia;1h #% {}
+  > Gimnasio;1h #% {}
+] #% {}
+def $"Rutina calistenia mecánica 1" = new repeatable [
+  > Pull ups;40p; #% {}
+  > Flexiones;200p; #% {}
+  > Abdominales;200p; #% {}
+  > Sentadillas;500p; #% {}
+] #% {}
+def $"Mantener la cordura" = new balanced list by "path/to/local/file.js" #% {}
+
+set @"porrillo":
+  ."marihuana" = 0%  #% {}
+  ."jachís" = 0%  #% {}
+  ~"cuantificación" >> @"aislacionina", 20%  #% {}
+  ~"magnificación exótica" >> @"estaguapisimina", 90%,   #% {}
+  ~"cuantificación" >> @"flipadina", 80%  #% {}
+
+$"Después de despertarse" ? $"Primer bloque" #% {}
+$"Después de comer"       ? $"Segundo bloque" #% {}
+$"Después de cenar"       ? $"Tercer bloque" #% {}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+$rutina = {
+  0: 2026/12/19 23:46,
+  1: >"Programar" ~"1h" @"Lenguaje de calendario"
+}
+$rutina = [ 2026/12/19 23:46, >"Programar" ~"1h" @"Lenguaje de calendario" ];
+$rutina.0 ? $rutina.1;
+
+$rutina = normal list from [
+  [ =0, >"Programar" ~"1h" @"Lenguaje de calendario" ]
+  [ +0, >"Cocinar" ~"1h" @"comida" ]
+  [ +0, >"Comer" ~"1h" @"comida" ]
+  [ +0, >"Cigarro" ~"1h" @"tipo pórrico" ]
+]
+
+Rutina = >Programar~1h@Lenguaje de calendario
+
+Rutina = NormalList:[
+  =0>Programar~1h@Lenguaje de calendario
+  +0>Programar~1h@Interfaz de calendario
+  +0>Pasear a la perrilla~1h@Contento
+]
+
+// ------------- // Título de página nueva aquí
+
+// NormalList | RandomList | OptionsList | ChoosableList | RepeatableList | BalancedList
+

@@ -13270,6 +13270,25 @@ $moduler.toolkit.makeInterface([
   Std.interfaces.ConfigurableInterface,
   Std.interfaces.ClonableInterface,
 ]);
+    Std.all.RoutableInterface = Std.interfaces.RoutableInterface = // @interface:RoutableInterface
+$moduler.toolkit.makeInterface([
+  {
+    prototype: {
+      goto(path, params = null) {
+        if(!this._routable) this._routable = {};
+        if(!this._routable.state) this._routable.state = {};
+        if(!this._routable.history) this._routable.history = [];
+        $moduler.assert(typeof path === "string", `Required «arguments[0]» to be string but «${typeof path}» was found instead on «RoutableInterface.prototype.goto»`);
+        $moduler.assert(typeof params === "object", `Required «arguments[1]» to be object but «${typeof params}» was found instead on «RoutableInterface.prototype.goto»`);
+        const previousState = this._routable.state;
+        this._routable.cache = {};
+        this._routable.state = { path, params };
+        this._routable.history.push(this._routable.state);
+        return Std.functions.triggerMethodIfExists(this, "onRouted", [{ path, params, previousState }]);
+      }
+    }
+  }
+]);
   }
   
   Wave_2_Native_extensions_and_dependencies: {
@@ -13898,6 +13917,11 @@ $moduler.toolkit.makeInterface([
   }
   return matches;
 };
+    Std.all.extractMatches = Std.functions.extractMatches = function extractMatches(input, regex) {
+  return [...input.matchAll(regex)].map(it => {
+    return {text:it[0],start:it.index,end:it.index+it[0].length};
+  });
+};
     Std.all.capitalizeString = Std.functions.capitalizeString = function capitalizeString(text) {
   return text.substr(0,1).toUpperCase() + text.substr(1);
 };
@@ -13942,23 +13966,185 @@ $moduler.toolkit.makeInterface([
       format = this.symbols.defaultFormat,
     } = options;
     if(!(date instanceof Date)) {
-      return onError("Parameter «date» must be instance of Date on «DateFormatter.formatDate»");
+      return onError("Parameter «date» is not but must be instance of Date");
+    }
+    if(isNaN(date.getTime())) {
+      return onError("Parameter «date» is not but must be a valid Date");
     }
     let out = format;
-    out = out.replace("YYYY", this.padLeft(date.getFullYear(), 4));
-    // @CUIDADO: siempre salida en formato humano el mes, +1
-    out = out.replace("MM", this.padLeft(date.getMonth() + 1, 2));
-    out = out.replace("dd", this.padLeft(date.getDate(), 2));
-    out = out.replace("hh", this.padLeft(date.getHours(), 2));
-    out = out.replace("mm", this.padLeft(date.getMinutes(), 2));
-    out = out.replace("ss", this.padLeft(date.getSeconds(), 2));
-    out = out.replace("xxx", this.padLeft(date.getMilliseconds(), 3));
+    out = out.replaceAll("YYYY", this.padLeft(date.getFullYear(), 4));
+    out = out.replaceAll("MM", this.padLeft(date.getMonth() + 1, 2));
+    out = out.replaceAll("dd", this.padLeft(date.getDate(), 2));
+    out = out.replaceAll("hh", this.padLeft(date.getHours(), 2));
+    out = out.replaceAll("mm", this.padLeft(date.getMinutes(), 2));
+    out = out.replaceAll("ss", this.padLeft(date.getSeconds(), 2));
+    out = out.replaceAll("xxx", this.padLeft(date.getMilliseconds(), 3));
     return out;
   }
 
-  static toHumanLastModification(dateTarget, dateOrigin = new Date()) {
-    return dateTarget;
+  static timeUnits = [
+    ["año", 31536000000],
+    ["mes", 2592000000],
+    ["día", 86400000],
+    ["hora", 3600000],
+    ["minuto", 60000],
+    ["segundo", 1000],
+  ];
+
+  static anyToDate(a) {
+    if(a instanceof Date) return a;
+    if(typeof a === "string") {
+      return this.from.string.to.date(a);
+    }
+    if(typeof a === "object") {
+      return this.from.object.to.date(a);
+    }
+    if(typeof a === "number") {
+      return this.from.time.to.date(a);
+    }
+    throw new Error(`Could not convert «${typeof a}» to date because of no conversor matched`);
   }
+
+  static toHumanLastModification(a, b = new Date()) {
+    const aDate = this.anyToDate(a);
+    const bDate = this.anyToDate(b);
+    if(!(aDate instanceof Date) || !(bDate instanceof Date)) {
+      throw new Error("Parameters must be instances of Date");
+    }
+    const isFirstB = aDate > bDate;
+    const dateTarget = !isFirstB ? aDate : bDate;
+    const dateOrigin = isFirstB ? aDate : bDate;
+    const diff = dateOrigin.getTime() - dateTarget.getTime();
+    const abs = Math.abs(diff);
+    const future = diff < 0;
+    if(abs < 10000) return "ahora";
+    for(const [name, value] of this.timeUnits) {
+      const amount = Math.floor(abs / value);
+      if(amount >= 1) {
+        const label = amount === 1 ? name : name + "s";
+        return future ? `dentro de ${amount} ${label}` : `hace ${amount} ${label}`;
+      }
+    }
+    return "ahora";
+  }
+
+  static datePropToSetter = {
+    year: "setFullYear",
+    month: "setMonth",
+    day: "setDate",
+    hour: "setHours",
+    minute: "setMinutes",
+    second: "setSeconds",
+    millisecond: "setMilliseconds",
+  };
+
+  static datePropToGetter = {
+    year: "getFullYear",
+    month: "getMonth",
+    day: "getDate",
+    hour: "getHours",
+    minute: "getMinutes",
+    second: "getSeconds",
+    millisecond: "getMilliseconds",
+  };
+
+  static createDateByObject(obj, baseDate = new Date()) {
+    Object.keys(this.datePropToSetter).forEach(name => {
+      if(name in obj) {
+        baseDate[this.datePropToSetter[name]](obj[name] + (name === "month" ? -1 : 0));
+      }
+    });
+    return baseDate;
+  }
+
+  static from = {
+
+    date: {
+      to: {
+        object(date) {
+          return {
+            _type: "datehour",
+            year: date.getFullYear(),
+            month: date.getMonth()+1,
+            day: date.getDate(),
+            hour: date.getHours(),
+            minute: date.getMinutes(),
+            second: date.getSeconds(),
+            millisecond: date.getMilliseconds(),
+          };
+        },
+        string(date) {
+          return DateFormatter.formatDate(date);
+        },
+        time(date) {
+          return date.getTime();
+        },
+        duration() {},
+      }
+    },
+
+    object: {
+      to: {
+        date(obj) {
+          $moduler.assert(!(obj instanceof Date), "Parameter «arguments[0]» cannot be instance of Date on «DateFormatter.from.object.to.date»");
+          return DateFormatter.createDateByObject(obj, new Date(1970, 0, 1));
+        },
+        string(obj) {
+          $moduler.assert(!(obj instanceof Date), "Parameter «arguments[0]» cannot be instance of Date on «DateFormatter.from.object.to.string»");
+          return DateFormatter.from.date.to.string(DateFormatter.from.object.to.date(obj));
+        },
+        time(obj) {
+          $moduler.assert(!(obj instanceof Date), "Parameter «arguments[0]» cannot be instance of Date on «DateFormatter.from.object.to.time»");
+          return DateFormatter.from.object.to.date(obj).getTime();
+        },
+        duration() {},
+      }
+    },
+
+    string: {
+      to: {
+        object(input) {
+          const result = Std.parsers.CommonFormatParserL1.parse(input);
+          $moduler.assert(["date", "datehour"].includes(result._type), `Required «arguments[0]» to be «date» or «datehour» but «${result._type}» was found instead on «DateFormatter.from.string.to.object»`);
+          return result;
+        },
+        date(string) {
+          const obj = DateFormatter.from.string.to.object(string);
+          const date = DateFormatter.from.object.to.date(obj);
+          return date;
+        },
+        time(string) {
+          return DateFormatter.from.string.to.date(string).getTime();
+        },
+        duration() {},
+      }
+    },
+
+    time: {
+      to: {
+        object(time) {
+          return DateFormatter.from.date.to.object(new Date(time));
+        },
+        string(time) {
+          return DateFormatter.from.date.to.string(new Date(time));
+        },
+        date(time) {
+          return new Date(time);
+        },
+        duration() {},
+      }
+    },
+
+    duration: {
+      to: {
+        object(time) {},
+        string(time) {},
+        date(time) {},
+        time() {},
+      }
+    }
+
+  };
 
 };
     Std.all.Timeout = Std.classes.Timeout = class Timeout {
@@ -14620,7 +14806,9 @@ $moduler.toolkit.makeInterface([
    */
   Std.all.Tracer?.globalInstance.log("Std.functions.triggerMethodIfExists", arguments || []);;
   let output = undefined;
+  $moduler.assert(typeof method === "string", `Required «method=arguments[1]» to be string but «${typeof method}» was found instead on «Std.functions.triggerMethodIfExists»`);
   if(base && (typeof base[method] === "function")) {
+    $moduler.assert(Array.isArray(args), `Required «args=arguments[2]» to be array but «${typeof args}» was found instead on «Std.functions.triggerMethodIfExists»`);
     if(scope) {
       const output = base[method].call(scope, ...args);
       return output;
@@ -14941,6 +15129,9 @@ $moduler.toolkit.makeInterface([
       Std.interfaces.InstantiableInterface,
       {
         static: {
+          symbols: {
+            OMIT_ROW: {},
+          },
           getAllProperties: function getAllProperties(object, stopOnPrototypes = [], ignoreJsPrototypes = true) {
   const properties = new Set();
   Iterating_properties:
@@ -14953,12 +15144,52 @@ $moduler.toolkit.makeInterface([
   }
   return [...properties];
 },
+          rebuildSortingProperties: function rebuildSortingProperties(data, propsByOrder) {
+  const out = {};
+  for(let index=0; index<propsByOrder.length; index++) {
+    const prop = propsByOrder[index];
+    out[prop] = data[prop];
+  }
+  const omittedProps = Object.keys(data).filter(it => !propsByOrder.includes(it));
+  for(let index=0; index<omittedProps.length; index++) {
+    const prop = omittedProps[index];
+    out[prop] = data[prop];
+  }
+  return out;
+},
+          mapProperties: function mapProperties(data, mapper) {
+  const entries = Object.entries(data);
+  const output = {};
+  for(let index=0; index<entries.length; index++) {
+    const entry = entries[index];
+    const outry = mapper(entry[0], entry[1], index, output, entries);
+    if(outry[1] !== ObjectReflector.symbols.OMIT_ROW) {
+      output[outry[0]] = outry[1];
+    }
+  }
+  return output;
+},
+          cloneData: function cloneData(data, method = "json") {
+  if(method === "json") {
+    return JSON.parse(JSON.stringify(data));
+  } else throw new Error("Clone method not identified: " + method);
+},
         },
         prototype: {
-          
+
         }
       }
     ], this);
+  }
+  static {
+    // @NATIVE-EXTENSION:
+    Object.fill = function (base, ...rows) {
+      for (let row of rows)
+        for (let prop in row)
+          if (!(prop in base))
+            base[prop] = row[prop];
+      return base;
+    };
   }
 };
     Std.all.FunctionReflector = Std.classes.FunctionReflector = class FunctionReflector {
@@ -14974,6 +15205,20 @@ $moduler.toolkit.makeInterface([
       Std.interfaces.InstantiableInterface,
     ], this);
   }
+};
+    Std.all.SourceReflector = Std.classes.SourceReflector = class SourceReflector {
+  
+  static getCallerLocation() {
+    const stack = new Error().stack;
+    const line = stack.split("\n")[2];
+    const match = line.match(/:(\d+):(\d+)\)?$/);
+    if (!match) return null;
+    return {
+      line: Number(match[1]),
+      column: Number(match[2])
+    };
+  }
+
 };
     Std.all.ComputedProperties = Std.classes.ComputedProperties = class ComputedProperties {
   
@@ -15099,6 +15344,150 @@ $moduler.toolkit.makeInterface([
       outputs.push(result);
     }
     return outputs;
+  }
+
+};
+    globalThis.StdDate = Std.all.StdDate = Std.classes.StdDate = class StdDate extends Date {
+
+  constructor(...args) {
+    super(...args);
+  }
+
+  static {
+    $moduler.toolkit.makeClass([
+      Std.interfaces.CreableInterface,
+      Std.interfaces.ConfigurableInterface,
+      {
+        prototype: {
+          get newClone() {
+            return StdDate.from(this);
+          }
+        }
+      },
+      {
+        static: {
+          constants: {
+            human:{
+              months: {
+                1: "enero",
+                2: "febrero",
+                3: "marzo",
+                4: "abril",
+                5: "mayo",
+                6: "junio",
+                7: "julio",
+                8: "agosto",
+                9: "setiembre",
+                10: "octubre",
+                11: "noviembre",
+                12: "diciembre",
+              }
+            }
+          },
+          get now() {
+            return this.from(new Date());
+          },
+          safelyFrom(expr, defaultValue = null) {
+            try {
+              return this.from(expr);
+            } catch (error) {
+              return defaultValue;
+            }
+          },
+          from(expr) {
+            if(expr instanceof StdDate) return expr;
+            let output;
+            if (typeof expr === "string") {
+              const result = Std.parsers.CommonFormatParserL1.parse(expr);
+              $moduler.assert(["date", "datehour"].includes(result._type), `Required «arguments[0]» to be a valid «date» or «datehour» but «${result._type}» was found instead on «StdDate.from»`)
+              output = new this(Std.classes.DateFormatter.from.object.to.date(result));
+            } else {
+              output = new this(expr);
+            }
+            Hacer_checks_a_Date_nativo: {
+              $moduler.assert(!isNaN(output.getTime()), `Required «arguments[0]» to be a valid Date parameter but «${typeof expr}=${expr}» was found instead on «StdDate.from»`);
+            }
+            return output;
+          },
+          isValid(expr) {
+            try {
+              return this.from(expr);
+            } catch (error) {
+              return false;
+            }
+          }
+        },
+        prototype: {
+          get pick() {
+            const that = this;
+            return this._pick || (this._pick = {
+              get year() {return that.getFullYear();},
+              get month() {return that.getMonth()+1;},
+              get day() {return that.getDate();},
+              get hour() {return that.getHours();},
+              get minute() {return that.getMinutes();},
+              get second() {return that.getSeconds();},
+              get millisecond() {return that.getMilliseconds();},
+              get monthTotalDays() {return that.getMonthTotalDays();},
+              human: {
+                get month() {return StdDate.constants.human.months[that.getMonth() + 1];},
+              }
+            });
+          },
+          get(prop) {
+            return this[Std.classes.DateFormatter.datePropToGetter[prop]]();
+          },
+          set(input) {
+            const obj = typeof input === "string" ? Std.parsers.CommonFormatParserL1.parse(input) : input;
+            $moduler.assert(typeof obj === "object", "Required «arguments[0]» to be string or object on «StdDate.prototype.set»");
+            if ("year" in obj) this.setFullYear(obj.year);
+            if ("month" in obj) this.setMonth(obj.month);
+            if ("day" in obj) this.setDate(obj.day);
+            if ("hour" in obj) this.setHours(obj.hour);
+            if ("minute" in obj) this.setMinutes(obj.minute);
+            if ("second" in obj) this.setSeconds(obj.second);
+            if ("millisecond" in obj) this.setMilliseconds(obj.millisecond);
+            return this;
+          },
+          increase(obj) {
+            $moduler.assert(typeof obj === "object", "Required «arguments[0]» to be string or object on «StdDate.prototype.{increase/decrease}»");
+            if ("year" in obj) this.setFullYear(this.getFullYear() + obj.year);
+            if ("month" in obj) this.setMonth(this.getMonth() + obj.month);
+            if ("day" in obj) this.setDate(this.getDate() + obj.day);
+            if ("hour" in obj) this.setHours(this.getHours() + obj.hour);
+            if ("minute" in obj) this.setMinutes(this.getMinutes() + obj.minute);
+            if ("second" in obj) this.setSeconds(this.getSeconds() + obj.second);
+            if ("millisecond" in obj) this.setMilliseconds(this.getMilliseconds() + obj.millisecond);
+            return this;
+          },
+          decrease(obj) {
+            return this.increase(Std.classes.ObjectReflector.mapProperties(obj, (k, v) => {
+              return [k, typeof v === "number" ? (v * (-1)) : v];
+            }));
+          },
+          toText() {
+            return Std.classes.DateFormatter.from.date.to.string(this);
+          },
+          toObject() {
+            return Std.classes.DateFormatter.from.date.to.object(this);
+          },
+          toTime() {
+            return Std.classes.DateFormatter.from.date.to.time(this);
+          },
+          getMonthTotalDays() {
+            const clone = StdDate.from(this);
+            clone.set({ day: 15 });
+            clone.increase({ month: 1 });
+            clone.set({ day: 0 });
+            const d = clone.pick.day;
+            return d;
+          },
+          format(formatString) {
+            return Std.classes.DateFormatter.formatDate(this, { format: formatString });
+          }
+        }
+      }
+    ], this);
   }
 
 };
@@ -16115,6 +16504,50 @@ $moduler.toolkit.makeInterface([
       Std.interfaces.InstantiableInterface,
       Std.interfaces.BasedirInterface,
     ], this);
+  }
+};
+    Std.all.Router = Std.classes.Router = class Router {
+  static {
+    $moduler.toolkit.makeClass([
+      Std.interfaces.InstantiableInterface,
+      Std.interfaces.RoutableInterface,
+    ], this);
+  }
+  constructor(path = null, params = null, settings = {}, onRouted = Std.functions.noop) {
+    this.onRouted = (...args) => {
+      delete this._routable.cache.pathParts;
+      return onRouted(...args);
+    };
+    this._routable = {
+      history: [],
+      state: { path, params },
+      settings: settings,
+      cache: {}
+    };
+  }
+  get path() {
+    return this._routable.state.path;
+  }
+  get params() {
+    return this._routable.state.params;
+  }
+  get settings() {
+    return this._routable.settings;
+  }
+  set path(value) {
+    $moduler.assert(typeof value === "string", "This «set» operation only admits string");
+    return this._routable.state.path = value;
+  }
+  set params(value) {
+    $moduler.assert(typeof value === "string", "This «set» operation only admits object");
+    return this._routable.state.params = value;
+  }
+  set settings(value) {
+    $moduler.assert(typeof value === "string", "This «set» operation only admits object");
+    return this._routable.settings = value;
+  }
+  get pathParts() {
+    return this._routable.cache.pathParts || (this._routable.cache.pathParts = this._routable.state.path?.split("/") || []);
   }
 };
     Std.all.Introspector = Std.classes.Introspector = class Introspector{
@@ -29001,41 +29434,50 @@ $moduler.toolkit.makeInterface([
   computed: {},
   methods: {},
 });;
-    Std.all.ToastView = Std.views.ToastView = Std.classes.ViewsRegistry.set("ToastView", {
-  name: "ToastView",
-  template: "<div class=\"ToastView\" v-on:click=\"(e) => $locals.click ? ($locals.click(e) === true) && controller.close() : controller.close()\">\n"
-  + "    <div class=\"toast_box\">\n"
-  + "        <div class=\"toast_title\" v-if=\"$locals.title\">{{ $locals.title || \"Message:\" }}</div>\n"
-  + "        <div class=\"toast_body\">\n"
-  + "            <div class=\"toast_icon\" v-if=\"$locals.icon\"><Icon :of=\"$locals.icon\" size=\"40px\" /></div>\n"
-  + "            <div class=\"toast_message\">{{ $locals.message }}</div>\n"
+    Std.all.Breadcrumb = Std.views.Breadcrumb = Std.classes.ViewsRegistry.set("Breadcrumb", {
+  name: "Breadcrumb",
+  template: "<div class=\"Breadcrumb View\">\n"
+  + "    <div class=\"flex_row\" v-bind:key=\"'uid_' + $locals.uid\">\n"
+  + "        <div class=\"breacrumb_item flex_none flex_row gap_2 flex_align_center\" v-for=\"part, partIndex in $locals.parts\"\n"
+  + "            v-bind:key=\"'part_' + partIndex\">\n"
+  + "            <div class=\"flex_none\"> {{ partIndex !== 0 ? \" » \" : \"\"}} </div>\n"
+  + "            <div class=\"button normal breacrumb_button breacrumb_content flex_none\" v-on:click=\"part.click\">\n"
+  + "                <Icon size=\"16px\" :of=\"part.icon\" v-if=\"part.icon\" />\n"
+  + "                <span class=\"\" v-else-if=\"part.text\"> {{ part.text }} </span>\n"
+  + "            </div>\n"
+  + "            <div class=\"flex_100\"></div>\n"
   + "        </div>\n"
-  + "        <div class=\"toast_footer\" v-if=\"$locals.footer\">{{ $locals.footer }}</div>\n"
   + "    </div>\n"
   + "</div>\n",
   props: {
-    port: {
-      type: Std.externals.Vue2,
-      required: true,
-    },
-    parameters: {
-      type: Object,
-      required: true,
-    },
-    controller: {
-      type: Object,
-      required: true,
+    of: {
+      type: Array,
+      default: () => [],
     }
   },
   created() {
-    Object.assign(this.$locals = {}, this.parameters);
+    Std.all.Tracer?.globalInstance.log("Std.views.Breadcrumb.created", arguments || []);;
+    this.$locals = {
+      parts: this.of,
+    };
   },
-  data() {
-    return {};
+  mounted() {
+    Std.all.Tracer?.globalInstance.log("Std.views.Breadcrumb.mounted", arguments || []);;
   },
-  computed: {},
-  methods: {},
-});;
+  methods: {
+    setParts(parts) {
+      $moduler.assert(Array.isArray(parts), "Required array");
+      parts.forEach((part, index) => {
+        $moduler.assert(typeof part === "object", `Required at ${index} to be object but «${typeof part}» was found instead on «Breadcrumb.methods.setParts»`);
+        $moduler.assert((typeof part.text === "string") || (typeof part.icon === "string"), `Required string at .text or .icon at ${index}`);
+        $moduler.assert(typeof part.click === "function", `Required string at .text or .icon at ${index}`);
+      });
+      this.$locals.parts = parts;
+      this.$locals.uid = Std.classes.Randomizer.getRandomLetters(10);
+      this.$forceUpdate(true);
+    },
+  }
+});
   }
   Wave_7_Types_system: {
     Std.all.TypesParser = Std.objects.TypesParser = Std.parsers.typeslang = Std.parsers.peggy.generate("{\n"
@@ -30704,7 +31146,7 @@ $moduler.toolkit.makeInterface([
 
   async readDirectory(dir = null, fullInfo = false) {
     const entries = await this.crud.getAll("files");
-    if(entries.length === 0) return entries;
+    if (entries.length === 0) return entries;
     const filterFunction = dir === null ? (entry) => {
       return !entry.path.includes("/");
     } : (entry) => {
@@ -30804,6 +31246,29 @@ $moduler.toolkit.makeInterface([
     return true;
   }
 
+  async ensureDirectory(dir) {
+    const parts = dir.split("/").filter(Boolean);
+    let current = "";
+    for (const part of parts) {
+      current = current ? current + "/" + part : part;
+      if (!await this.hasDirectory(current)) {
+        await this.writeDirectory(current);
+      }
+    }
+    return true;
+  }
+
+  async ensureFile(file, content = "") {
+    const parts = file.split("/").filter(Boolean);
+    const filename = parts.pop();
+    const dir = parts.join("/");
+    if (dir) await this.ensureDirectory(dir);
+    const exists = await this.hasFile(file);
+    if (exists) return false;
+    await this.writeFile(file, content);
+    return true;
+  }
+
   import = Object.assign(async (file) => {
     const source = await this.readFile(file);
     const parameters = {
@@ -30813,9 +31278,9 @@ $moduler.toolkit.makeInterface([
       __dirname: null,
       __filename: file,
     };
-    const callback = new ((async () => {}).constructor)(...Object.keys(parameters), source);
+    const callback = new ((async () => { }).constructor)(...Object.keys(parameters), source);
     const output = await callback(...Object.values(parameters));
-    if(typeof output !== "undefined") return output;
+    if (typeof output !== "undefined") return output;
     return parameters.module.exports;
   }, {
     try: async (...args) => {
@@ -30843,7 +31308,7 @@ $moduler.toolkit.makeInterface([
 
   static {
     this.globalInstance = this.$ = Std.objects.Idbfs = this.new;
-    if(Std.classes.Environmenter.isBrowser) {
+    if (Std.classes.Environmenter.isBrowser) {
       this.onGloballyMounted = this.globalInstance.mount();
     }
   }
@@ -31050,7 +31515,7 @@ $moduler.toolkit.makeInterface([
   + "                                <div class=\"button normal select_file_button\">{{ file.type === \"file\" ? \"📄\" : \"📁\" }}</div>\n"
   + "                            </div></div>\n"
   + "                            <div class=\"file_column file_name\"><div class=\"file_column_content\">{{ getFilenameFromPath(file.path) }}</div></div>\n"
-  + "                            <div class=\"file_column file_last_modification\"><div class=\"file_column_content\">{{ $std.classes.DateFormatter.toHumanLastModification(file.last_modification) }}</div></div>\n"
+  + "                            <div class=\"file_column file_last_modification\"><div class=\"file_column_content nowrap\">{{ file.last_modification ? $std.classes.DateFormatter.toHumanLastModification(file.last_modification) : '' }}</div></div>\n"
   + "                        </div>\n"
   + "                    </div>\n"
   + "                </div>\n"
@@ -31549,17 +32014,7 @@ $moduler.toolkit.makeInterface([
   class: "",
   click: async ({ fsview, event }) => {
     await Std.classes.SyntaxHighlighter.load();
-    const highlightedCode = await Std.classes.SyntaxHighlighter.highlightByText(fsview.$refs.editor_textarea.value, "js", {
-      block: true,
-      showLineNumbers: true,
-    });
-    Std.classes.Dialogs.findByElement(event.target).openSubdialog({
-      title: "Visualizado de código js",
-      template: `<div><pre class="shj-lang-js">${ highlightedCode }</pre></div>`,
-      cssClasses: "visualizer_dialog",
-      data: { highlightedCode },
-      size: "maximized",
-    });
+    Std.classes.SyntaxHighlighter.showHighlightedCodeOf(fsview.$refs.editor_textarea.value, "js", event.target);
   },
 },
             {
@@ -32175,12 +32630,29 @@ $moduler.toolkit.makeInterface([
   }
 
   Wave_14_View_traits: {
-    Std.objects.ViewTraits.InstallLocals = {
+    Std.objects.ViewTraits.CachedRefs = {
   methods: {
-    installLocals() {
-      Std.all.Tracer?.globalInstance.log("Std.objects.ViewTraits.InstallLocals.methods.installLocals", arguments || []);;
-      this.$locals = {};
-    }
+    cachedRefOf(id, reset = false, alternativeValue = null) {
+      Std.all.Tracer?.globalInstance.log("Std.objects.ViewTraits.CachedRefs.methods.cachedRef", arguments || []);;
+      if(!("$locals" in this)) this.$locals = {};
+      if(!("allCachedRefs" in this.$locals)) this.$locals.allCachedRefs = {};
+      if(reset) delete this.$locals.allCachedRefs[id];
+      const value = this.$locals.allCachedRefs[id] || this.$refs[id];
+      if(value) this.$locals.allCachedRefs[id] = value;
+      return value || alternativeValue;
+    },
+    cachedRefsOf(ids, reset = false, alternativeValue = null) {
+      Std.all.Tracer?.globalInstance.log("Std.objects.ViewTraits.CachedRefs.methods.cachedRefsOf", arguments || []);;
+      return ids.map(id => this.cachedRefOf(id, reset, alternativeValue));
+    },
+    uncachedRefOf(id) {
+      Std.all.Tracer?.globalInstance.log("Std.objects.ViewTraits.CachedRefs.methods.uncachedRefOf", arguments || []);;
+      return this.$refs[id];
+    },
+    uncachedRefsOf(ids) {
+      Std.all.Tracer?.globalInstance.log("Std.objects.ViewTraits.CachedRefs.methods.uncachedRefsOf", arguments || []);;
+      return ids.map(id => this.uncachedRefOf(id));
+    },
   }
 };
     Std.objects.ViewTraits.LoadControlResource = {
@@ -33829,7 +34301,295 @@ $moduler.toolkit.makeInterface([
   }
 
   Wave_18_Calendar: {
-    
+    Std.all.ScriptMemory = Std.classes.ScriptMemory = class ScriptMemory {
+  static of(...args) {
+    return new this(...args);
+  }
+  constructor(data) {
+    this.data = data;
+  }
+};
+    Std.all.CalendarExplorer1 = Std.views.CalendarExplorer1 = Std.classes.ViewsRegistry.set("CalendarExplorer1", {
+  name: "CalendarExplorer1",
+  template: "<div class=\"CalendarExplorer1 View flex_column position_relative\">\n"
+  + "    <div class=\"position_absolute inset_0 flex_column\">\n"
+  + "        <div class=\"flex_none pad_2 pad_bottom_0\">\n"
+  + "            <input ref=\"locator\" type=\"text\" :value=\"$locals.selected.route.path\" v-on:keypress.enter=\"e => goto($refs.locator.value)\" />\n"
+  + "        </div>\n"
+  + "        <div class=\"flex_none pad_vertical_2\">\n"
+  + "            <Breadcrumb ref=\"breadcrumb\" :of=\"$locals.cached.route.breadcrumbParts\" />\n"
+  + "        </div>\n"
+  + "        <div class=\"flex_1 flex_column position_relative pad_horizontal_2\" ref=\"editPanel\">\n"
+  + "            <CalendarEditor ref=\"editor\" :explorer=\"this\" v-if=\"$locals.hasLoadedLibraries && $locals.hasLoadedMoment\" />\n"
+  + "            <div v-else>Loading...</div>\n"
+  + "        </div>\n"
+  + "        <div class=\"flex_1 flex_column position_relative pad_horizontal_2\" ref=\"viewPanel\">\n"
+  + "            <CalendarViewer ref=\"viewer\" :explorer=\"this\" v-if=\"$locals.hasLoadedLibraries && $locals.hasLoadedMoment\" />\n"
+  + "            <div v-else>Loading...</div>\n"
+  + "        </div>\n"
+  + "    </div>\n"
+  + "</div>\n",
+  props: {
+    targetFile: {
+      type: String,
+      default: () => "apps/calendario/script.js"
+    },
+    openedBy: {
+      type: String,
+      default: () => "edit/today",
+    },
+    initialMoment: {
+      type: [String, Date],
+      default: () => StdDate.now,
+    }
+  },
+  data() {
+    return {};
+  },
+  created() {
+    Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.created", arguments || []);;
+    this.$locals = {
+      uid: 0,
+      get isLoaded() {
+        return this.hasLoadedLibraries && hasLoadedMoment;
+      },
+      hasLoadedLibraries: false,
+      hasLoadedMoment: false,
+      selectable: {
+        panels: ["edit", "view"]
+      },
+      statistics: {
+        refreshes: 0,
+      },
+      cache: {},
+    };
+    Object.assign(this.$locals, {
+      selected: {
+        panel: null,
+        moment: null,
+        route: {
+          path: this.openedBy,
+          params: {},
+          settings: {},
+        },
+        script: {
+          file: null,
+        }
+      },
+      cached: {
+        allRefs: {},
+        route: {
+          pathParts: [],
+          breadcrumbParts: [],
+          selectedMainPanel: null,
+          selectedDay: null,
+        },
+        moment: {
+          day: null,
+          hour: null,
+        },
+        script: {
+          source: null,
+        }
+      },
+    });
+  },
+  async mounted() {
+    Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.mounted", arguments || []);;
+    await this.loadLibraries();
+    // @NOTA: este syncView DEBE IR con el TRUE, y DEBE NO IR sin el TRUE >> Esto significa que estás controlando el flujo de carga.
+    await this.syncView(true);
+    window.lastCalendario = this;
+    window.lc = this;
+  },
+  updated() {
+    Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.updated", arguments || []);;
+    this.syncView();
+  },
+  computed: {
+    editor() {
+      return this.$refs.editor;
+    },
+    viewer() {
+      return this.$refs.viewer;
+    },
+  },
+  methods: {
+    goto(path, params = undefined) {
+      this.$locals.selected.route.path = path;
+      if(typeof params !== "undefined") {
+        this.$locals.selected.route.params = params;
+      }
+      this.syncView();
+    },
+    loadLibraries() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.loadLibraries", arguments || []);;
+      const ModuleLoader = Std.classes.ModuleLoader;
+      return Promise.all([
+        ModuleLoader.load("Marked"),
+        ModuleLoader.load("SyntaxHighlight"),
+        ModuleLoader.load("StdCalendarAPI"),
+      ]).then(out => {
+        this.$locals.hasLoadedLibraries = true;
+        return out;
+      });
+    },
+    updateData() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.updateData", arguments || []);;
+      this.updateRefs();
+      this.updatePanel();
+      this.updateMoment();
+      return Promise.all([
+        this.updateScript(),
+      ]);
+    },
+    async updateScript() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.updateScript", arguments || []);;
+      Object.assign(this.$locals.selected.script, {
+        file: this.targetFile,
+      });
+      const currentSource = await Std.classes.IdbFilesystem.globalInstance.try.readFile("apps/calendario/script.js");
+      Object.assign(this.$locals.cached.script, {
+        source: currentSource,
+      });
+    },
+    updateMoment() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.updateMoment", arguments || []);;
+      const pathParts = this.$locals.cached.route.pathParts;
+      const hasMomentInPath = StdDate.from(pathParts[1]);
+      const momentInput = hasMomentInPath ? pathParts[1] : (this.$locals.selected.moment || this.initialMoment);
+      const moment = StdDate.from(momentInput);
+      this.$locals.selected.moment = moment;
+      this.$locals.cached.moment.day = moment.format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT);
+      this.$locals.cached.moment.hour = moment.format("hh:00");
+      this.$locals.hasLoadedMoment = true;
+    },
+    updatePanel() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.updatePanel", arguments || []);;
+      const routePath = this.$locals.selected.route.path;
+      New_route_instance: {
+        this.$locals.cached.route = {};
+      }
+      Route_parts: {
+        const routeData = {
+          pathParts: routePath.split("/").filter(it => it !== ""),
+        };
+        const args = routeData.pathParts;
+        const mainPanel = args[0];
+        Define_route_command_state: {
+          $moduler.assert(["edit","view"].includes(mainPanel), `Route «${routePath}» at index «0» must be a valid main panel on «CalendarExplorer.methods.updatePanel»`);
+          Object.assign(routeData, {
+            selectedMainPanel: mainPanel,
+          });
+        }
+        Object.assign(this.$locals.cached.route, routeData);
+      }
+      Breadcrumb_parts: {
+        const pathParts = [].concat(this.$locals.cached.route.pathParts);
+        const breadcrumbData = {
+          breadcrumbParts: pathParts.map((partText, index) => {
+            const ownSubparts = pathParts.concat([]).splice(0, index+1);
+            const ownPath = ownSubparts.join("/");
+            const ownProps = partText in this.$options.static.iconsMap ? { icon: this.$options.static.iconsMap[partText] } : {};
+            const ownClick = ((targetPath) => {
+              return () => {
+                if(targetPath === "edit") {
+                  return this.goto(routePath.replace("edit", "view"));
+                }
+                if(targetPath === "view") {
+                  return this.goto(routePath.replace("view", "edit"));
+                }
+                return this.goto(targetPath);
+              };
+            })(ownPath);
+            const breadcrumbItem = {
+              text: partText,
+              click: ownClick,
+              ...ownProps,
+              ownPath,
+            };
+            return breadcrumbItem;
+          }),
+        };
+        Object.assign(this.$locals.cached.route, breadcrumbData);
+      }
+    },
+    updateRefs() {
+      this.$locals.cached.allRefs = {
+        editPanel: this.$refs.editPanel,
+        viewPanel: this.$refs.viewPanel,
+        breadcrumb: this.$refs.breadcrumb,
+        locator: this.$refs.locator,
+      };
+      Object.assign(this.$locals.cached.allRefs, {
+        editor: this.$refs.editor,
+        viewer: this.$refs.viewer,
+      });
+    },
+    syncTab() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.syncTab", arguments || []);;
+      const { editPanel, viewPanel } = this.$locals.cached.allRefs;
+      if(!editPanel) return -2;
+      if(!viewPanel) return -3;
+      const selectedTab = this.$locals.cached.route.pathParts[0];
+      const action1 = selectedTab === "edit" ? "add" : "remove";
+      const action2 = selectedTab === "view" ? "add" : "remove";
+      editPanel.classList[action2]("display_none");
+      viewPanel.classList[action1]("display_none");
+    },
+    syncBreadcrumb() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.syncBreadcrumb", arguments || []);;
+      const { breadcrumb } = this.$locals.cached.allRefs;
+      if(!breadcrumb) return -2;
+      breadcrumb.setParts(this.$locals.cached.route.breadcrumbParts);
+    },
+    syncLocator() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.syncLocator", arguments || []);;
+      const { locator } = this.$locals.cached.allRefs;
+      if(!locator) return -2;
+      locator.value = this.$locals.selected.route.path;
+    },
+    syncEditor() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.syncEditor", arguments || []);;
+      const { editor } = this.$locals.cached.allRefs;
+      if(!editor) return -2;
+      editor.syncView();
+    },
+    syncViewer() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.syncViewer", arguments || []);;
+      const { viewer } = this.$locals.cached.allRefs;
+      if(!viewer) return -2;
+      viewer.syncView();
+    },
+    async syncView(force = false) {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.syncView", arguments || []);;
+      await this.updateData();
+      this.syncTab();
+      this.syncBreadcrumb();
+      this.syncEditor();
+      this.syncViewer();
+      this.syncLocator();
+      if(force) {
+        this.$forceUpdate(true);
+      }
+    },
+    async saveFile(newSource) {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.saveFile", arguments || []);;
+      await Std.classes.IdbFilesystem.globalInstance.try.writeFile(this.targetFile, newSource);
+      Std.objects.GlobalToastPort.log("Agenda guardada");
+    },
+  },
+  static: {
+    symbols: {
+      STANDARD_DATE_FORMAT: "YYYY-MM-dd",
+      HUMAN_DATE_FORMAT: "dd-MM-YYYY",
+    },
+    iconsMap: {
+      "edit": "pencil",
+      "view": "eye",
+    },
+  },
+});
   }
 
   Wave_19_Graphics: {
@@ -34022,9 +34782,10 @@ $moduler.toolkit.makeInterface([
     DevBinaryV7: () => $moduler.import("@/dist/www/external/DevBinaryV7/dev-binary-v7.dist.js"),
     Refrescador: () => $moduler.import("@/dist/www/external/Refrescador/refrescador.dist.js"),
     Marked: () => typeof marked !== "undefined" ? marked : import($moduler.normalizationOf("@/dist/www/external/Marked/marked.js")),
-    SyntaxHighlight: () => $moduler.import("@/dist/www/external/Std/SyntaxHighlight/SyntaxHighlight.entry.js"),
+    SyntaxHighlight: async () => Std.externals.SyntaxHighlight = await import($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/index.js")),
     FastTaskParser: async () => await $moduler.import("@/dist/www/external/FastTaskParser/FastTaskParser.pegjs.dist.js"),
-    StdCalendarAPI: async () => await $moduler.import("@/dist/www/external/Std/Calendar/CalendarAPI.entry.js"),
+    StdCalendarAPI: async () => await $moduler.import("@/dist/www/modules/Std/apis/calendar/CalendarAPI/CalendarAPI.distr.js"),
+    AcornTools: async () => await $moduler.import("@/dist/www/modules/Std/apis/es06/AcornTools/AcornTools.distr.js"),
   };
   static load(id) {
     $moduler.assert(id in this.loaders, `Module «${id}» has not a loader candidate on «ModuleLoader.load»`);
@@ -34155,7 +34916,1565 @@ $moduler.toolkit.makeInterface([
     return this.framework.highlightHTML(code, language, options);
   }
 
+  static async showHighlightedCodeOf(code, lang = "js", element = false, overriders = {}) {
+    let superdialog = false;
+    if(element) {
+      superdialog = Std.classes.Dialogs.findByElement(element);
+    }
+    await Std.classes.SyntaxHighlighter.load();
+    const highlightedCode = await Std.classes.SyntaxHighlighter.highlightByText(code, "js", {
+      block: true,
+      showLineNumbers: true,
+    });
+    const dialogParams = {
+      title: `Visualizado de código ${lang}`,
+      template: `<div><pre class="shj-lang-${lang}">${ highlightedCode }</pre></div>`,
+      cssClasses: "visualizer_dialog",
+      data: { highlightedCode },
+      size: "big",
+      ...overriders,
+    };
+    return await superdialog ? superdialog.openSubdialog(dialogParams) : Std.classes.Dialogs.open(dialogParams);
+  }
+
 };
+  }
+
+  Wave_25_Javascript_parsing_and_transforming: {
+    Std.all.JsTransformer = Std.classes.JsTransformer = class JsTransformer {
+  static loadLibraries() {
+  if (Std.externals.AcornTools) return true;
+  return Std.classes.ModuleLoader.load("AcornTools");
+}
+  static ScriptMemoryController = class ScriptMemoryController {
+
+  static from(...args) {
+    return new this(...args);
+  }
+
+  static defaultChangeOptions = {
+    expand: false,
+  };
+
+  constructor(source) {
+    this.source = source;
+    this.object = "ScriptMemory";
+    this.method = "of";
+    this.reload();
+  }
+
+  reload() {
+    this.storages = JsTransformer.utils.findCalls(this.source, [{
+      object: this.object,
+      method: this.method,
+    }]);
+  }
+
+  expand(index, value, options = {}) {
+    return this.change(index, value, Object.assign({}, options, { expand: true }));
+  }
+
+  change(indexOrFilter, valueOrGenerator, options = this.constructor.defaultOptions) {
+    const selectorType = typeof indexOrFilter;
+    $moduler.assert(["number", "function"].includes(selectorType), `Parameter «arguments[0]» must be number or function on «ScriptMemoryController.prototype.change»`);
+    $moduler.assert(["object", "function"].includes(typeof valueOrGenerator), `Parameter «arguments[1]» must be object or function on «ScriptMemoryController.prototype.change»`);
+    let selection = undefined;
+    if (selectorType === "number") {
+      selection = [{ index: indexOrFilter, storage: this.storages[indexOrFilter] }];
+    } else {
+      selection = [];
+      for (let indexStorage = 0; indexStorage < this.storages.length; indexStorage++) {
+        const storage = this.storages[indexStorage];
+        const isSelected = indexOrFilter(storage);
+        if (isSelected) selection.push({ index: indexStorage, storage });
+      }
+    }
+    selection = selection.reverse();
+    for (let indexSelected = 0; indexSelected < selection.length; indexSelected++) {
+      const selectedStorage = selection[indexSelected];
+      const { index, storage } = selectedStorage;
+      let output;
+      Define_output: {
+        const result = typeof valueOrGenerator === "function" ? valueOrGenerator(selectedStorage) : valueOrGenerator;
+        $moduler.assert(typeof result === "object", `Parameter «arguments[1]» must be or return object but «${typeof result}» was found instead on «ScriptMemoryController.prototype.change»`);
+        if(options.expand) {
+          const previousCode = this.source.substring(storage.argumentStart, storage.argumentEnd);
+          const previousData = Std.functions.callSyncSource(`return ${previousCode}`);
+          output = Object.assign(previousData, result);
+        } else {
+          output = result;
+        }
+      }
+      const content = typeof output === "string" ? output : JSON.stringify(output);
+      this.source = this.source.slice(0, storage.argumentStart) + content + this.source.slice(storage.argumentEnd);
+    }
+    this.reload();
+  }
+
+};
+  static utils = {
+    confirmIsLoaded: function () {
+  $moduler.assert(typeof Std.externals.AcornTools !== "undefined", "Required «JsTransformer.loadLibraries» to be awaited before this action");
+},
+    findCalls: function (source, selectors = [], payload = false) {
+  JsTransformer.utils.confirmIsLoaded();
+  $moduler.assert(typeof source === "string", "Required «source» to be string on «JsTransformer.utils.findCalls»");
+  $moduler.assert(Array.isArray(selectors), "Required «selectors» to be array on «JsTransformer.utils.findCalls»");
+  const ast = Std.externals.AcornTools.parse(source, { sourceType: "unambiguous" });
+  const calls = [];
+  Std.externals.AcornTools.walk.simple(ast, {
+    CallExpression(node) {
+      Iterating_selectors:
+      for (let indexSelector = 0; indexSelector < selectors.length; indexSelector++) {
+        const selector = selectors[indexSelector];
+        const usesObject = !!selector.object;
+        const matchesObject = usesObject ? node.callee.type === "MemberExpression" && node.callee.object.type === "Identifier" && node.callee.object.name === selector.object : node.callee.type === "Identifier";
+        if (!matchesObject) continue Iterating_selectors;
+        const matchesMethod = usesObject ? node.callee.property.name === selector.method : node.callee.name === selector.method;
+        if (!matchesMethod) continue Iterating_selectors;
+        const argument = node.arguments.at(selector.argIndex ?? 0);
+        const match = {
+          selector,
+          start: node.start,
+          end: node.end,
+          argumentStart: argument?.start ?? null,
+          argumentEnd: argument?.end ?? null,
+          content: argument ? source.slice(argument.start, argument.end) : null,
+        };
+        if(payload) payload({
+          node,
+          match,
+          selectors,
+          selector,
+          indexSelector,
+        });
+        calls.push(match);
+        break;
+      }
+    }
+  });
+  return calls;
+},
+  };
+  static transform(source, transformer, toAst = false) {
+  JsTransformer.confirmIsLoaded();
+  const ast = Std.externals.AcornTools.parse(source, { sourceType: "unambiguous" });
+  const result = transformer(ast, this);
+  const transformedAst = result || ast;
+  if (toAst) return transformedAst;
+  return this.sourcify(transformedAst);
+}
+  static sourcify(ast) {
+  JsTransformer.confirmIsLoaded();
+  return Std.externals.AcornTools.generate(ast, { comments: true });
+}
+};
+  }
+
+  Wave_26_Universal_units: {
+    try {
+      Std.all.CommonFormatParserL1 = Std.parsers.CommonFormatParserL1 = (function() {
+  const module = { exports: {} };
+  try {
+    // @generated by Peggy 5.1.0.
+//
+// https://peggyjs.org/
+(function(root, factory) {
+  if (typeof define === "function" && define.amd) {
+    define([], factory);
+  } else if (typeof module === "object" && module.exports) {
+    module.exports = factory();
+  }
+})(this, function() {
+  "use strict";
+class peg$SyntaxError extends SyntaxError {
+  constructor(message, expected, found, location) {
+    super(message);
+    this.expected = expected;
+    this.found = found;
+    this.location = location;
+    this.name = "SyntaxError";
+  }
+
+  format(sources) {
+    let str = "Error: " + this.message;
+    if (this.location) {
+      let src = null;
+      const st = sources.find(s => s.source === this.location.source);
+      if (st) {
+        src = st.text.split(/\r\n|\n|\r/g);
+      }
+      const s = this.location.start;
+      const offset_s = (this.location.source && (typeof this.location.source.offset === "function"))
+        ? this.location.source.offset(s)
+        : s;
+      const loc = this.location.source + ":" + offset_s.line + ":" + offset_s.column;
+      if (src) {
+        const e = this.location.end;
+        const filler = "".padEnd(offset_s.line.toString().length, " ");
+        const line = src[s.line - 1];
+        const last = s.line === e.line ? e.column : line.length + 1;
+        const hatLen = (last - s.column) || 1;
+        str += "\n --> " + loc + "\n"
+            + filler + " |\n"
+            + offset_s.line + " | " + line + "\n"
+            + filler + " | " + "".padEnd(s.column - 1, " ")
+            + "".padEnd(hatLen, "^");
+      } else {
+        str += "\n at " + loc;
+      }
+    }
+    return str;
+  }
+
+  static buildMessage(expected, found) {
+    function hex(ch) {
+      return ch.codePointAt(0).toString(16).toUpperCase();
+    }
+
+    const nonPrintable = Object.prototype.hasOwnProperty.call(RegExp.prototype, "unicode")
+      ? new RegExp("[\\p{C}\\p{Mn}\\p{Mc}]", "gu")
+      : null;
+    function unicodeEscape(s) {
+      if (nonPrintable) {
+        return s.replace(nonPrintable,  ch => "\\u{" + hex(ch) + "}");
+      }
+      return s;
+    }
+
+    function literalEscape(s) {
+      return unicodeEscape(s
+        .replace(/\\/g, "\\\\")
+        .replace(/"/g,  "\\\"")
+        .replace(/\0/g, "\\0")
+        .replace(/\t/g, "\\t")
+        .replace(/\n/g, "\\n")
+        .replace(/\r/g, "\\r")
+        .replace(/[\x00-\x0F]/g,          ch => "\\x0" + hex(ch))
+        .replace(/[\x10-\x1F\x7F-\x9F]/g, ch => "\\x"  + hex(ch)));
+    }
+
+    function classEscape(s) {
+      return unicodeEscape(s
+        .replace(/\\/g, "\\\\")
+        .replace(/\]/g, "\\]")
+        .replace(/\^/g, "\\^")
+        .replace(/-/g,  "\\-")
+        .replace(/\0/g, "\\0")
+        .replace(/\t/g, "\\t")
+        .replace(/\n/g, "\\n")
+        .replace(/\r/g, "\\r")
+        .replace(/[\x00-\x0F]/g,          ch => "\\x0" + hex(ch))
+        .replace(/[\x10-\x1F\x7F-\x9F]/g, ch => "\\x"  + hex(ch)));
+    }
+
+    const DESCRIBE_EXPECTATION_FNS = {
+      literal(expectation) {
+        return "\"" + literalEscape(expectation.text) + "\"";
+      },
+
+      class(expectation) {
+        const escapedParts = expectation.parts.map(
+          part => (Array.isArray(part)
+            ? classEscape(part[0]) + "-" + classEscape(part[1])
+            : classEscape(part))
+        );
+
+        return "[" + (expectation.inverted ? "^" : "") + escapedParts.join("") + "]" + (expectation.unicode ? "u" : "");
+      },
+
+      any() {
+        return "any character";
+      },
+
+      end() {
+        return "end of input";
+      },
+
+      other(expectation) {
+        return expectation.description;
+      },
+    };
+
+    function describeExpectation(expectation) {
+      return DESCRIBE_EXPECTATION_FNS[expectation.type](expectation);
+    }
+
+    function describeExpected(expected) {
+      const descriptions = expected.map(describeExpectation);
+      descriptions.sort();
+
+      if (descriptions.length > 0) {
+        let j = 1;
+        for (let i = 1; i < descriptions.length; i++) {
+          if (descriptions[i - 1] !== descriptions[i]) {
+            descriptions[j] = descriptions[i];
+            j++;
+          }
+        }
+        descriptions.length = j;
+      }
+
+      switch (descriptions.length) {
+        case 1:
+          return descriptions[0];
+
+        case 2:
+          return descriptions[0] + " or " + descriptions[1];
+
+        default:
+          return descriptions.slice(0, -1).join(", ")
+            + ", or "
+            + descriptions[descriptions.length - 1];
+      }
+    }
+
+    function describeFound(found) {
+      return found ? "\"" + literalEscape(found) + "\"" : "end of input";
+    }
+
+    return "Expected " + describeExpected(expected) + " but " + describeFound(found) + " found.";
+  }
+}
+
+function peg$parse(input, options) {
+  options = options !== undefined ? options : {};
+
+  const peg$FAILED = {};
+  const peg$source = options.grammarSource;
+
+  const peg$startRuleFunctions = {
+    Guess_format: peg$parseGuess_format,
+  };
+  let peg$startRuleFunction = peg$parseGuess_format;
+
+  const peg$c0 = "today";
+  const peg$c1 = " ";
+  const peg$c2 = ":";
+  const peg$c3 = "am";
+  const peg$c4 = "pm";
+  const peg$c5 = "%";
+  const peg$c6 = "p";
+  const peg$c7 = "/";
+  const peg$c8 = "y";
+  const peg$c9 = "mon";
+  const peg$c10 = "d";
+  const peg$c11 = "h";
+  const peg$c12 = "min";
+  const peg$c13 = "s";
+  const peg$c14 = "ms";
+  const peg$c15 = ".";
+
+  const peg$r0 = /^[\-\/]/;
+  const peg$r1 = /^[+\-]/;
+  const peg$r2 = /^[0-9]/;
+
+  const peg$e0 = peg$literalExpectation("today", false);
+  const peg$e1 = peg$literalExpectation(" ", false);
+  const peg$e2 = peg$classExpectation(["-", "/"], false, false, false);
+  const peg$e3 = peg$literalExpectation(":", false);
+  const peg$e4 = peg$literalExpectation("am", false);
+  const peg$e5 = peg$literalExpectation("pm", false);
+  const peg$e6 = peg$literalExpectation("%", false);
+  const peg$e7 = peg$literalExpectation("p", false);
+  const peg$e8 = peg$literalExpectation("/", false);
+  const peg$e9 = peg$literalExpectation("y", false);
+  const peg$e10 = peg$literalExpectation("mon", false);
+  const peg$e11 = peg$literalExpectation("d", false);
+  const peg$e12 = peg$literalExpectation("h", false);
+  const peg$e13 = peg$literalExpectation("min", false);
+  const peg$e14 = peg$literalExpectation("s", false);
+  const peg$e15 = peg$literalExpectation("ms", false);
+  const peg$e16 = peg$classExpectation(["+", "-"], false, false, false);
+  const peg$e17 = peg$classExpectation([["0", "9"]], false, false, false);
+  const peg$e18 = peg$literalExpectation(".", false);
+  const peg$e19 = peg$anyExpectation();
+
+  function peg$f0(ast) {    return utils.sortPropsOf(ast)  }
+  function peg$f1() {    return utils.fromDateToObject(new Date());  }
+  function peg$f2(d, h) {    return { ...d, ...h, _type: "datehour"}  }
+  function peg$f3(h, d) {    return { ...d, ...h, _type: "datehour"}  }
+  function peg$f4(year, month, day) {    return { year, month, day, _type: "date"}  }
+  function peg$f5(day, month, year) {    return { year, month, day, _type: "date"}  }
+  function peg$f6(hour, minute, meridian) {    return { hour: utils.formatMeridian(hour, meridian), minute, _type: "hour"}  }
+  function peg$f7(hour, meridian) {    return { hour: utils.formatMeridian(hour, meridian), minute: 0, _type: "hour", }  }
+  function peg$f8(n) {    return { _type: "percentage", value:n }  }
+  function peg$f9(n) {    return { _type: "points", value:n }  }
+  function peg$f10(up, down) {    return { _type: "fraction", up, down }  }
+  function peg$f11(d1, dn) {    return { _type: "duration", ...d1, ...Object.assign({}, ...dn) }  }
+  function peg$f12(q, magnitude) {    return { [magnitude]: q }  }
+  function peg$f13(d) {    return d  }
+  function peg$f14() {    return "year"  }
+  function peg$f15() {    return "month"  }
+  function peg$f16() {    return "day"  }
+  function peg$f17() {    return "hour"  }
+  function peg$f18() {    return "minute"  }
+  function peg$f19() {    return "second"  }
+  function peg$f20() {    return "millisecond"  }
+  function peg$f21(direction, d) {    return { direction, ...d, _type: "time offset" }  }
+  function peg$f22() {    return parseInt(text())  }
+  function peg$f23() {    return parseInt(text())  }
+  function peg$f24() {    return parseInt(text())  }
+  function peg$f25() {    return parseInt(text())  }
+  function peg$f26() {    return parseInt(text())  }
+  function peg$f27() {    return parseInt(text())  }
+  function peg$f28() {    return parseFloat(text())  }
+  let peg$currPos = options.peg$currPos | 0;
+  let peg$savedPos = peg$currPos;
+  const peg$posDetailsCache = [{ line: 1, column: 1 }];
+  let peg$maxFailPos = peg$currPos;
+  let peg$maxFailExpected = options.peg$maxFailExpected || [];
+  let peg$silentFails = options.peg$silentFails | 0;
+
+  let peg$result;
+
+  if (options.startRule) {
+    if (!(options.startRule in peg$startRuleFunctions)) {
+      throw new Error("Can't start parsing from rule \"" + options.startRule + "\".");
+    }
+
+    peg$startRuleFunction = peg$startRuleFunctions[options.startRule];
+  }
+
+  function text() {
+    return input.substring(peg$savedPos, peg$currPos);
+  }
+
+  function offset() {
+    return peg$savedPos;
+  }
+
+  function range() {
+    return {
+      source: peg$source,
+      start: peg$savedPos,
+      end: peg$currPos,
+    };
+  }
+
+  function location() {
+    return peg$computeLocation(peg$savedPos, peg$currPos);
+  }
+
+  function expected(description, location) {
+    location = location !== undefined
+      ? location
+      : peg$computeLocation(peg$savedPos, peg$currPos);
+
+    throw peg$buildStructuredError(
+      [peg$otherExpectation(description)],
+      input.substring(peg$savedPos, peg$currPos),
+      location
+    );
+  }
+
+  function error(message, location) {
+    location = location !== undefined
+      ? location
+      : peg$computeLocation(peg$savedPos, peg$currPos);
+
+    throw peg$buildSimpleError(message, location);
+  }
+
+  function peg$getUnicode(pos = peg$currPos) {
+    const cp = input.codePointAt(pos);
+    if (cp === undefined) {
+      return "";
+    }
+    return String.fromCodePoint(cp);
+  }
+
+  function peg$literalExpectation(text, ignoreCase) {
+    return { type: "literal", text, ignoreCase };
+  }
+
+  function peg$classExpectation(parts, inverted, ignoreCase, unicode) {
+    return { type: "class", parts, inverted, ignoreCase, unicode };
+  }
+
+  function peg$anyExpectation() {
+    return { type: "any" };
+  }
+
+  function peg$endExpectation() {
+    return { type: "end" };
+  }
+
+  function peg$otherExpectation(description) {
+    return { type: "other", description };
+  }
+
+  function peg$computePosDetails(pos) {
+    let details = peg$posDetailsCache[pos];
+    let p;
+
+    if (details) {
+      return details;
+    } else {
+      if (pos >= peg$posDetailsCache.length) {
+        p = peg$posDetailsCache.length - 1;
+      } else {
+        p = pos;
+        while (!peg$posDetailsCache[--p]) {}
+      }
+
+      details = peg$posDetailsCache[p];
+      details = {
+        line: details.line,
+        column: details.column,
+      };
+
+      while (p < pos) {
+        if (input.charCodeAt(p) === 10) {
+          details.line++;
+          details.column = 1;
+        } else {
+          details.column++;
+        }
+
+        p++;
+      }
+
+      peg$posDetailsCache[pos] = details;
+
+      return details;
+    }
+  }
+
+  function peg$computeLocation(startPos, endPos, offset) {
+    const startPosDetails = peg$computePosDetails(startPos);
+    const endPosDetails = peg$computePosDetails(endPos);
+
+    const res = {
+      source: peg$source,
+      start: {
+        offset: startPos,
+        line: startPosDetails.line,
+        column: startPosDetails.column,
+      },
+      end: {
+        offset: endPos,
+        line: endPosDetails.line,
+        column: endPosDetails.column,
+      },
+    };
+    if (offset && peg$source && (typeof peg$source.offset === "function")) {
+      res.start = peg$source.offset(res.start);
+      res.end = peg$source.offset(res.end);
+    }
+    return res;
+  }
+
+  function peg$fail(expected) {
+    if (peg$currPos < peg$maxFailPos) { return; }
+
+    if (peg$currPos > peg$maxFailPos) {
+      peg$maxFailPos = peg$currPos;
+      peg$maxFailExpected = [];
+    }
+
+    peg$maxFailExpected.push(expected);
+  }
+
+  function peg$buildSimpleError(message, location) {
+    return new peg$SyntaxError(message, null, null, location);
+  }
+
+  function peg$buildStructuredError(expected, found, location) {
+    return new peg$SyntaxError(
+      peg$SyntaxError.buildMessage(expected, found),
+      expected,
+      found,
+      location
+    );
+  }
+
+  function peg$parseGuess_format() {
+    let s0, s1, s2;
+
+    s0 = peg$currPos;
+    s1 = peg$parseMetricable_expression();
+    if (s1 !== peg$FAILED) {
+      s2 = peg$parseeof();
+      if (s2 !== peg$FAILED) {
+        peg$savedPos = s0;
+        s0 = peg$f0(s1);
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseMetricable_expression() {
+    let s0;
+
+    s0 = peg$parsePercentage_expression();
+    if (s0 === peg$FAILED) {
+      s0 = peg$parseDuration_expression();
+      if (s0 === peg$FAILED) {
+        s0 = peg$parseTime_offset_expression();
+        if (s0 === peg$FAILED) {
+          s0 = peg$parseDatehour_expression();
+          if (s0 === peg$FAILED) {
+            s0 = peg$parseDate_expression();
+            if (s0 === peg$FAILED) {
+              s0 = peg$parseFraction_expression();
+              if (s0 === peg$FAILED) {
+                s0 = peg$parseHour_expression();
+                if (s0 === peg$FAILED) {
+                  s0 = peg$parsePoints_expression();
+                  if (s0 === peg$FAILED) {
+                    s0 = peg$parseExpression_of_today();
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    return s0;
+  }
+
+  function peg$parseExpression_of_today() {
+    let s0, s1;
+
+    s0 = peg$currPos;
+    if (input.substr(peg$currPos, 5) === peg$c0) {
+      s1 = peg$c0;
+      peg$currPos += 5;
+    } else {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) { peg$fail(peg$e0); }
+    }
+    if (s1 !== peg$FAILED) {
+      peg$savedPos = s0;
+      s1 = peg$f1();
+    }
+    s0 = s1;
+
+    return s0;
+  }
+
+  function peg$parseDate_expression() {
+    let s0;
+
+    s0 = peg$parseDate_expression_f1();
+    if (s0 === peg$FAILED) {
+      s0 = peg$parseDate_expression_f2();
+    }
+
+    return s0;
+  }
+
+  function peg$parseDatehour_expression() {
+    let s0;
+
+    s0 = peg$parseDatehour_expression_f1();
+    if (s0 === peg$FAILED) {
+      s0 = peg$parseDatehour_expression_f2();
+    }
+
+    return s0;
+  }
+
+  function peg$parseDatehour_expression_f1() {
+    let s0, s1, s2, s3;
+
+    s0 = peg$currPos;
+    s1 = peg$parseDate_expression();
+    if (s1 !== peg$FAILED) {
+      if (input.charCodeAt(peg$currPos) === 32) {
+        s2 = peg$c1;
+        peg$currPos++;
+      } else {
+        s2 = peg$FAILED;
+        if (peg$silentFails === 0) { peg$fail(peg$e1); }
+      }
+      if (s2 !== peg$FAILED) {
+        s3 = peg$parseHour_expression();
+        if (s3 !== peg$FAILED) {
+          peg$savedPos = s0;
+          s0 = peg$f2(s1, s3);
+        } else {
+          peg$currPos = s0;
+          s0 = peg$FAILED;
+        }
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseDatehour_expression_f2() {
+    let s0, s1, s2, s3;
+
+    s0 = peg$currPos;
+    s1 = peg$parseHour_expression();
+    if (s1 !== peg$FAILED) {
+      if (input.charCodeAt(peg$currPos) === 32) {
+        s2 = peg$c1;
+        peg$currPos++;
+      } else {
+        s2 = peg$FAILED;
+        if (peg$silentFails === 0) { peg$fail(peg$e1); }
+      }
+      if (s2 !== peg$FAILED) {
+        s3 = peg$parseDate_expression();
+        if (s3 !== peg$FAILED) {
+          peg$savedPos = s0;
+          s0 = peg$f3(s1, s3);
+        } else {
+          peg$currPos = s0;
+          s0 = peg$FAILED;
+        }
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseDate_expression_f1() {
+    let s0, s1, s2, s3, s4, s5;
+
+    s0 = peg$currPos;
+    s1 = peg$parseYear();
+    if (s1 !== peg$FAILED) {
+      s2 = peg$parseDate_separator();
+      if (s2 !== peg$FAILED) {
+        s3 = peg$parseMonth();
+        if (s3 !== peg$FAILED) {
+          s4 = peg$parseDate_separator();
+          if (s4 !== peg$FAILED) {
+            s5 = peg$parseDay();
+            if (s5 !== peg$FAILED) {
+              peg$savedPos = s0;
+              s0 = peg$f4(s1, s3, s5);
+            } else {
+              peg$currPos = s0;
+              s0 = peg$FAILED;
+            }
+          } else {
+            peg$currPos = s0;
+            s0 = peg$FAILED;
+          }
+        } else {
+          peg$currPos = s0;
+          s0 = peg$FAILED;
+        }
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseDate_expression_f2() {
+    let s0, s1, s2, s3, s4, s5;
+
+    s0 = peg$currPos;
+    s1 = peg$parseDay();
+    if (s1 !== peg$FAILED) {
+      s2 = peg$parseDate_separator();
+      if (s2 !== peg$FAILED) {
+        s3 = peg$parseMonth();
+        if (s3 !== peg$FAILED) {
+          s4 = peg$parseDate_separator();
+          if (s4 !== peg$FAILED) {
+            s5 = peg$parseYear();
+            if (s5 !== peg$FAILED) {
+              peg$savedPos = s0;
+              s0 = peg$f5(s1, s3, s5);
+            } else {
+              peg$currPos = s0;
+              s0 = peg$FAILED;
+            }
+          } else {
+            peg$currPos = s0;
+            s0 = peg$FAILED;
+          }
+        } else {
+          peg$currPos = s0;
+          s0 = peg$FAILED;
+        }
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseDate_separator() {
+    let s0;
+
+    s0 = input.charAt(peg$currPos);
+    if (peg$r0.test(s0)) {
+      peg$currPos++;
+    } else {
+      s0 = peg$FAILED;
+      if (peg$silentFails === 0) { peg$fail(peg$e2); }
+    }
+
+    return s0;
+  }
+
+  function peg$parseHour_expression() {
+    let s0;
+
+    s0 = peg$parseHour_expression_f1();
+    if (s0 === peg$FAILED) {
+      s0 = peg$parseHour_expression_f2();
+    }
+
+    return s0;
+  }
+
+  function peg$parseHour_expression_f1() {
+    let s0, s1, s2, s3, s4;
+
+    s0 = peg$currPos;
+    s1 = peg$parseHour();
+    if (s1 !== peg$FAILED) {
+      if (input.charCodeAt(peg$currPos) === 58) {
+        s2 = peg$c2;
+        peg$currPos++;
+      } else {
+        s2 = peg$FAILED;
+        if (peg$silentFails === 0) { peg$fail(peg$e3); }
+      }
+      if (s2 !== peg$FAILED) {
+        s3 = peg$parseMinute();
+        if (s3 !== peg$FAILED) {
+          s4 = peg$parseAm_pm();
+          if (s4 === peg$FAILED) {
+            s4 = null;
+          }
+          peg$savedPos = s0;
+          s0 = peg$f6(s1, s3, s4);
+        } else {
+          peg$currPos = s0;
+          s0 = peg$FAILED;
+        }
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseHour_expression_f2() {
+    let s0, s1, s2, s3;
+
+    s0 = peg$currPos;
+    s1 = peg$parseHour();
+    if (s1 !== peg$FAILED) {
+      s2 = peg$parseAm_pm();
+      if (s2 === peg$FAILED) {
+        s2 = null;
+      }
+      s3 = peg$parseeof_later();
+      if (s3 !== peg$FAILED) {
+        peg$savedPos = s0;
+        s0 = peg$f7(s1, s2);
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseAm_pm() {
+    let s0;
+
+    if (input.substr(peg$currPos, 2) === peg$c3) {
+      s0 = peg$c3;
+      peg$currPos += 2;
+    } else {
+      s0 = peg$FAILED;
+      if (peg$silentFails === 0) { peg$fail(peg$e4); }
+    }
+    if (s0 === peg$FAILED) {
+      if (input.substr(peg$currPos, 2) === peg$c4) {
+        s0 = peg$c4;
+        peg$currPos += 2;
+      } else {
+        s0 = peg$FAILED;
+        if (peg$silentFails === 0) { peg$fail(peg$e5); }
+      }
+    }
+
+    return s0;
+  }
+
+  function peg$parsePercentage_expression() {
+    let s0, s1, s2;
+
+    s0 = peg$currPos;
+    s1 = peg$parseReal_number();
+    if (s1 !== peg$FAILED) {
+      if (input.charCodeAt(peg$currPos) === 37) {
+        s2 = peg$c5;
+        peg$currPos++;
+      } else {
+        s2 = peg$FAILED;
+        if (peg$silentFails === 0) { peg$fail(peg$e6); }
+      }
+      if (s2 !== peg$FAILED) {
+        peg$savedPos = s0;
+        s0 = peg$f8(s1);
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parsePoints_expression() {
+    let s0, s1, s2;
+
+    s0 = peg$currPos;
+    s1 = peg$parseReal_number();
+    if (s1 !== peg$FAILED) {
+      if (input.charCodeAt(peg$currPos) === 112) {
+        s2 = peg$c6;
+        peg$currPos++;
+      } else {
+        s2 = peg$FAILED;
+        if (peg$silentFails === 0) { peg$fail(peg$e7); }
+      }
+      if (s2 !== peg$FAILED) {
+        peg$savedPos = s0;
+        s0 = peg$f9(s1);
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseFraction_expression() {
+    let s0, s1, s2, s3;
+
+    s0 = peg$currPos;
+    s1 = peg$parseReal_number();
+    if (s1 !== peg$FAILED) {
+      if (input.charCodeAt(peg$currPos) === 47) {
+        s2 = peg$c7;
+        peg$currPos++;
+      } else {
+        s2 = peg$FAILED;
+        if (peg$silentFails === 0) { peg$fail(peg$e8); }
+      }
+      if (s2 !== peg$FAILED) {
+        s3 = peg$parseReal_number();
+        if (s3 !== peg$FAILED) {
+          peg$savedPos = s0;
+          s0 = peg$f10(s1, s3);
+        } else {
+          peg$currPos = s0;
+          s0 = peg$FAILED;
+        }
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseDuration_expression() {
+    let s0, s1, s2, s3;
+
+    s0 = peg$currPos;
+    s1 = peg$parseDuration_atom_1();
+    if (s1 !== peg$FAILED) {
+      s2 = [];
+      s3 = peg$parseDuration_atom_N();
+      while (s3 !== peg$FAILED) {
+        s2.push(s3);
+        s3 = peg$parseDuration_atom_N();
+      }
+      peg$savedPos = s0;
+      s0 = peg$f11(s1, s2);
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseDuration_atom_1() {
+    let s0, s1, s2;
+
+    s0 = peg$currPos;
+    s1 = peg$parseReal_number();
+    if (s1 !== peg$FAILED) {
+      s2 = peg$parseDuration_magnitude();
+      if (s2 !== peg$FAILED) {
+        peg$savedPos = s0;
+        s0 = peg$f12(s1, s2);
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseDuration_atom_N() {
+    let s0, s1, s2;
+
+    s0 = peg$currPos;
+    if (input.charCodeAt(peg$currPos) === 32) {
+      s1 = peg$c1;
+      peg$currPos++;
+    } else {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) { peg$fail(peg$e1); }
+    }
+    if (s1 !== peg$FAILED) {
+      s2 = peg$parseDuration_atom_1();
+      if (s2 !== peg$FAILED) {
+        peg$savedPos = s0;
+        s0 = peg$f13(s2);
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseDuration_magnitude() {
+    let s0, s1;
+
+    s0 = peg$currPos;
+    if (input.charCodeAt(peg$currPos) === 121) {
+      s1 = peg$c8;
+      peg$currPos++;
+    } else {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) { peg$fail(peg$e9); }
+    }
+    if (s1 !== peg$FAILED) {
+      peg$savedPos = s0;
+      s1 = peg$f14();
+    }
+    s0 = s1;
+    if (s0 === peg$FAILED) {
+      s0 = peg$currPos;
+      if (input.substr(peg$currPos, 3) === peg$c9) {
+        s1 = peg$c9;
+        peg$currPos += 3;
+      } else {
+        s1 = peg$FAILED;
+        if (peg$silentFails === 0) { peg$fail(peg$e10); }
+      }
+      if (s1 !== peg$FAILED) {
+        peg$savedPos = s0;
+        s1 = peg$f15();
+      }
+      s0 = s1;
+      if (s0 === peg$FAILED) {
+        s0 = peg$currPos;
+        if (input.charCodeAt(peg$currPos) === 100) {
+          s1 = peg$c10;
+          peg$currPos++;
+        } else {
+          s1 = peg$FAILED;
+          if (peg$silentFails === 0) { peg$fail(peg$e11); }
+        }
+        if (s1 !== peg$FAILED) {
+          peg$savedPos = s0;
+          s1 = peg$f16();
+        }
+        s0 = s1;
+        if (s0 === peg$FAILED) {
+          s0 = peg$currPos;
+          if (input.charCodeAt(peg$currPos) === 104) {
+            s1 = peg$c11;
+            peg$currPos++;
+          } else {
+            s1 = peg$FAILED;
+            if (peg$silentFails === 0) { peg$fail(peg$e12); }
+          }
+          if (s1 !== peg$FAILED) {
+            peg$savedPos = s0;
+            s1 = peg$f17();
+          }
+          s0 = s1;
+          if (s0 === peg$FAILED) {
+            s0 = peg$currPos;
+            if (input.substr(peg$currPos, 3) === peg$c12) {
+              s1 = peg$c12;
+              peg$currPos += 3;
+            } else {
+              s1 = peg$FAILED;
+              if (peg$silentFails === 0) { peg$fail(peg$e13); }
+            }
+            if (s1 !== peg$FAILED) {
+              peg$savedPos = s0;
+              s1 = peg$f18();
+            }
+            s0 = s1;
+            if (s0 === peg$FAILED) {
+              s0 = peg$currPos;
+              if (input.charCodeAt(peg$currPos) === 115) {
+                s1 = peg$c13;
+                peg$currPos++;
+              } else {
+                s1 = peg$FAILED;
+                if (peg$silentFails === 0) { peg$fail(peg$e14); }
+              }
+              if (s1 !== peg$FAILED) {
+                peg$savedPos = s0;
+                s1 = peg$f19();
+              }
+              s0 = s1;
+              if (s0 === peg$FAILED) {
+                s0 = peg$currPos;
+                if (input.substr(peg$currPos, 2) === peg$c14) {
+                  s1 = peg$c14;
+                  peg$currPos += 2;
+                } else {
+                  s1 = peg$FAILED;
+                  if (peg$silentFails === 0) { peg$fail(peg$e15); }
+                }
+                if (s1 !== peg$FAILED) {
+                  peg$savedPos = s0;
+                  s1 = peg$f20();
+                }
+                s0 = s1;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    return s0;
+  }
+
+  function peg$parseTime_offset_expression() {
+    let s0, s1, s2;
+
+    s0 = peg$currPos;
+    s1 = input.charAt(peg$currPos);
+    if (peg$r1.test(s1)) {
+      peg$currPos++;
+    } else {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) { peg$fail(peg$e16); }
+    }
+    if (s1 !== peg$FAILED) {
+      s2 = peg$parseDuration_expression();
+      if (s2 !== peg$FAILED) {
+        peg$savedPos = s0;
+        s0 = peg$f21(s1, s2);
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseYear() {
+    let s0, s1, s2, s3, s4;
+
+    s0 = peg$currPos;
+    s1 = peg$parseNumber();
+    if (s1 !== peg$FAILED) {
+      s2 = peg$parseNumber();
+      if (s2 !== peg$FAILED) {
+        s3 = peg$parseNumber();
+        if (s3 !== peg$FAILED) {
+          s4 = peg$parseNumber();
+          if (s4 !== peg$FAILED) {
+            peg$savedPos = s0;
+            s0 = peg$f22();
+          } else {
+            peg$currPos = s0;
+            s0 = peg$FAILED;
+          }
+        } else {
+          peg$currPos = s0;
+          s0 = peg$FAILED;
+        }
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseMonth() {
+    let s0, s1, s2;
+
+    s0 = peg$currPos;
+    s1 = peg$parseNumber();
+    if (s1 !== peg$FAILED) {
+      s2 = peg$parseNumber();
+      if (s2 === peg$FAILED) {
+        s2 = null;
+      }
+      peg$savedPos = s0;
+      s0 = peg$f23();
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseDay() {
+    let s0, s1, s2;
+
+    s0 = peg$currPos;
+    s1 = peg$parseNumber();
+    if (s1 !== peg$FAILED) {
+      s2 = peg$parseNumber();
+      if (s2 === peg$FAILED) {
+        s2 = null;
+      }
+      peg$savedPos = s0;
+      s0 = peg$f24();
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseHour() {
+    let s0, s1, s2;
+
+    s0 = peg$currPos;
+    s1 = peg$parseNumber();
+    if (s1 !== peg$FAILED) {
+      s2 = peg$parseNumber();
+      if (s2 === peg$FAILED) {
+        s2 = null;
+      }
+      peg$savedPos = s0;
+      s0 = peg$f25();
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseMinute() {
+    let s0, s1, s2;
+
+    s0 = peg$currPos;
+    s1 = peg$parseNumber();
+    if (s1 !== peg$FAILED) {
+      s2 = peg$parseNumber();
+      if (s2 === peg$FAILED) {
+        s2 = null;
+      }
+      peg$savedPos = s0;
+      s0 = peg$f26();
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseNumber() {
+    let s0;
+
+    s0 = input.charAt(peg$currPos);
+    if (peg$r2.test(s0)) {
+      peg$currPos++;
+    } else {
+      s0 = peg$FAILED;
+      if (peg$silentFails === 0) { peg$fail(peg$e17); }
+    }
+
+    return s0;
+  }
+
+  function peg$parseReal_number() {
+    let s0;
+
+    s0 = peg$parseFloat_number();
+    if (s0 === peg$FAILED) {
+      s0 = peg$parseInteger_number();
+    }
+
+    return s0;
+  }
+
+  function peg$parseInteger_number() {
+    let s0, s1, s2;
+
+    s0 = peg$currPos;
+    s1 = [];
+    s2 = peg$parseNumber();
+    if (s2 !== peg$FAILED) {
+      while (s2 !== peg$FAILED) {
+        s1.push(s2);
+        s2 = peg$parseNumber();
+      }
+    } else {
+      s1 = peg$FAILED;
+    }
+    if (s1 !== peg$FAILED) {
+      peg$savedPos = s0;
+      s1 = peg$f27();
+    }
+    s0 = s1;
+
+    return s0;
+  }
+
+  function peg$parseFloat_number() {
+    let s0, s1, s2, s3, s4;
+
+    s0 = peg$currPos;
+    s1 = [];
+    s2 = peg$parseNumber();
+    if (s2 !== peg$FAILED) {
+      while (s2 !== peg$FAILED) {
+        s1.push(s2);
+        s2 = peg$parseNumber();
+      }
+    } else {
+      s1 = peg$FAILED;
+    }
+    if (s1 !== peg$FAILED) {
+      if (input.charCodeAt(peg$currPos) === 46) {
+        s2 = peg$c15;
+        peg$currPos++;
+      } else {
+        s2 = peg$FAILED;
+        if (peg$silentFails === 0) { peg$fail(peg$e18); }
+      }
+      if (s2 !== peg$FAILED) {
+        s3 = [];
+        s4 = peg$parseNumber();
+        if (s4 !== peg$FAILED) {
+          while (s4 !== peg$FAILED) {
+            s3.push(s4);
+            s4 = peg$parseNumber();
+          }
+        } else {
+          s3 = peg$FAILED;
+        }
+        if (s3 !== peg$FAILED) {
+          peg$savedPos = s0;
+          s0 = peg$f28();
+        } else {
+          peg$currPos = s0;
+          s0 = peg$FAILED;
+        }
+      } else {
+        peg$currPos = s0;
+        s0 = peg$FAILED;
+      }
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseeof() {
+    let s0, s1;
+
+    s0 = peg$currPos;
+    peg$silentFails++;
+    if (input.length > peg$currPos) {
+      s1 = input.charAt(peg$currPos);
+      peg$currPos++;
+    } else {
+      s1 = peg$FAILED;
+      if (peg$silentFails === 0) { peg$fail(peg$e19); }
+    }
+    peg$silentFails--;
+    if (s1 === peg$FAILED) {
+      s0 = undefined;
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+  function peg$parseeof_later() {
+    let s0, s1;
+
+    s0 = peg$currPos;
+    peg$silentFails++;
+    s1 = peg$parseeof();
+    peg$silentFails--;
+    if (s1 !== peg$FAILED) {
+      peg$currPos = s0;
+      s0 = undefined;
+    } else {
+      s0 = peg$FAILED;
+    }
+
+    return s0;
+  }
+
+
+    const utils = {};
+    utils.formatMeridian = function(hour, meridian) {
+        if(!meridian) return hour;
+        if(hour >= 12) {
+            if(meridian === "am") throw new Error("Cannot set «meridian=am» and «hour» greater than 12");
+            return hour;
+        }
+        if(meridian === "am") {
+            return hour;
+        }
+        return hour + 12;
+    };
+    utils.propsOrder = [
+        "_type",
+    ];
+    utils.sortPropsOf = (data) => Std.classes.ObjectReflector.rebuildSortingProperties(data, utils.propsOrder);
+    utils.fromDateToObject = (date) => {
+        return {
+            _type: "date",
+            year: date.getFullYear(),
+            month: date.getMonth()+1,
+            day: date.getDate(),
+        };
+    };
+
+  peg$result = peg$startRuleFunction();
+
+  const peg$success = (peg$result !== peg$FAILED && peg$currPos === input.length);
+  function peg$throw() {
+    if (peg$result !== peg$FAILED && peg$currPos < input.length) {
+      peg$fail(peg$endExpectation());
+    }
+
+    throw peg$buildStructuredError(
+      peg$maxFailExpected,
+      peg$maxFailPos < input.length ? peg$getUnicode(peg$maxFailPos) : null,
+      peg$maxFailPos < input.length
+        ? peg$computeLocation(peg$maxFailPos, peg$maxFailPos + 1)
+        : peg$computeLocation(peg$maxFailPos, peg$maxFailPos)
+    );
+  }
+  if (options.peg$library) {
+    return /** @type {any} */ ({
+      peg$result,
+      peg$currPos,
+      peg$FAILED,
+      peg$maxFailExpected,
+      peg$maxFailPos,
+      peg$success,
+      peg$throw: peg$success ? undefined : peg$throw,
+    });
+  }
+  if (peg$success) {
+    return peg$result;
+  } else {
+    peg$throw();
+  }
+}
+
+  return {
+    StartRules: ["Guess_format"],
+    SyntaxError: peg$SyntaxError,
+    parse: peg$parse,
+  };
+});
+
+  } catch(error) {
+    throw error;
+  } finally {
+    return module.exports;
+  }
+})();
+    } catch(error) {
+      console.error(error);
+    }
   }
 
   Wave_95_Application_starter: {
@@ -34238,6 +36557,18 @@ $moduler.toolkit.makeInterface([
           template: `<FilesystemExplorer :dynamic-view="this" />`,
           // uniqueActionId: "Threads viewer",
           ...options,
+        };
+      }
+    });
+    Launcher.register("Calendario", {
+      icon: "calendar",
+      callback: function (options, launchable) {
+        return {
+          title: launchable.name,
+          template: `<CalendarExplorer1 :dynamic-view="this" />`,
+          // uniqueActionId: "Threads viewer",
+          ...options,
+          layout: "absolute",
         };
       }
     });

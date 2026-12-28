@@ -16,6 +16,7 @@ input, textarea {
     width: 100%;
     box-sizing: border-box;
     background-color: rgba(255,255,255,0.4);
+    color: currentColor;
     outline: none;
 }
 
@@ -26,6 +27,7 @@ input {
 
 textarea {
     resize: vertical;
+    padding: 6px;
 }
 
 /* COMBOS */
@@ -266,6 +268,8 @@ input, textarea, button {
 .flex_1 { flex: 1; }
 .flex_100 { flex: 100; }
 .flex_0 { flex: 0 0 0px; }
+.flex_none { flex: none; }
+.flex_auto { flex: auto; }
 
 /* RELATIVE, FIXED AND ABSOLUTE LAYOUTS */
 
@@ -434,6 +438,13 @@ just:
     border: 1px solid transparent;
 }
 
+/* OVERFLOWS */
+
+.overflow_scroll { overflow: scroll; }
+.overflow_scroll_x { overflow-x: scroll; }
+.overflow_scroll_y { overflow-y: scroll; }
+.overflow_hidden { overflow: hidden; }
+
 /* BORDER */
 
 .border_radius_0 { border-radius: 0pt; }
@@ -515,6 +526,32 @@ just:
 .rotate5of8 { transform: rotate(225deg); }
 .rotate6of8 { transform: rotate(270deg); }
 .rotate7of8 { transform: rotate(315deg); }
+
+/* widets */
+
+.tabbed_panel {
+  display: none;
+}
+.tabbed_panel.selected {
+  display: block;
+}
+
+
+/* HIDE AND SHOW */
+
+.display_none {
+  display: none;
+}
+
+/* AHORA NO AHORA NO, PRISA */
+
+.source_code_1 {
+  font-size: 9px;
+}
+
+textarea.normal {
+  min-height: 300px;
+}
 
 /*$.compiler.inject.source("./toolkit/controls.css")*/
 
@@ -666,7 +703,7 @@ just:
 .FilesystemView .not_shown.area_left {
     padding: 0px;
 }
-.FilesystemView .editor_textarea {
+textarea.editor_textarea {
     width: 100%;
     height: 100%;
     color: currentColor;
@@ -679,19 +716,19 @@ just:
     white-space: nowrap;
     transition: box-shadow linear 0.3s;
     /*animation: breathing-border-light 5s ease-out infinite normal;*/
-    overflow: hidden;
+    overflow: scroll;
 }
-.application.is_dark_mode .FilesystemView .editor_textarea {
+.application.is_dark_mode textarea.editor_textarea {
     /*animation: breathing-border-dark 5s ease-out infinite normal;*/
 }
 .application.is_dark_mode .FilesystemView .filesystem_viewer {
     background-color: rgba(0, 0, 0, 0.6);
 }
-.application.is_dark_mode .FilesystemView .editor_textarea {
+.application.is_dark_mode textarea.editor_textarea {
     background-color: transparent;
 }
-.FilesystemView .editor_textarea::selection,
-.FilesystemView .editor_textarea::-moz-selection {
+textarea.editor_textarea::selection,
+textarea.editor_textarea::-moz-selection {
     background: #c5c5c5;
     color: black;
 }
@@ -710,7 +747,7 @@ just:
     60% { border-color: #FFF; }
 }
 
-.FilesystemView .editor_textarea.saving {
+textarea.editor_textarea.saving {
     animation: none;
     border-color: #3bea1c;
     box-shadow: 0 0 4px rgba(111, 255, 0, 0.758);
@@ -885,6 +922,7 @@ just:
     min-height: 2px;
 }
 
+.CalendarExplorer1 .calendar_util_button,
 .FilesystemButtonsArea .filesystem_util_button {
     color: black;
     box-shadow: none;
@@ -897,9 +935,11 @@ just:
     color: currentColor;
     border-radius: 3pt;
 }
+.CalendarExplorer1 .calendar_util_button:hove,
 .FilesystemButtonsArea .filesystem_util_button:hover {
     background-color: #b7b7b7;
 }
+.CalendarExplorer1 .calendar_util_button.selected,
 .FilesystemButtonsArea .filesystem_util_button.selected  {
     box-shadow: inset 0 0 2px black;
     color: #000 !important;
@@ -940,6 +980,7 @@ just:
     display: none;
 }
 
+.CalendarExplorer1 .calendar_util_button,
 .FilesystemButtonsArea.area_right .filesystem_util_button {
     width: 100%;
 }
@@ -947,6 +988,7 @@ just:
 /* MOBILE SPECIFICATIONS */
 
 @container dialog_body (max-width: 680px) {
+    .CalendarExplorer1 .calendar_util_button,
     .FilesystemView.is_in_directory .FilesystemButtonsArea.area_right .filesystem_util_button {
         min-width: 80px;
     }
@@ -975,6 +1017,103 @@ just:
     background-color: #c2bcbc75;
     */
     align-self: center;
+}
+
+.CalendarEditor {}
+.CalendarEditor textarea.calendar_editor {
+    font-family: Arial;
+    font-size: 12px;
+}
+
+.application.is_dark_mode .CalendarEditor textarea.calendar_editor {
+    background-color: rgba(0,0,0,0.6);
+}
+.CalendarEditor .agenda_buttons_panel {
+    
+}
+.CalendarEditor .agenda_button {
+    min-width: 46px;
+    min-height: 23px;
+}
+
+.CalendarViewer {
+    
+}
+.CalendarGrid {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    max-width: 460px;
+    border: var(--border_dark_concept_1);
+    border-radius: 2pt;
+    background-color: rgba(104,173,255, 0.8);
+    color: #080deb;
+
+}
+
+.CalendarGrid .calendar_header {
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    background-color: black;
+    color: white;
+}
+
+.CalendarGrid .calendar_body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    /*grid-template-rows: repeat(6, minmax(0, 1fr));*/
+    grid-auto-rows: repeat(minmax(0, 1fr));
+}
+
+.CalendarGrid .calendar_week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    min-height: 0;
+}
+
+.CalendarGrid .calendar_header_cell,
+.CalendarGrid .calendar_day {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+    padding: 4px;
+    text-align: center;
+    align-items: center;
+    border: 1px solid transparent;
+    user-select: none;
+}
+
+.CalendarGrid .calendar_header_cell {
+    font-weight: bold;
+}
+.CalendarGrid .calendar_day.empty {
+    background: transparent;
+}
+.CalendarGrid .calendar_day.not_empty {
+    cursor: pointer;
+}
+.CalendarGrid .calendar_day.not_empty:hover {
+    background-color: rgba(209, 218, 243, 0.4);
+}
+.CalendarGrid .calendar_day.not_empty.today {
+    background-color: rgba(198, 188, 232, 0.4);
+}
+.CalendarGrid .calendar_day.not_empty.selected {
+    background: #ffffff69;
+    border: 1px solid rgb(229 225 225);
+}
+
+.CalendarGrid .day_number {
+    padding: 4px;
+}
+
+.CalendarGrid .day_content {
+    min-height: 0;
+    overflow-y: auto;
 }
 
 .ApplicationBackgroundConfigurer {
@@ -1101,6 +1240,15 @@ just:
     border-bottom-left-radius: 3pt;
     border-bottom-right-radius: 3pt;
 }
+.Breadcrumb {}
+
+.Breadcrumb .breacrumb_button {
+    height: 23px;
+    min-width: 23px;
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
 .DialogsPort {
     position: relative;
     z-index: var(--zindex_fixed_panels);
@@ -1561,7 +1709,7 @@ html, body {
     text-align: left;
     min-width: 160px;
     max-width: 90%;
-    overflow: scroll;
+    overflow: visible;
 }
 .ToastView > .toast_title,
 .ToastView > .toast_message,

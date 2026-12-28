@@ -1,0 +1,34 @@
+<div class="CalendarViewer View">
+    <div class="CalendarGrid">
+        <div class="calendar_header">
+            <div class="calendar_header_cell" v-for="day in $locals.weekDays" :key="day">
+                {{ day }}
+            </div>
+        </div>
+        <div class="calendar_body" ref="calendarBody">
+            <div class="calendar_week"
+                v-if="hasWeekDays(week)"
+                v-for="(week, weekIndex) in $locals.weeks" :key="weekIndex"
+                v-bind:key="'date_' + explorer.$locals.cached.moment.day + '_week_' + weekIndex">
+                <div class="calendar_day"
+                    v-for="(day, dayIndex) in week" :key="dayIndex"
+                    :class="{
+                        empty: !day,
+                        not_empty: !!day,
+                        today: day && day.isToday,
+                        selected: day && day.isSelected
+                    }"
+                    v-on:click="day && selectDay(day)"
+                    v-on:dblclick="() => goToDay(day)"
+                    :data-calendar-day="day ? day.number+'' : -1">
+                    <template v-if="day">
+                        <div class="day_number">{{ day.number }}</div>
+                        <div class="day_content">
+                            <!-- Contenido del día -->
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -97,6 +97,8 @@
 .flex_1 { flex: 1; }
 .flex_100 { flex: 100; }
 .flex_0 { flex: 0 0 0px; }
+.flex_none { flex: none; }
+.flex_auto { flex: auto; }
 
 /* RELATIVE, FIXED AND ABSOLUTE LAYOUTS */
 
@@ -265,6 +267,13 @@ just:
     border: 1px solid transparent;
 }
 
+/* OVERFLOWS */
+
+.overflow_scroll { overflow: scroll; }
+.overflow_scroll_x { overflow-x: scroll; }
+.overflow_scroll_y { overflow-y: scroll; }
+.overflow_hidden { overflow: hidden; }
+
 /* BORDER */
 
 .border_radius_0 { border-radius: 0pt; }
@@ -346,5 +355,31 @@ just:
 .rotate5of8 { transform: rotate(225deg); }
 .rotate6of8 { transform: rotate(270deg); }
 .rotate7of8 { transform: rotate(315deg); }
+
+/* widets */
+
+.tabbed_panel {
+  display: none;
+}
+.tabbed_panel.selected {
+  display: block;
+}
+
+
+/* HIDE AND SHOW */
+
+.display_none {
+  display: none;
+}
+
+/* AHORA NO AHORA NO, PRISA */
+
+.source_code_1 {
+  font-size: 9px;
+}
+
+textarea.normal {
+  min-height: 300px;
+}
 
 /*$.compiler.inject.source("./toolkit/controls.css")*/

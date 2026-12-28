@@ -147,6 +147,7 @@ cv7_particle_inject_object_option = (
     "source(" /
     "string(" /
     "plain(" /
+    "plainModule(" /
     "template(" /
     "modules(" /
     "module(" /

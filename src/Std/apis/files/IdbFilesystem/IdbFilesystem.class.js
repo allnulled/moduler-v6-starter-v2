@@ -81,7 +81,7 @@ class IdbFilesystem {
 
   async readDirectory(dir = null, fullInfo = false) {
     const entries = await this.crud.getAll("files");
-    if(entries.length === 0) return entries;
+    if (entries.length === 0) return entries;
     const filterFunction = dir === null ? (entry) => {
       return !entry.path.includes("/");
     } : (entry) => {
@@ -181,6 +181,29 @@ class IdbFilesystem {
     return true;
   }
 
+  async ensureDirectory(dir) {
+    const parts = dir.split("/").filter(Boolean);
+    let current = "";
+    for (const part of parts) {
+      current = current ? current + "/" + part : part;
+      if (!await this.hasDirectory(current)) {
+        await this.writeDirectory(current);
+      }
+    }
+    return true;
+  }
+
+  async ensureFile(file, content = "") {
+    const parts = file.split("/").filter(Boolean);
+    const filename = parts.pop();
+    const dir = parts.join("/");
+    if (dir) await this.ensureDirectory(dir);
+    const exists = await this.hasFile(file);
+    if (exists) return false;
+    await this.writeFile(file, content);
+    return true;
+  }
+
   import = Object.assign(async (file) => {
     const source = await this.readFile(file);
     const parameters = {
@@ -190,9 +213,9 @@ class IdbFilesystem {
       __dirname: null,
       __filename: file,
     };
-    const callback = new ((async () => {}).constructor)(...Object.keys(parameters), source);
+    const callback = new ((async () => { }).constructor)(...Object.keys(parameters), source);
     const output = await callback(...Object.values(parameters));
-    if(typeof output !== "undefined") return output;
+    if (typeof output !== "undefined") return output;
     return parameters.module.exports;
   }, {
     try: async (...args) => {
@@ -220,7 +243,7 @@ class IdbFilesystem {
 
   static {
     this.globalInstance = this.$ = Std.objects.Idbfs = this.new;
-    if(Std.classes.Environmenter.isBrowser) {
+    if (Std.classes.Environmenter.isBrowser) {
       this.onGloballyMounted = this.globalInstance.mount();
     }
   }

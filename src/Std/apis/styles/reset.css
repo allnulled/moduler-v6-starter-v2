@@ -16,6 +16,7 @@ input, textarea {
     width: 100%;
     box-sizing: border-box;
     background-color: rgba(255,255,255,0.4);
+    color: currentColor;
     outline: none;
 }
 
@@ -26,6 +27,7 @@ input {
 
 textarea {
     resize: vertical;
+    padding: 6px;
 }
 
 /* COMBOS */

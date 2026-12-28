@@ -39,6 +39,7 @@ class CompilerV7 {
               source: $compiler.inject.source("@/src/www/modules/CompilerV7/Parser/degrammerFor/source.js"),
               string: $compiler.inject.source("@/src/www/modules/CompilerV7/Parser/degrammerFor/string.js"),
               plain: $compiler.inject.source("@/src/www/modules/CompilerV7/Parser/degrammerFor/plain.js"),
+              plainModule: $compiler.inject.source("@/src/www/modules/CompilerV7/Parser/degrammerFor/plainModule.js"),
               template: $compiler.inject.source("@/src/www/modules/CompilerV7/Parser/degrammerFor/template.js"),
               action: $compiler.inject.source("@/src/www/modules/CompilerV7/Parser/degrammerFor/action.js"),
               module: $compiler.inject.source("@/src/www/modules/CompilerV7/Parser/degrammerFor/module.js"),
@@ -172,6 +173,20 @@ class CompilerV7 {
               `    ${source}`,
               `  }).call(this));`,
               `}).call(this, ${modulerVarname}.reserveFile("${rootpath}"))`,
+            ].join("\n");
+          },
+          _wrapAsPlainModule(source, rootpath, modulerVarname = "$moduler") {
+            return [
+              `(function() {`,
+              `  const module = { exports: {} };`,
+              `  try {`,
+              `    ${source}`,
+              `  } catch(error) {`,
+              `    throw error;`,
+              `  } finally {`,
+              `    return module.exports;`,
+              `  }`,
+              `})()`,
             ].join("\n");
           },
           async _wrapAsModulesCollection(collection, rootpath, context, modulerVarname = "$moduler") {
