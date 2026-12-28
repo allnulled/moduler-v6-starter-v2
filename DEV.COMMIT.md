@@ -1,1 +1,1 @@
-consola eruda para debugar en movil
+bugs del filesystem que no guardaba si no tenías las carpeta del fichero

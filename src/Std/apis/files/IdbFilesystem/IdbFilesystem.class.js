@@ -193,15 +193,21 @@ class IdbFilesystem {
     return true;
   }
 
-  async ensureFile(file, content = "") {
+  async ensureFile(file, content = "", overriding = false) {
     const parts = file.split("/").filter(Boolean);
     const filename = parts.pop();
     const dir = parts.join("/");
     if (dir) await this.ensureDirectory(dir);
-    const exists = await this.hasFile(file);
-    if (exists) return false;
+    if(!overriding) {
+      const exists = await this.hasFile(file);
+      if (exists) return false;
+    }
     await this.writeFile(file, content);
     return true;
+  }
+
+  async overrideFile(file, content = "") {
+    return this.ensureFile(file, content, true);
   }
 
   import = Object.assign(async (file) => {

@@ -122,7 +122,7 @@ Std.classes.ViewsRegistry.set("CalendarExplorer1", {
       });
       const currentSource = await Std.classes.IdbFilesystem.globalInstance.try.readFile("apps/calendario/script.js");
       Object.assign(this.$locals.cached.script, {
-        source: currentSource,
+        source: currentSource instanceof Error ? "" : currentSource,
       });
     },
     updateMoment() {
@@ -248,8 +248,15 @@ Std.classes.ViewsRegistry.set("CalendarExplorer1", {
     },
     async saveFile(newSource) {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarExplorer1.methods.saveFile" });
-      await Std.classes.IdbFilesystem.globalInstance.try.writeFile(this.targetFile, newSource);
-      Std.objects.GlobalToastPort.log("Agenda guardada");
+      const result = await Std.classes.IdbFilesystem.globalInstance.try.overrideFile(this.targetFile, newSource);
+      if(result instanceof Error) {
+        Std.objects.GlobalToastPort.log({
+          title: result.name,
+          message: result.message + " | " + result.stack,
+        });
+      } else {
+        Std.objects.GlobalToastPort.log("Agenda guardada");
+      }
     },
   },
   static: {

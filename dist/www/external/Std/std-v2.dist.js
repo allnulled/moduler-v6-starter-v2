@@ -31258,15 +31258,21 @@ $moduler.toolkit.makeInterface([
     return true;
   }
 
-  async ensureFile(file, content = "") {
+  async ensureFile(file, content = "", overriding = false) {
     const parts = file.split("/").filter(Boolean);
     const filename = parts.pop();
     const dir = parts.join("/");
     if (dir) await this.ensureDirectory(dir);
-    const exists = await this.hasFile(file);
-    if (exists) return false;
+    if(!overriding) {
+      const exists = await this.hasFile(file);
+      if (exists) return false;
+    }
     await this.writeFile(file, content);
     return true;
+  }
+
+  async overrideFile(file, content = "") {
+    return this.ensureFile(file, content, true);
   }
 
   import = Object.assign(async (file) => {
@@ -34457,7 +34463,7 @@ $moduler.toolkit.makeInterface([
       });
       const currentSource = await Std.classes.IdbFilesystem.globalInstance.try.readFile("apps/calendario/script.js");
       Object.assign(this.$locals.cached.script, {
-        source: currentSource,
+        source: currentSource instanceof Error ? "" : currentSource,
       });
     },
     updateMoment() {
@@ -34583,8 +34589,15 @@ $moduler.toolkit.makeInterface([
     },
     async saveFile(newSource) {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.saveFile", arguments || []);;
-      await Std.classes.IdbFilesystem.globalInstance.try.writeFile(this.targetFile, newSource);
-      Std.objects.GlobalToastPort.log("Agenda guardada");
+      const result = await Std.classes.IdbFilesystem.globalInstance.try.overrideFile(this.targetFile, newSource);
+      if(result instanceof Error) {
+        Std.objects.GlobalToastPort.log({
+          title: result.name,
+          message: result.message + " | " + result.stack,
+        });
+      } else {
+        Std.objects.GlobalToastPort.log("Agenda guardada");
+      }
     },
   },
   static: {

@@ -1,1 +1,1 @@
-versión lander del calendario
+consola eruda para debugar en movil

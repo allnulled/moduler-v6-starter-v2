@@ -156,9 +156,9 @@ Std.classes.ViewsRegistry.set("CalendarEditor", {
       // console.log("[*] Este bloque de dia empieza en:", position);
       // console.log("[*] El índice de cacheabilidad está en:", cacheablePosition);
       const newSource = this.$locals.pages.reduce((out, page, pageIndex) => {
-        if(pageIndex !== 0) out += "\n\n";
-        out += (page.head.content ? page.head.content.trimEnd() + "\n" : "");
-        out += (pageIndex === openedPageIndex ? currentSourcePart.trim() : page.body.content.trim()) || "";
+        out += "\n\n";
+        out += (page.head.content ? page.head.content.trim() : "") + "\n";
+        out += ((pageIndex === openedPageIndex) ? currentSourcePart.trim() : page.body.content.trim());
         return out;
       }, "");
       Not_caching_state_right_now: {
