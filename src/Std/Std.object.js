@@ -184,6 +184,9 @@
     Std.all.Thread = Std.classes.Thread = $compiler.inject.source("./apis/os/threads/Thread/Thread.class.js");
     Std.all.requireNewly = Std.functions.requireNewly = $compiler.inject.source("./apis/os/function.requireNewly.js");
     Std.all.LauncherView = Std.views.LauncherView = $compiler.inject.source("./apis/application/Launcher/LauncherView.object.js");
+    Std.all.ErudaStarter = Std.classes.ErudaStarter = $compiler.inject.source("./apis/web-console/ErudaStarter.class.js");
+    Std.all.WebConsoleStarter = Std.classes.WebConsoleStarter = $compiler.inject.source("./apis/web-console/WebConsoleStarter.class.js");
+    
   }
 
   Wave_13_Errors: {

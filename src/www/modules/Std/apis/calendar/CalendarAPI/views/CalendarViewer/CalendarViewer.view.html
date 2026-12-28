@@ -18,7 +18,7 @@
                         today: day && day.isToday,
                         selected: day && day.isSelected
                     }"
-                    v-on:click="day && selectDay(day)"
+                    v-on:pointerdown="day && selectDay(day)"
                     v-on:dblclick="() => goToDay(day)"
                     :data-calendar-day="day ? day.number+'' : -1">
                     <template v-if="day">

@@ -50,7 +50,7 @@
                             <div class="dialog_topbar_button button flexible unbordered light maximize_button" v-on:click="toggleMaximize">
                                 <Icon of="maximize-2" size="12px" ref="maximize_button" />
                             </div>
-                            <div class="dialog_topbar_button button flexible unbordered light exit_button" v-on:click="close">
+                            <div class="dialog_topbar_button button flexible unbordered light exit_button" v-on:click="close" v-if="!thread.unclosableDialog">
                                 <Icon of="x" size="12px" ref="exit_button" />
                             </div>
                         </div>

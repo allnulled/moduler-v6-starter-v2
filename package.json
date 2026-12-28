@@ -16,6 +16,7 @@
   "devDependencies": {
     "@speed-highlight/core": "^2.2.3",
     "chokidar": "^5.0.0",
+    "eruda": "^3.4.3",
     "esbuild": "^0.28.2",
     "express": "^5.3.0",
     "picomatch": "^4.0.7",

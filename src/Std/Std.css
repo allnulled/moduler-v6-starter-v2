@@ -36,5 +36,6 @@
 
 /*$compiler.inject.source("@/src/Std/apis/views/toasts/ToastPort/ToastPort.style.css")*/
 /*$compiler.inject.source("@/src/Std/apis/views/toasts/ToastView/ToastView.style.css")*/
+/*$compiler.inject.source("@/src/Std/apis/web-console/Eruda-corrections.css")*/
 
 /*$compiler.inject.source("@/src/Std/apis/application/Launcher/LauncherView.styles.css")*/

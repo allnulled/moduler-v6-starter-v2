@@ -92,6 +92,29 @@ class Launcher {
         };
       }
     });
+    Launcher.register("Consola web", {
+      icon: "monitor",
+      callback: function (options, launchable) {
+        return {
+          title: launchable.name,
+          template: `<div class="position_relative"></div>`,
+          uniqueActionId: "Web console by Eruda",
+          ...options,
+          layout: "absolute",
+          unclosableDialog: true,
+          async mounted() {
+            await Std.classes.WebConsoleStarter.start({
+              container: this.$el,
+              useShadowDom: false,
+              inline: true,
+            });
+            // 1. Ponerlo de donde está a donde toca
+            // 2. Regla css: .eruda-dev-tools { height: 100%; }
+            // 3. Regla css: .eruda-container { position: absolute; }
+          }
+        };
+      }
+    });
     /*
     Launcher.register("Panel multipestaña", {
       icon: "columns-2-plus-right",

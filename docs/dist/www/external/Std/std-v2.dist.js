@@ -32594,6 +32594,13 @@ $moduler.toolkit.makeInterface([
   },
   methods: {},
 });
+    Std.all.ErudaStarter = Std.classes.ErudaStarter = class ErudaStarter {
+  static async start(...args) {
+    return await Std.classes.ModuleLoader.load("Eruda", ...args);
+  }
+};
+    Std.all.WebConsoleStarter = Std.classes.WebConsoleStarter = Std.classes.ErudaStarter;
+    
   }
 
   Wave_13_Errors: {
@@ -32906,7 +32913,7 @@ $moduler.toolkit.makeInterface([
   + "                            <div class=\"dialog_topbar_button button flexible unbordered light maximize_button\" v-on:click=\"toggleMaximize\">\n"
   + "                                <Icon of=\"maximize-2\" size=\"12px\" ref=\"maximize_button\" />\n"
   + "                            </div>\n"
-  + "                            <div class=\"dialog_topbar_button button flexible unbordered light exit_button\" v-on:click=\"close\">\n"
+  + "                            <div class=\"dialog_topbar_button button flexible unbordered light exit_button\" v-on:click=\"close\" v-if=\"!thread.unclosableDialog\">\n"
   + "                                <Icon of=\"x\" size=\"12px\" ref=\"exit_button\" />\n"
   + "                            </div>\n"
   + "                        </div>\n"
@@ -34528,7 +34535,7 @@ $moduler.toolkit.makeInterface([
     },
     syncTab() {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.syncTab", arguments || []);;
-      const { editPanel, viewPanel } = this.$locals.cached.allRefs;
+      const { editPanel, viewPanel } = this.$refs;
       if(!editPanel) return -2;
       if(!viewPanel) return -3;
       const selectedTab = this.$locals.cached.route.pathParts[0];
@@ -34539,25 +34546,26 @@ $moduler.toolkit.makeInterface([
     },
     syncBreadcrumb() {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.syncBreadcrumb", arguments || []);;
-      const { breadcrumb } = this.$locals.cached.allRefs;
+      const { breadcrumb } = this.$refs;
       if(!breadcrumb) return -2;
       breadcrumb.setParts(this.$locals.cached.route.breadcrumbParts);
     },
     syncLocator() {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.syncLocator", arguments || []);;
-      const { locator } = this.$locals.cached.allRefs;
+      const { locator } = this.$refs;
+      console.log("locator", locator);
       if(!locator) return -2;
       locator.value = this.$locals.selected.route.path;
     },
     syncEditor() {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.syncEditor", arguments || []);;
-      const { editor } = this.$locals.cached.allRefs;
+      const { editor } = this.$refs;
       if(!editor) return -2;
       editor.syncView();
     },
     syncViewer() {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.syncViewer", arguments || []);;
-      const { viewer } = this.$locals.cached.allRefs;
+      const { viewer } = this.$refs;
       if(!viewer) return -2;
       viewer.syncView();
     },
@@ -34786,11 +34794,18 @@ $moduler.toolkit.makeInterface([
     FastTaskParser: async () => await $moduler.import("@/dist/www/external/FastTaskParser/FastTaskParser.pegjs.dist.js"),
     StdCalendarAPI: async () => await $moduler.import("@/dist/www/modules/Std/apis/calendar/CalendarAPI/CalendarAPI.distr.js"),
     AcornTools: async () => await $moduler.import("@/dist/www/modules/Std/apis/es06/AcornTools/AcornTools.distr.js"),
+    Eruda: async (parameters = {}) => {
+      const eruda = Std.externals.Eruda = await $moduler.import("@/dist/www/external/Eruda/eruda.js");
+      await eruda.init({
+        ...parameters,
+      });
+      return eruda;
+    },
   };
-  static load(id) {
+  static load(id, parameters = {}) {
     $moduler.assert(id in this.loaders, `Module «${id}» has not a loader candidate on «ModuleLoader.load»`);
     const loader = this.loaders[id];
-    return loader.call(this);
+    return loader.call(this, parameters);
   }
 };
   }
@@ -36569,6 +36584,29 @@ function peg$parse(input, options) {
           // uniqueActionId: "Threads viewer",
           ...options,
           layout: "absolute",
+        };
+      }
+    });
+    Launcher.register("Consola web", {
+      icon: "monitor",
+      callback: function (options, launchable) {
+        return {
+          title: launchable.name,
+          template: `<div class="position_relative"></div>`,
+          uniqueActionId: "Web console by Eruda",
+          ...options,
+          layout: "absolute",
+          unclosableDialog: true,
+          async mounted() {
+            await Std.classes.WebConsoleStarter.start({
+              container: this.$el,
+              useShadowDom: false,
+              inline: true,
+            });
+            // 1. Ponerlo de donde está a donde toca
+            // 2. Regla css: .eruda-dev-tools { height: 100%; }
+            // 3. Regla css: .eruda-container { position: absolute; }
+          }
         };
       }
     });

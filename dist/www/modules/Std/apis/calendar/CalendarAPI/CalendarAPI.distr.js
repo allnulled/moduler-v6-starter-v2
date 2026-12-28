@@ -199,7 +199,7 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
   + "                        today: day && day.isToday,\n"
   + "                        selected: day && day.isSelected\n"
   + "                    }\"\n"
-  + "                    v-on:click=\"day && selectDay(day)\"\n"
+  + "                    v-on:pointerdown=\"day && selectDay(day)\"\n"
   + "                    v-on:dblclick=\"() => goToDay(day)\"\n"
   + "                    :data-calendar-day=\"day ? day.number+'' : -1\">\n"
   + "                    <template v-if=\"day\">\n"

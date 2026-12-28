@@ -200,7 +200,7 @@ Std.classes.ViewsRegistry.set("CalendarExplorer1", {
     },
     syncTab() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarExplorer1.methods.syncTab" });
-      const { editPanel, viewPanel } = this.$locals.cached.allRefs;
+      const { editPanel, viewPanel } = this.$refs;
       if(!editPanel) return -2;
       if(!viewPanel) return -3;
       const selectedTab = this.$locals.cached.route.pathParts[0];
@@ -211,25 +211,26 @@ Std.classes.ViewsRegistry.set("CalendarExplorer1", {
     },
     syncBreadcrumb() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarExplorer1.methods.syncBreadcrumb" });
-      const { breadcrumb } = this.$locals.cached.allRefs;
+      const { breadcrumb } = this.$refs;
       if(!breadcrumb) return -2;
       breadcrumb.setParts(this.$locals.cached.route.breadcrumbParts);
     },
     syncLocator() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarExplorer1.methods.syncLocator" });
-      const { locator } = this.$locals.cached.allRefs;
+      const { locator } = this.$refs;
+      console.log("locator", locator);
       if(!locator) return -2;
       locator.value = this.$locals.selected.route.path;
     },
     syncEditor() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarExplorer1.methods.syncEditor" });
-      const { editor } = this.$locals.cached.allRefs;
+      const { editor } = this.$refs;
       if(!editor) return -2;
       editor.syncView();
     },
     syncViewer() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarExplorer1.methods.syncViewer" });
-      const { viewer } = this.$locals.cached.allRefs;
+      const { viewer } = this.$refs;
       if(!viewer) return -2;
       viewer.syncView();
     },
