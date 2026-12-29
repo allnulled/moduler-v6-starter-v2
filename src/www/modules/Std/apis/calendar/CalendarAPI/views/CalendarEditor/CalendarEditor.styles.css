@@ -2,8 +2,12 @@
 .CalendarEditor textarea.calendar_editor {
     font-family: Arial;
     font-size: 12px;
+    border: 1px solid transparent;
+    padding: 8px;
 }
-
+.CalendarEditor textarea.calendar_editor.with_errors {
+    border-color: red;
+}
 .application.is_dark_mode .CalendarEditor textarea.calendar_editor {
     background-color: rgba(0,0,0,0.6);
 }

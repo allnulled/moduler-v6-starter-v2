@@ -1,1 +1,1 @@
-bugs del filesystem que no guardaba si no tenías las carpeta del fichero
+calendario muestra algo de las tareas en json

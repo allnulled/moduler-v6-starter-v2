@@ -16596,7 +16596,7 @@ $moduler.toolkit.makeInterface([
   }
   static globalInstance = this.$ = Std.objects.GlobalTracer = this.new.config({
     id: "main",
-    isTracing: false,
+    isTracing: true,
   });
 };
     Std.all.Checker = Std.classes.Checker = class Checker {
@@ -32523,6 +32523,9 @@ $moduler.toolkit.makeInterface([
     },
     close: function () {
       Std.all.Tracer?.globalInstance.log("Std.interfaces.ThreadInterface.prototype.close", arguments || []);;
+      Abort_if_unclosable: {
+        if(this.unclosableDialog === true) return `Thread «${this.threadId}» is unclosable`;
+      }
       Close_children: {
         for (let index = this.children.length - 1; index >= 0; index--) {
           this.children[index].close();
@@ -34326,7 +34329,7 @@ $moduler.toolkit.makeInterface([
   name: "CalendarExplorer1",
   template: "<div class=\"CalendarExplorer1 View flex_column position_relative\">\n"
   + "    <div class=\"position_absolute inset_0 flex_column\">\n"
-  + "        <div class=\"flex_none pad_2 pad_bottom_0\">\n"
+  + "        <div class=\"flex_none pad_2 pad_bottom_0 display_none\">\n"
   + "            <input ref=\"locator\" type=\"text\" :value=\"$locals.selected.route.path\" v-on:keypress.enter=\"e => goto($refs.locator.value)\" />\n"
   + "        </div>\n"
   + "        <div class=\"flex_none pad_vertical_2\">\n"
@@ -34349,7 +34352,7 @@ $moduler.toolkit.makeInterface([
     },
     openedBy: {
       type: String,
-      default: () => "edit/today",
+      default: () => "view/today",
     },
     initialMoment: {
       type: [String, Date],
@@ -34403,6 +34406,7 @@ $moduler.toolkit.makeInterface([
         },
         script: {
           source: null,
+          uniqueController: null,
         }
       },
     });
@@ -34559,7 +34563,6 @@ $moduler.toolkit.makeInterface([
     syncLocator() {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.syncLocator", arguments || []);;
       const { locator } = this.$refs;
-      console.log("locator", locator);
       if(!locator) return -2;
       locator.value = this.$locals.selected.route.path;
     },

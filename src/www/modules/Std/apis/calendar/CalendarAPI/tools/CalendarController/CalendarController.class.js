@@ -27,6 +27,9 @@ class CalendarController {
     this.memory.reload();
     this.reader.reload();
   }
+  clone() {
+    return new this.constructor(this);
+  }
   static utils = {
     getMonthMatrix: $compiler.inject.source("./utils/function.getMonthMatrix.js"),
   }

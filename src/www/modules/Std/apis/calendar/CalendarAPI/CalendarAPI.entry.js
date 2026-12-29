@@ -8,13 +8,13 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
           static: {
             views: {
               CalendarExplorer: Std.all.CalendarExplorer1,
-              CalendarEditor: $compiler.inject.source("./views/CalendarEditor/CalendarEditor.object.js"),
-              CalendarViewer: $compiler.inject.source("./views/CalendarViewer/CalendarViewer.object.js"),
+              CalendarEditor: Std.all.CalendarEditor = Std.classes.CalendarEditor = $compiler.inject.source("./views/CalendarEditor/CalendarEditor.object.js"),
+              CalendarViewer: Std.all.CalendarViewer = Std.classes.CalendarViewer = $compiler.inject.source("./views/CalendarViewer/CalendarViewer.object.js"),
             },
             tools: {
-              CalendarMemory: $compiler.inject.source("./tools/CalendarMemory/CalendarMemory.class.js"),
-              CalendarReader: $compiler.inject.source("./tools/CalendarReader/CalendarReader.class.js"),
-              CalendarController: $compiler.inject.source("./tools/CalendarController/CalendarController.class.js"),
+              CalendarMemory: Std.all.CalendarMemory = Std.classes.CalendarMemory = $compiler.inject.source("./tools/CalendarMemory/CalendarMemory.class.js"),
+              CalendarReader: Std.all.CalendarReader = Std.classes.CalendarReader = $compiler.inject.source("./tools/CalendarReader/CalendarReader.class.js"),
+              CalendarController: Std.all.CalendarController = Std.classes.CalendarController = $compiler.inject.source("./tools/CalendarController/CalendarController.class.js"),
             },
             from(source) {
               return this.tools.CalendarController.from(source);

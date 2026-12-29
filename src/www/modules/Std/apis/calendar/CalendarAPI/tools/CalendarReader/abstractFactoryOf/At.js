@@ -16,7 +16,7 @@ function At(controller) {
       category: "At",
       day: curr,
       hour: hour,
-      tasks: controller.reader.reduceTasks(tasks),
+      args: controller.reader.reduceTasks(tasks),
     };
     day[hour].push(piece);
     return piece;

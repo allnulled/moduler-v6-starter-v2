@@ -146,6 +146,7 @@ just:
   --scrollbar-thumb-color-hover: rgba(0,0,0,0.6); /*var(--grey55);*/
   --scrollbar-thumb-color-active: rgba(0,0,0,0.7); /*var(--grey50);*/
   --scrollbar-corner-color: transparent; /*var(--grey85);*/
+  --scrollbar-border-concept: none; /*1px solid var(--grey85);*/
 }
 
 /* Firefox */
@@ -162,14 +163,14 @@ just:
 
 ::-webkit-scrollbar-track {
   background: var(--scrollbar-track-color);
-  border-top: 1px solid var(--grey85);
-  border-left: 1px solid var(--grey85);
-  border: 1px solid var(--grey85);
+  border-top: var(--scrollbar-border-concept);
+  border-left: var(--scrollbar-border-concept);
+  border: var(--scrollbar-border-concept);
 }
 
 ::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb-color);
-  border: 1px solid var(--grey85);
+  border: var(--scrollbar-border-concept);
   border-radius: 2pt;
 }
 
@@ -368,9 +369,8 @@ just:
 
 /* HIDE AND SHOW */
 
-.display_none {
-  display: none;
-}
+.display_none { display: none; }
+.display_inline_block { display: inline-block; }
 
 /* AHORA NO AHORA NO, PRISA */
 

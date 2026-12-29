@@ -1,34 +1,162 @@
 <div class="CalendarViewer View">
-    <div class="CalendarGrid">
-        <div class="calendar_header">
-            <div class="calendar_header_cell" v-for="day in $locals.weekDays" :key="day">
-                {{ day }}
-            </div>
-        </div>
-        <div class="calendar_body" ref="calendarBody">
-            <div class="calendar_week"
-                v-if="hasWeekDays(week)"
-                v-for="(week, weekIndex) in $locals.weeks" :key="weekIndex"
-                v-bind:key="'date_' + explorer.$locals.cached.moment.day + '_week_' + weekIndex">
-                <div class="calendar_day"
-                    v-for="(day, dayIndex) in week" :key="dayIndex"
-                    :class="{
-                        empty: !day,
-                        not_empty: !!day,
-                        today: day && day.isToday,
-                        selected: day && day.isSelected
-                    }"
-                    v-on:pointerdown="day && selectDay(day)"
-                    v-on:dblclick="() => goToDay(day)"
-                    :data-calendar-day="day ? day.number+'' : -1">
-                    <template v-if="day">
-                        <div class="day_number">{{ day.number }}</div>
-                        <div class="day_content">
-                            <!-- Contenido del día -->
-                        </div>
-                    </template>
+    <div class="day_master">
+        <div class="calendar_grid">
+            <div class="calendar_header">
+                <div class="calendar_header_cell" v-for="day in $locals.weekDays" :key="day">
+                    {{ day }}
                 </div>
             </div>
+            <div class="calendar_body" ref="calendarBody">
+                <div class="calendar_week"
+                    v-if="hasWeekDays(week)"
+                    v-for="(week, weekIndex) in $locals.weeks" :key="weekIndex"
+                    v-bind:key="'date_' + explorer.$locals.cached.moment.day + '_week_' + weekIndex">
+                    <div class="calendar_day"
+                        v-for="(day, dayIndex) in week" :key="dayIndex"
+                        :class="{
+                            empty: !day,
+                            not_empty: !!day,
+                            today: day && day.isToday,
+                            selected: day && day.isSelected
+                        }"
+                        v-on:pointerdown="day && selectDay(day)"
+                        v-on:dblclick="() => goToDay(day)"
+                        :data-calendar-day="day ? day.number+'' : -1">
+                        <template v-if="day">
+                            <div class="day_number">{{ day.number }}</div>
+                            <div class="day_content">
+                                <!-- Contenido del día -->
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="calendar_side calendar_buttons" ref="calendarSide">
+            <div class="button calendar_button" v-on:click="selectToday">
+                ☀️ {{ $locals.humanMonthsAbbreviated[explorer.$locals.selected.moment.pick.month-1] }}/{{ explorer.$locals.selected.moment.pick.year }}
+            </div>
+            <div class="button calendar_button" v-on:click="viewNextMonth">
+                <Icon size="12px" of="arrow-right" />
+            </div>
+            <div class="button calendar_button" v-on:click="viewPreviousMonth">
+                <Icon size="12px" of="arrow-left" />
+            </div>
+            <div class="flex_1"></div>
+            <div class="button calendar_button" v-on:click="editDay">
+                <Icon size="12px" of="pencil" />
+            </div>
+        </div>
+    </div>
+    <div class="day_details">
+        <div class="day_details_panel position_relative">
+            <div class="position_absolute inset_0 selected_day_output" ref="output">
+                
+            </div>
+            <!--div class="day_zone day_zone_1">
+                <div class="hour_row">
+                    <div class="button hour_button">0</div>
+                    <div class="hour_events" ref="hour0">...</div>
+                </div>
+                <div class="hour_row">
+                    <div class="button hour_button">1</div>
+                    <div class="hour_events" ref="hour1">...</div>
+                </div>
+                <div class="hour_row">
+                    <div class="button hour_button">2</div>
+                    <div class="hour_events" ref="hour2">...</div>
+                </div>
+                <div class="hour_row">
+                    <div class="button hour_button">3</div>
+                    <div class="hour_events" ref="hour3">...</div>
+                </div>
+                <div class="hour_row">
+                    <div class="button hour_button">4</div>
+                    <div class="hour_events" ref="hour4">...</div>
+                </div>
+                <div class="hour_row">
+                    <div class="button hour_button">5</div>
+                    <div class="hour_events" ref="hour5">...</div>
+                </div>
+            </div>
+            <div class="day_zone day_zone_2">
+                <div class="hour_row">
+                    <div class="hour_events" ref="hour12">...</div>
+                    <div class="button hour_button">12</div>
+                </div>
+                <div class="hour_row">
+                    <div class="hour_events" ref="hour13">...</div>
+                    <div class="button hour_button">13</div>
+                </div>
+                <div class="hour_row">
+                    <div class="hour_events" ref="hour14">...</div>
+                    <div class="button hour_button">14</div>
+                </div>
+                <div class="hour_row">
+                    <div class="hour_events" ref="hour15">...</div>
+                    <div class="button hour_button">15</div>
+                </div>
+                <div class="hour_row">
+                    <div class="hour_events" ref="hour16">...</div>
+                    <div class="button hour_button">16</div>
+                </div>
+                <div class="hour_row">
+                    <div class="hour_events" ref="hour17">...</div>
+                    <div class="button hour_button">17</div>
+                </div>
+            </div>
+            <div class="day_zone day_zone_3">
+                <div class="hour_row">
+                    <div class="button hour_button">6</div>
+                    <div class="hour_events" ref="hour6">...</div>
+                </div>
+                <div class="hour_row">
+                    <div class="button hour_button">7</div>
+                    <div class="hour_events" ref="hour7">...</div>
+                </div>
+                <div class="hour_row">
+                    <div class="button hour_button">8</div>
+                    <div class="hour_events" ref="hour8">...</div>
+                </div>
+                <div class="hour_row">
+                    <div class="button hour_button">9</div>
+                    <div class="hour_events" ref="hour9">...</div>
+                </div>
+                <div class="hour_row">
+                    <div class="button hour_button">10</div>
+                    <div class="hour_events" ref="hour10">...</div>
+                </div>
+                <div class="hour_row">
+                    <div class="button hour_button">11</div>
+                    <div class="hour_events" ref="hour11">...</div>
+                </div>
+            </div>
+            <div class="day_zone day_zone_4">
+                <div class="hour_row">
+                    <div class="hour_events" ref="hour18">...</div>
+                    <div class="button hour_button">18</div>
+                </div>
+                <div class="hour_row">
+                    <div class="hour_events" ref="hour19">...</div>
+                    <div class="button hour_button">19</div>
+                </div>
+                <div class="hour_row">
+                    <div class="hour_events" ref="hour20">...</div>
+                    <div class="button hour_button">20</div>
+                </div>
+                <div class="hour_row">
+                    <div class="hour_events" ref="hour21">...</div>
+                    <div class="button hour_button">21</div>
+                </div>
+                <div class="hour_row">
+                    <div class="hour_events" ref="hour22">...</div>
+                    <div class="button hour_button">22</div>
+                </div>
+                <div class="hour_row">
+                    <div class="hour_events" ref="hour23">...</div>
+                    <div class="button hour_button">23</div>
+                </div>
+            </div-->
         </div>
     </div>
 </div>

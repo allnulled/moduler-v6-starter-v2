@@ -1,43 +1,88 @@
 .CalendarViewer {
-    
-}
-.CalendarGrid {
     display: flex;
     flex-direction: column;
-    height: 100%;
-    min-height: 0;
-    max-width: 460px;
-    border: var(--border_dark_concept_1);
-    border-radius: 2pt;
-    background-color: rgba(104,173,255, 0.8);
-    color: #080deb;
-
+    flex: 1;
 }
 
-.CalendarGrid .calendar_header {
+.CalendarViewer .day_details {
+    flex: 100;
+}
+
+.CalendarViewer .day_master {
+    display: flex;
+    flex-direction: row;
+    padding-bottom: 2px;
+}
+
+.CalendarViewer .calendar_grid {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    /*height: 100%;*/
+    /*min-height: 0;*/
+    max-width: none;
+    border: var(--border_dark_concept_1);
+    border-radius: 2pt;
+    background-color: rgba(104, 173, 255, 0.8);
+    color: #080deb;
+}
+
+.CalendarViewer .calendar_side {
+    flex: none;
+    padding-left: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 90px;
+}
+
+/* CALENDAR SIDE */
+
+.CalendarViewer .calendar_side .calendar_buttons {
+    border: var(--border_dark_concept_1);
+    border-radius: 2pt;
+}
+
+.CalendarViewer .calendar_side .calendar_button {
+    height: 23px;
+    min-width: 60px;
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
+.CalendarViewer .calendar_side .month_chiber {
+    font-size: 10px;
+    text-align: center;
+}
+
+/* CALENDAR GRID */
+
+.CalendarViewer .calendar_grid .calendar_header {
     flex: none;
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    background-color: black;
-    color: white;
+    border-bottom: var(--border_light_concept_1); 
+    background-color: #ffffff6e;
+    color: #ffffff;
+    text-shadow: 0 0 3px #c7c7c7;
 }
 
-.CalendarGrid .calendar_body {
-    flex: 1;
+.CalendarViewer .calendar_grid .calendar_body {
+    flex: none;
     min-height: 0;
     display: grid;
     /*grid-template-rows: repeat(6, minmax(0, 1fr));*/
     grid-auto-rows: repeat(minmax(0, 1fr));
 }
 
-.CalendarGrid .calendar_week {
+.CalendarViewer .calendar_grid .calendar_week {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     min-height: 0;
 }
 
-.CalendarGrid .calendar_header_cell,
-.CalendarGrid .calendar_day {
+.CalendarViewer .calendar_grid .calendar_header_cell,
+.CalendarViewer .calendar_grid .calendar_day {
     min-width: 0;
     min-height: 0;
     overflow: hidden;
@@ -49,31 +94,125 @@
     user-select: none;
 }
 
-.CalendarGrid .calendar_header_cell {
+.CalendarViewer .calendar_grid .calendar_header_cell {
     font-weight: bold;
 }
-.CalendarGrid .calendar_day.empty {
+
+.CalendarViewer .calendar_grid .calendar_day.empty {
     background: transparent;
 }
-.CalendarGrid .calendar_day.not_empty {
+
+.CalendarViewer .calendar_grid .calendar_day.not_empty {
     cursor: pointer;
 }
-.CalendarGrid .calendar_day.not_empty:hover {
+
+.CalendarViewer .calendar_grid .calendar_day.not_empty:hover {
     background-color: rgba(209, 218, 243, 0.4);
 }
-.CalendarGrid .calendar_day.not_empty.today {
+
+.CalendarViewer .calendar_grid .calendar_day.not_empty.today {
     background-color: rgba(198, 188, 232, 0.4);
 }
-.CalendarGrid .calendar_day.not_empty.selected {
+
+.CalendarViewer .calendar_grid .calendar_day.not_empty.selected {
     background: #ffffff69;
     border: 1px solid rgb(229 225 225);
 }
 
-.CalendarGrid .day_number {
-    padding: 4px;
+.CalendarViewer .calendar_grid .day_number {
+    padding: 0px;
 }
 
-.CalendarGrid .day_content {
+.CalendarViewer .calendar_grid .day_content {
     min-height: 0;
     overflow-y: auto;
+}
+
+
+
+/* DAY DETAILS */
+
+.CalendarViewer .day_details {
+    display: flex;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+.CalendarViewer .day_details .day_details_panel {
+    flex: 1;
+    border: var(--border_dark_concept_1);
+    border-radius: 2pt;
+    /*
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    */
+}
+
+.CalendarViewer .day_details .selected_day_output {
+    overflow: scroll;
+    white-space: pre;
+}
+
+/*
+
+.CalendarViewer .day_details .day_zone_1 {
+    border-right: var(--border_dark_concept_1);
+    border-bottom: var(--border_dark_concept_1);
+}
+
+.CalendarViewer .day_details .day_zone_2 {
+    border-bottom: var(--border_dark_concept_1);
+}
+
+.CalendarViewer .day_details .day_zone_3 {
+    border-right: var(--border_dark_concept_1);
+}
+
+.CalendarViewer .day_details .day_zone_4 {}
+
+.CalendarViewer .day_details .day_zone {
+    display: flex;
+    flex-direction: column;
+}
+
+.CalendarViewer .day_details .hour_row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex: 1;
+    border-bottom: var(--border_light_concept_1);
+    padding: 1px;
+    gap: 1px;
+}
+.CalendarViewer .day_details .hour_row:last-child {
+    border-bottom: none;
+}
+
+.CalendarViewer .day_details .hour_button {
+    flex: none;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    align-self: stretch;
+    width: 32px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.CalendarViewer .day_details .hour_events {
+    flex: 100;
+    border: var(--border_dark_concept_1);
+    border-radius: 3pt;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+}
+*/
+
+div.selected_day_output {
+    font-size: 10px;
+    padding: 12px;
 }

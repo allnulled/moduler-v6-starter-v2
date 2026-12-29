@@ -8,7 +8,7 @@ Std.classes.ViewsRegistry.set("CalendarExplorer1", {
     },
     openedBy: {
       type: String,
-      default: () => "edit/today",
+      default: () => "view/today",
     },
     initialMoment: {
       type: [String, Date],
@@ -62,6 +62,7 @@ Std.classes.ViewsRegistry.set("CalendarExplorer1", {
         },
         script: {
           source: null,
+          uniqueController: null,
         }
       },
     });
@@ -218,7 +219,6 @@ Std.classes.ViewsRegistry.set("CalendarExplorer1", {
     syncLocator() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarExplorer1.methods.syncLocator" });
       const { locator } = this.$refs;
-      console.log("locator", locator);
       if(!locator) return -2;
       locator.value = this.$locals.selected.route.path;
     },

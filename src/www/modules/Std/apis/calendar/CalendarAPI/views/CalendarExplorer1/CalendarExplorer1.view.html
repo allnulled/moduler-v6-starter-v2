@@ -1,6 +1,6 @@
 <div class="CalendarExplorer1 View flex_column position_relative">
     <div class="position_absolute inset_0 flex_column">
-        <div class="flex_none pad_2 pad_bottom_0">
+        <div class="flex_none pad_2 pad_bottom_0 display_none">
             <input ref="locator" type="text" :value="$locals.selected.route.path" v-on:keypress.enter="e => goto($refs.locator.value)" />
         </div>
         <div class="flex_none pad_vertical_2">

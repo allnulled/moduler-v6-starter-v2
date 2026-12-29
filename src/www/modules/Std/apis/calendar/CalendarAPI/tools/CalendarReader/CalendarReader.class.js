@@ -116,13 +116,18 @@ class CalendarReader {
         );
       },
       apply: (target, scope, args) => {
-        info.push({
+        const callMention = {
           type: "call",
           id,
           path,
           loc: Std.classes.SourceReflector.getCallerLocation(),
           args,
-        });
+        };
+        if(info.at(-1).type === "access") {
+          Object.assign(info[info.length-1], callMention);
+        } else {
+          info.push(callMention);
+        }
         return proxy;
       },
     });
@@ -209,7 +214,7 @@ class CalendarReader {
     return this.load(source, true);
   }
   async load(sourceInput = this.controller.source, reset = false) {
-    let sourceFormatted, outputData;
+    let sourceFormatted;
     Reset_data: {
       if (!reset) {
         this.reset();
@@ -239,7 +244,6 @@ class CalendarReader {
     Export_data: {
       this.data = this.controller.reader.data;
     }
-    return outputData;
   }
   static Cacheable = $compiler.inject.source("./CalendarCacheableReader.class.js");
 }

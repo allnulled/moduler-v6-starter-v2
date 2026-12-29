@@ -61,6 +61,9 @@
     },
     close: function () {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.interfaces.ThreadInterface.prototype.close"});
+      Abort_if_unclosable: {
+        if(this.unclosableDialog === true) return `Thread «${this.threadId}» is unclosable`;
+      }
       Close_children: {
         for (let index = this.children.length - 1; index >= 0; index--) {
           this.children[index].close();

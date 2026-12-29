@@ -9,8 +9,39 @@ Std.classes.ViewsRegistry.set("CalendarViewer", {
   },
   created() {
     this.$locals = {
+      humanMonthsAbbreviated: {
+        0: "Ene",
+        1: "Feb",
+        2: "Mar",
+        3: "Abr",
+        4: "May",
+        5: "Jun",
+        6: "Jul",
+        7: "Ago",
+        8: "Set",
+        9: "Oct",
+        10: "Nov",
+        11: "Dic",
+      },
+      humanMonths: {
+        0: "Enero",
+        1: "Febrero",
+        2: "Marzo",
+        3: "Abril",
+        4: "Mayo",
+        5: "Junio",
+        6: "Julio",
+        7: "Agosto",
+        8: "Setiembre",
+        9: "Octubre",
+        10: "Noviembre",
+        11: "Diciembre",
+      },
       weekDays: ["L", "M", "X", "J", "V", "S", "D"],
       weeks: null,
+      volatile: {
+        viewingMonth: null,
+      }
     };
   },
   mounted() {
@@ -19,28 +50,65 @@ Std.classes.ViewsRegistry.set("CalendarViewer", {
   },
   computed: {
     dayCells() {
-      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarExplorer1.computed.dayCells" });
-      if(!this.$refs.calendarBody) return -2;
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.computed.dayCells" });
+      if (!this.$refs.calendarBody) return -2;
       return [...this.$refs.calendarBody.querySelectorAll(".calendar_day")].filter(i => i.textContent.length);
     },
   },
   methods: {
     selectDay(day) {
-      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarExplorer1.methods.selectDay" });
-      this.explorer.goto(`view/${StdDate.from(day.date).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`)
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.selectDay" });
+      return this.explorer.goto(`view/${StdDate.from(day.date).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`)
+    },
+    selectDate(date) {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.selectToday" });
+      return this.explorer.goto(`view/${StdDate.from(date).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`)
+    },
+    selectToday() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.selectToday" });
+      return this.explorer.goto("view/today");
+    },
+    editDay() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.editDay" });
+      return this.explorer.goto(`edit/${this.explorer.$locals.selected.moment.format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`)
+    },
+    viewNextMonth() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.viewNextMonth" });
+      return this.explorer.goto(`view/${this.explorer.$locals.selected.moment.newClone.set({ day: 1}).increase({ month: 1 }).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`);
+    },
+    viewPreviousMonth() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.viewPreviousMonth" });
+      return this.explorer.goto(`view/${this.explorer.$locals.selected.moment.newClone.set({ day: 0 }).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`);
     },
     updateData() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.updateData" });
       this.updateMonth();
+      this.updateVolatileData();
     },
     syncView() {
-      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarExplorer1.methods.syncView" });
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.syncView" });
       this.updateData();
-      this.syncDays();
+      this.syncCalendar();
       this.$forceUpdate(true);
     },
+    syncCalendar() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.syncCalendar" });
+      this.syncMonth();
+      this.syncDayDetails();
+    },
+    syncMonth() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.syncMonth" });
+      this.syncDays();
+    },
+    updateVolatileData() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.updateVolatileData" });
+      this.$locals.volatile = {
+        viewingMonth: null,
+      };
+    },
     updateMonth() {
-      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarExplorer1.methods.updateMonth" });
-      const currentDate = this.explorer.$locals.selected.moment;
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.updateMonth" });
+      const currentDate = this.$locals.volatile.viewingMonth || this.explorer.$locals.selected.moment;
       const year = currentDate.getFullYear();
       const month = currentDate.getMonth();
       const firstDay = new Date(year, month, 1);
@@ -69,31 +137,97 @@ Std.classes.ViewsRegistry.set("CalendarViewer", {
       this.$locals.weeks = weeks;
     },
     syncDays() {
-      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarExplorer1.methods.syncDays" });
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.syncDays" });
       const allCells = this.dayCells;
-      if(!Array.isArray(allCells)) return -2;
-      const currentDay = this.explorer.$locals.selected.moment.format("dd").replace(/^0+/g,"");
-      for(let index=0; index<allCells.length; index++) {
+      if (!Array.isArray(allCells)) return -2;
+      const currentDay = this.explorer.$locals.selected.moment.format("dd").replace(/^0+/g, "");
+      for (let index = 0; index < allCells.length; index++) {
         const cell = allCells[index];
         cell.classList.remove("selected");
         const cellDay = cell.getAttribute("data-calendar-day");
-        if(cellDay === currentDay) {
+        if (cellDay === currentDay) {
           cell.classList.add("selected");
         }
       }
     },
+    async syncDayDetails() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.syncDayDetails" });
+      // @TODO: leer con el reader en teoría.
+      const currentDate = this.explorer.$locals.selected.moment;
+      const currentDay = currentDate.format("YYYY/MM/dd");
+      const allOutput = Std.classes.CalendarController.from(await this.explorer.$locals.cached.script.source).reader.data;
+      const dayLog = allOutput.days[currentDay];
+      const output = this.formatDayToView(dayLog, currentDate);
+      this.showDetails(`# ${currentDay}\n\n${output}`);
+    },
     hasWeekDays(week) {
-      for(let index=0; index<week.length; index++) {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.hasWeekDays" });
+      for (let index = 0; index < week.length; index++) {
         const day = week[index];
-        if(day !== null) return true;
+        if (day !== null) return true;
       }
       return false;
     },
     goToDay(day) {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.goToDay" });
       return this.explorer.goto(`edit/${this.explorer.$locals.selected.moment.newClone.set({ day: day.date.getDate() }).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`);
+    },
+    getHumanMonthRef(date) {
+      return this.$locals.humanMonths[date.getMonth()];
+    },
+    showDetails(output) {
+      this.$refs.output.textContent = output;
+    },
+    formatDayToView(...args) {
+      return this.$options.static.formatters.FROM_DAY_TO_MD(...args);
     }
   },
-  static: {}
+  static: {
+    formatters: {
+      FROM_DAY_TO_JSON(day) {
+        return JSON.stringify(day, null, 2);
+      },
+      FROM_DAY_TO_MD(day) {
+        if(typeof day !== "object") return "no registered events for ";
+        let out = "";
+        const hours = Object.keys(day);
+        Iterating_hours:
+        for(let index=0; index<hours.length; index++) {
+          const hourId = hours[index];
+          const hourEvents = day[hourId];
+          out += `- TASK AT ${hourId}:\n`;
+          Iterating_events:
+          for(let index=0; index<hourEvents.length; index++) {
+            const event = hourEvents[index];
+            const simplification = this.simplifyEvent(event.args);
+            const textualization = JSON.stringify(simplification, null, 2).split("\n").map(line => `   ${line}`).join("\n").trim();
+            out += `   - ${index+1}. ${textualization}\n`;
+          }
+        }
+        return out;
+      },
+      simplifyEvent(args) {
+        if(Array.isArray(args) && Array.isArray(args[0]) && (typeof args[0][0] === "object")) {
+          const input = args[0][0];
+          const formatted = {...input};
+          delete formatted.loc;
+          delete formatted.type;
+          delete formatted.day;
+          delete formatted.hour;
+          const lastId = input.id + (formatted.path.length ? "." + formatted.path.join(".") : "");
+          delete formatted.path;
+          const lastArgs = this.simplifyEvent(formatted.args);
+          return { [lastId]: lastArgs }
+          
+        }
+        return args;
+        return JSON.stringify(args);
+      },
+    },
+    utils: {
+
+    }
+  }
 })
 
 

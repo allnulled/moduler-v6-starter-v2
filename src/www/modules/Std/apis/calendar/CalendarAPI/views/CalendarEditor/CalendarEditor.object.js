@@ -30,10 +30,12 @@ Std.classes.ViewsRegistry.set("CalendarEditor", {
   computed: {},
   methods: {
     updateData() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarEditor.methods.updateData" });
       this.updatePagesFromSource();
       this.updatePage();
     },
     updatePage() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarEditor.methods.updatePage" });
       this.$locals.pageSelector = this.explorer.$locals.cached.moment.day;
       if (this.$locals.pageSelector in this.$locals.pages) {
         this.$locals.pageContent = this.$locals.pages[this.$locals.pageSelector].content;
@@ -42,19 +44,31 @@ Std.classes.ViewsRegistry.set("CalendarEditor", {
       }
     },
     syncView() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarEditor.methods.syncView" });
       this.updateData();
       this.syncTextarea();
     },
     syncTextarea() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarEditor.methods.syncTextarea" });
       this.$refs.editorTextarea.value = this.$locals.pageContent.trim();
     },
     goToPreviousDay() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarEditor.methods.goToPreviousDay" });
       return this.explorer.goto("edit/" + this.explorer.$locals.selected.moment.newClone.decrease({ day: 1 }).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT));
     },
     goToNextDay() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarEditor.methods.goToNextDay" });
       return this.explorer.goto("edit/" + this.explorer.$locals.selected.moment.newClone.increase({ day: 1 }).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT));
     },
+    setSyntaxError(error) {
+      if(error === false) {
+        this.$refs.editorTextarea.classList.remove("with_errors");
+      } else {
+        this.$refs.editorTextarea.classList.add("with_errors");
+      }
+    },
     savePage(withoutCache = true) {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarEditor.methods.savePage" });
       const sourceInput = this.explorer.$locals.cached.script.source;
       const pages = this.$locals.pages;
       const dayString = this.explorer.$locals.cached.moment.day;
@@ -83,6 +97,13 @@ Std.classes.ViewsRegistry.set("CalendarEditor", {
           pageIndex,
         });
       }
+      try {
+        new Function(newSourceInput);
+        this.setSyntaxError(false);
+      } catch (error) {
+        console.log(error);
+        return this.setSyntaxError(error);
+      }
       this.explorer.saveFile(newSourceInput);
       return Object.assign(this.explorer.$locals.cached.script, {
         readerForCache: null,
@@ -90,15 +111,18 @@ Std.classes.ViewsRegistry.set("CalendarEditor", {
       });
     },
     viewHighlightedCode() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarEditor.methods.viewHighlightedCode" });
       return Std.classes.SyntaxHighlighter.showHighlightedCodeOf(this.$refs.editorTextarea.value, "js", this.$el);
     },
     tryEval(input) {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarEditor.methods.tryEval" });
       try {
         const Day = (...it) => it;
         return eval(`${input}`);
       } catch (error) { }
     },
     updatePagesFromSource() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarEditor.methods.updatePagesFromSource" });
       const sourceInput = this.explorer.$locals.cached.script.source;
       const splitters = [...sourceInput.matchAll(/(^|(?!\n))Day\([^\)]+\);?\n?/g)].reduce((out, it) => {
         const textMatch = it[0];

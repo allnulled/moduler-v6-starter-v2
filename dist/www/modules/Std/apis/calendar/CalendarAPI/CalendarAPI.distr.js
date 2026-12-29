@@ -8,7 +8,7 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
           static: {
             views: {
               CalendarExplorer: Std.all.CalendarExplorer1,
-              CalendarEditor: Std.classes.ViewsRegistry.set("CalendarEditor", {
+              CalendarEditor: Std.all.CalendarEditor = Std.classes.CalendarEditor = Std.classes.ViewsRegistry.set("CalendarEditor", {
   name: "CalendarEditor",
   template: "<div class=\"CalendarEditor View position_absolute inset_0 flex_row pad_2 pad_top_0\">\n"
   + "    <div class=\"flex_100 flex_column\">\n"
@@ -60,10 +60,12 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
   computed: {},
   methods: {
     updateData() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarEditor.methods.updateData", arguments || []);;
       this.updatePagesFromSource();
       this.updatePage();
     },
     updatePage() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarEditor.methods.updatePage", arguments || []);;
       this.$locals.pageSelector = this.explorer.$locals.cached.moment.day;
       if (this.$locals.pageSelector in this.$locals.pages) {
         this.$locals.pageContent = this.$locals.pages[this.$locals.pageSelector].content;
@@ -72,19 +74,31 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
       }
     },
     syncView() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarEditor.methods.syncView", arguments || []);;
       this.updateData();
       this.syncTextarea();
     },
     syncTextarea() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarEditor.methods.syncTextarea", arguments || []);;
       this.$refs.editorTextarea.value = this.$locals.pageContent.trim();
     },
     goToPreviousDay() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarEditor.methods.goToPreviousDay", arguments || []);;
       return this.explorer.goto("edit/" + this.explorer.$locals.selected.moment.newClone.decrease({ day: 1 }).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT));
     },
     goToNextDay() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarEditor.methods.goToNextDay", arguments || []);;
       return this.explorer.goto("edit/" + this.explorer.$locals.selected.moment.newClone.increase({ day: 1 }).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT));
     },
+    setSyntaxError(error) {
+      if(error === false) {
+        this.$refs.editorTextarea.classList.remove("with_errors");
+      } else {
+        this.$refs.editorTextarea.classList.add("with_errors");
+      }
+    },
     savePage(withoutCache = true) {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarEditor.methods.savePage", arguments || []);;
       const sourceInput = this.explorer.$locals.cached.script.source;
       const pages = this.$locals.pages;
       const dayString = this.explorer.$locals.cached.moment.day;
@@ -113,6 +127,13 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
           pageIndex,
         });
       }
+      try {
+        new Function(newSourceInput);
+        this.setSyntaxError(false);
+      } catch (error) {
+        console.log(error);
+        return this.setSyntaxError(error);
+      }
       this.explorer.saveFile(newSourceInput);
       return Object.assign(this.explorer.$locals.cached.script, {
         readerForCache: null,
@@ -120,15 +141,18 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
       });
     },
     viewHighlightedCode() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarEditor.methods.viewHighlightedCode", arguments || []);;
       return Std.classes.SyntaxHighlighter.showHighlightedCodeOf(this.$refs.editorTextarea.value, "js", this.$el);
     },
     tryEval(input) {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarEditor.methods.tryEval", arguments || []);;
       try {
         const Day = (...it) => it;
         return eval(`${input}`);
       } catch (error) { }
     },
     updatePagesFromSource() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarEditor.methods.updatePagesFromSource", arguments || []);;
       const sourceInput = this.explorer.$locals.cached.script.source;
       const splitters = [...sourceInput.matchAll(/(^|(?!\n))Day\([^\)]+\);?\n?/g)].reduce((out, it) => {
         const textMatch = it[0];
@@ -177,39 +201,167 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
   },
   static: {},
 }),
-              CalendarViewer: Std.classes.ViewsRegistry.set("CalendarViewer", {
+              CalendarViewer: Std.all.CalendarViewer = Std.classes.CalendarViewer = Std.classes.ViewsRegistry.set("CalendarViewer", {
   name: "CalendarViewer",
   template: "<div class=\"CalendarViewer View\">\n"
-  + "    <div class=\"CalendarGrid\">\n"
-  + "        <div class=\"calendar_header\">\n"
-  + "            <div class=\"calendar_header_cell\" v-for=\"day in $locals.weekDays\" :key=\"day\">\n"
-  + "                {{ day }}\n"
-  + "            </div>\n"
-  + "        </div>\n"
-  + "        <div class=\"calendar_body\" ref=\"calendarBody\">\n"
-  + "            <div class=\"calendar_week\"\n"
-  + "                v-if=\"hasWeekDays(week)\"\n"
-  + "                v-for=\"(week, weekIndex) in $locals.weeks\" :key=\"weekIndex\"\n"
-  + "                v-bind:key=\"'date_' + explorer.$locals.cached.moment.day + '_week_' + weekIndex\">\n"
-  + "                <div class=\"calendar_day\"\n"
-  + "                    v-for=\"(day, dayIndex) in week\" :key=\"dayIndex\"\n"
-  + "                    :class=\"{\n"
-  + "                        empty: !day,\n"
-  + "                        not_empty: !!day,\n"
-  + "                        today: day && day.isToday,\n"
-  + "                        selected: day && day.isSelected\n"
-  + "                    }\"\n"
-  + "                    v-on:pointerdown=\"day && selectDay(day)\"\n"
-  + "                    v-on:dblclick=\"() => goToDay(day)\"\n"
-  + "                    :data-calendar-day=\"day ? day.number+'' : -1\">\n"
-  + "                    <template v-if=\"day\">\n"
-  + "                        <div class=\"day_number\">{{ day.number }}</div>\n"
-  + "                        <div class=\"day_content\">\n"
-  + "                            <!-- Contenido del día -->\n"
-  + "                        </div>\n"
-  + "                    </template>\n"
+  + "    <div class=\"day_master\">\n"
+  + "        <div class=\"calendar_grid\">\n"
+  + "            <div class=\"calendar_header\">\n"
+  + "                <div class=\"calendar_header_cell\" v-for=\"day in $locals.weekDays\" :key=\"day\">\n"
+  + "                    {{ day }}\n"
   + "                </div>\n"
   + "            </div>\n"
+  + "            <div class=\"calendar_body\" ref=\"calendarBody\">\n"
+  + "                <div class=\"calendar_week\"\n"
+  + "                    v-if=\"hasWeekDays(week)\"\n"
+  + "                    v-for=\"(week, weekIndex) in $locals.weeks\" :key=\"weekIndex\"\n"
+  + "                    v-bind:key=\"'date_' + explorer.$locals.cached.moment.day + '_week_' + weekIndex\">\n"
+  + "                    <div class=\"calendar_day\"\n"
+  + "                        v-for=\"(day, dayIndex) in week\" :key=\"dayIndex\"\n"
+  + "                        :class=\"{\n"
+  + "                            empty: !day,\n"
+  + "                            not_empty: !!day,\n"
+  + "                            today: day && day.isToday,\n"
+  + "                            selected: day && day.isSelected\n"
+  + "                        }\"\n"
+  + "                        v-on:pointerdown=\"day && selectDay(day)\"\n"
+  + "                        v-on:dblclick=\"() => goToDay(day)\"\n"
+  + "                        :data-calendar-day=\"day ? day.number+'' : -1\">\n"
+  + "                        <template v-if=\"day\">\n"
+  + "                            <div class=\"day_number\">{{ day.number }}</div>\n"
+  + "                            <div class=\"day_content\">\n"
+  + "                                <!-- Contenido del día -->\n"
+  + "                            </div>\n"
+  + "                        </template>\n"
+  + "                    </div>\n"
+  + "                </div>\n"
+  + "            </div>\n"
+  + "        </div>\n"
+  + "        <div class=\"calendar_side calendar_buttons\" ref=\"calendarSide\">\n"
+  + "            <div class=\"button calendar_button\" v-on:click=\"selectToday\">\n"
+  + "                ☀️ {{ $locals.humanMonthsAbbreviated[explorer.$locals.selected.moment.pick.month-1] }}/{{ explorer.$locals.selected.moment.pick.year }}\n"
+  + "            </div>\n"
+  + "            <div class=\"button calendar_button\" v-on:click=\"viewNextMonth\">\n"
+  + "                <Icon size=\"12px\" of=\"arrow-right\" />\n"
+  + "            </div>\n"
+  + "            <div class=\"button calendar_button\" v-on:click=\"viewPreviousMonth\">\n"
+  + "                <Icon size=\"12px\" of=\"arrow-left\" />\n"
+  + "            </div>\n"
+  + "            <div class=\"flex_1\"></div>\n"
+  + "            <div class=\"button calendar_button\" v-on:click=\"editDay\">\n"
+  + "                <Icon size=\"12px\" of=\"pencil\" />\n"
+  + "            </div>\n"
+  + "        </div>\n"
+  + "    </div>\n"
+  + "    <div class=\"day_details\">\n"
+  + "        <div class=\"day_details_panel position_relative\">\n"
+  + "            <div class=\"position_absolute inset_0 selected_day_output\" ref=\"output\">\n"
+  + "                \n"
+  + "            </div>\n"
+  + "            <!--div class=\"day_zone day_zone_1\">\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"button hour_button\">0</div>\n"
+  + "                    <div class=\"hour_events\" ref=\"hour0\">...</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"button hour_button\">1</div>\n"
+  + "                    <div class=\"hour_events\" ref=\"hour1\">...</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"button hour_button\">2</div>\n"
+  + "                    <div class=\"hour_events\" ref=\"hour2\">...</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"button hour_button\">3</div>\n"
+  + "                    <div class=\"hour_events\" ref=\"hour3\">...</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"button hour_button\">4</div>\n"
+  + "                    <div class=\"hour_events\" ref=\"hour4\">...</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"button hour_button\">5</div>\n"
+  + "                    <div class=\"hour_events\" ref=\"hour5\">...</div>\n"
+  + "                </div>\n"
+  + "            </div>\n"
+  + "            <div class=\"day_zone day_zone_2\">\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"hour_events\" ref=\"hour12\">...</div>\n"
+  + "                    <div class=\"button hour_button\">12</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"hour_events\" ref=\"hour13\">...</div>\n"
+  + "                    <div class=\"button hour_button\">13</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"hour_events\" ref=\"hour14\">...</div>\n"
+  + "                    <div class=\"button hour_button\">14</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"hour_events\" ref=\"hour15\">...</div>\n"
+  + "                    <div class=\"button hour_button\">15</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"hour_events\" ref=\"hour16\">...</div>\n"
+  + "                    <div class=\"button hour_button\">16</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"hour_events\" ref=\"hour17\">...</div>\n"
+  + "                    <div class=\"button hour_button\">17</div>\n"
+  + "                </div>\n"
+  + "            </div>\n"
+  + "            <div class=\"day_zone day_zone_3\">\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"button hour_button\">6</div>\n"
+  + "                    <div class=\"hour_events\" ref=\"hour6\">...</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"button hour_button\">7</div>\n"
+  + "                    <div class=\"hour_events\" ref=\"hour7\">...</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"button hour_button\">8</div>\n"
+  + "                    <div class=\"hour_events\" ref=\"hour8\">...</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"button hour_button\">9</div>\n"
+  + "                    <div class=\"hour_events\" ref=\"hour9\">...</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"button hour_button\">10</div>\n"
+  + "                    <div class=\"hour_events\" ref=\"hour10\">...</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"button hour_button\">11</div>\n"
+  + "                    <div class=\"hour_events\" ref=\"hour11\">...</div>\n"
+  + "                </div>\n"
+  + "            </div>\n"
+  + "            <div class=\"day_zone day_zone_4\">\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"hour_events\" ref=\"hour18\">...</div>\n"
+  + "                    <div class=\"button hour_button\">18</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"hour_events\" ref=\"hour19\">...</div>\n"
+  + "                    <div class=\"button hour_button\">19</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"hour_events\" ref=\"hour20\">...</div>\n"
+  + "                    <div class=\"button hour_button\">20</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"hour_events\" ref=\"hour21\">...</div>\n"
+  + "                    <div class=\"button hour_button\">21</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"hour_events\" ref=\"hour22\">...</div>\n"
+  + "                    <div class=\"button hour_button\">22</div>\n"
+  + "                </div>\n"
+  + "                <div class=\"hour_row\">\n"
+  + "                    <div class=\"hour_events\" ref=\"hour23\">...</div>\n"
+  + "                    <div class=\"button hour_button\">23</div>\n"
+  + "                </div>\n"
+  + "            </div-->\n"
   + "        </div>\n"
   + "    </div>\n"
   + "</div>\n",
@@ -221,8 +373,39 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
   },
   created() {
     this.$locals = {
+      humanMonthsAbbreviated: {
+        0: "Ene",
+        1: "Feb",
+        2: "Mar",
+        3: "Abr",
+        4: "May",
+        5: "Jun",
+        6: "Jul",
+        7: "Ago",
+        8: "Set",
+        9: "Oct",
+        10: "Nov",
+        11: "Dic",
+      },
+      humanMonths: {
+        0: "Enero",
+        1: "Febrero",
+        2: "Marzo",
+        3: "Abril",
+        4: "Mayo",
+        5: "Junio",
+        6: "Julio",
+        7: "Agosto",
+        8: "Setiembre",
+        9: "Octubre",
+        10: "Noviembre",
+        11: "Diciembre",
+      },
       weekDays: ["L", "M", "X", "J", "V", "S", "D"],
       weeks: null,
+      volatile: {
+        viewingMonth: null,
+      }
     };
   },
   mounted() {
@@ -231,28 +414,65 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
   },
   computed: {
     dayCells() {
-      Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.computed.dayCells", arguments || []);;
-      if(!this.$refs.calendarBody) return -2;
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.computed.dayCells", arguments || []);;
+      if (!this.$refs.calendarBody) return -2;
       return [...this.$refs.calendarBody.querySelectorAll(".calendar_day")].filter(i => i.textContent.length);
     },
   },
   methods: {
     selectDay(day) {
-      Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.selectDay", arguments || []);;
-      this.explorer.goto(`view/${StdDate.from(day.date).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`)
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.selectDay", arguments || []);;
+      return this.explorer.goto(`view/${StdDate.from(day.date).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`)
+    },
+    selectDate(date) {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.selectToday", arguments || []);;
+      return this.explorer.goto(`view/${StdDate.from(date).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`)
+    },
+    selectToday() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.selectToday", arguments || []);;
+      return this.explorer.goto("view/today");
+    },
+    editDay() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.editDay", arguments || []);;
+      return this.explorer.goto(`edit/${this.explorer.$locals.selected.moment.format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`)
+    },
+    viewNextMonth() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.viewNextMonth", arguments || []);;
+      return this.explorer.goto(`view/${this.explorer.$locals.selected.moment.newClone.set({ day: 1}).increase({ month: 1 }).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`);
+    },
+    viewPreviousMonth() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.viewPreviousMonth", arguments || []);;
+      return this.explorer.goto(`view/${this.explorer.$locals.selected.moment.newClone.set({ day: 0 }).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`);
     },
     updateData() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.updateData", arguments || []);;
       this.updateMonth();
+      this.updateVolatileData();
     },
     syncView() {
-      Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.syncView", arguments || []);;
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncView", arguments || []);;
       this.updateData();
-      this.syncDays();
+      this.syncCalendar();
       this.$forceUpdate(true);
     },
+    syncCalendar() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncCalendar", arguments || []);;
+      this.syncMonth();
+      this.syncDayDetails();
+    },
+    syncMonth() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncMonth", arguments || []);;
+      this.syncDays();
+    },
+    updateVolatileData() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.updateVolatileData", arguments || []);;
+      this.$locals.volatile = {
+        viewingMonth: null,
+      };
+    },
     updateMonth() {
-      Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.updateMonth", arguments || []);;
-      const currentDate = this.explorer.$locals.selected.moment;
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.updateMonth", arguments || []);;
+      const currentDate = this.$locals.volatile.viewingMonth || this.explorer.$locals.selected.moment;
       const year = currentDate.getFullYear();
       const month = currentDate.getMonth();
       const firstDay = new Date(year, month, 1);
@@ -281,38 +501,104 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
       this.$locals.weeks = weeks;
     },
     syncDays() {
-      Std.all.Tracer?.globalInstance.log("Std.views.CalendarExplorer1.methods.syncDays", arguments || []);;
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncDays", arguments || []);;
       const allCells = this.dayCells;
-      if(!Array.isArray(allCells)) return -2;
-      const currentDay = this.explorer.$locals.selected.moment.format("dd").replace(/^0+/g,"");
-      for(let index=0; index<allCells.length; index++) {
+      if (!Array.isArray(allCells)) return -2;
+      const currentDay = this.explorer.$locals.selected.moment.format("dd").replace(/^0+/g, "");
+      for (let index = 0; index < allCells.length; index++) {
         const cell = allCells[index];
         cell.classList.remove("selected");
         const cellDay = cell.getAttribute("data-calendar-day");
-        if(cellDay === currentDay) {
+        if (cellDay === currentDay) {
           cell.classList.add("selected");
         }
       }
     },
+    async syncDayDetails() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncDayDetails", arguments || []);;
+      // @TODO: leer con el reader en teoría.
+      const currentDate = this.explorer.$locals.selected.moment;
+      const currentDay = currentDate.format("YYYY/MM/dd");
+      const allOutput = Std.classes.CalendarController.from(await this.explorer.$locals.cached.script.source).reader.data;
+      const dayLog = allOutput.days[currentDay];
+      const output = this.formatDayToView(dayLog, currentDate);
+      this.showDetails(`# ${currentDay}\n\n${output}`);
+    },
     hasWeekDays(week) {
-      for(let index=0; index<week.length; index++) {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.hasWeekDays", arguments || []);;
+      for (let index = 0; index < week.length; index++) {
         const day = week[index];
-        if(day !== null) return true;
+        if (day !== null) return true;
       }
       return false;
     },
     goToDay(day) {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.goToDay", arguments || []);;
       return this.explorer.goto(`edit/${this.explorer.$locals.selected.moment.newClone.set({ day: day.date.getDate() }).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`);
+    },
+    getHumanMonthRef(date) {
+      return this.$locals.humanMonths[date.getMonth()];
+    },
+    showDetails(output) {
+      this.$refs.output.textContent = output;
+    },
+    formatDayToView(...args) {
+      return this.$options.static.formatters.FROM_DAY_TO_MD(...args);
     }
   },
-  static: {}
+  static: {
+    formatters: {
+      FROM_DAY_TO_JSON(day) {
+        return JSON.stringify(day, null, 2);
+      },
+      FROM_DAY_TO_MD(day) {
+        if(typeof day !== "object") return "no registered events for ";
+        let out = "";
+        const hours = Object.keys(day);
+        Iterating_hours:
+        for(let index=0; index<hours.length; index++) {
+          const hourId = hours[index];
+          const hourEvents = day[hourId];
+          out += `- TASK AT ${hourId}:\n`;
+          Iterating_events:
+          for(let index=0; index<hourEvents.length; index++) {
+            const event = hourEvents[index];
+            const simplification = this.simplifyEvent(event.args);
+            const textualization = JSON.stringify(simplification, null, 2).split("\n").map(line => `   ${line}`).join("\n").trim();
+            out += `   - ${index+1}. ${textualization}\n`;
+          }
+        }
+        return out;
+      },
+      simplifyEvent(args) {
+        if(Array.isArray(args) && Array.isArray(args[0]) && (typeof args[0][0] === "object")) {
+          const input = args[0][0];
+          const formatted = {...input};
+          delete formatted.loc;
+          delete formatted.type;
+          delete formatted.day;
+          delete formatted.hour;
+          const lastId = input.id + (formatted.path.length ? "." + formatted.path.join(".") : "");
+          delete formatted.path;
+          const lastArgs = this.simplifyEvent(formatted.args);
+          return { [lastId]: lastArgs }
+          
+        }
+        return args;
+        return JSON.stringify(args);
+      },
+    },
+    utils: {
+
+    }
+  }
 })
 
 
 ,
             },
             tools: {
-              CalendarMemory: class CalendarMemory {
+              CalendarMemory: Std.all.CalendarMemory = Std.classes.CalendarMemory = class CalendarMemory {
   constructor(controller) {
     this.controller = controller;
     this.stores = null;
@@ -379,7 +665,7 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
     this.reload();
   }
 },
-              CalendarReader: class CalendarReader {
+              CalendarReader: Std.all.CalendarReader = Std.classes.CalendarReader = class CalendarReader {
   static parserFor = {
     Date: () => { },
     Fraction: () => { },
@@ -472,7 +758,7 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
       category: "At",
       day: curr,
       hour: hour,
-      tasks: controller.reader.reduceTasks(tasks),
+      args: controller.reader.reduceTasks(tasks),
     };
     day[hour].push(piece);
     return piece;
@@ -490,7 +776,7 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
     Day: function Day(controller) {
   $moduler.assert(controller instanceof CalendarAPI.tools.CalendarController, "Required «arguments[0]» to be instance of «CalendarController» on «CalendarAPI.abstractFactoryOf.Day»");
   return function(...args) {
-    const curr = args[0];
+    const curr = StdDate.safelyFrom(args[0]).format("YYYY/MM/dd");
     const title = args[1] || null;
     $moduler.assert(typeof curr === "string", "Required «arguments[0]» to be string on «Day»");
     $moduler.assert((title === null) || (typeof title === "string"), "Required «arguments[1]» to be string or null on «Day»");
@@ -638,13 +924,18 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
         );
       },
       apply: (target, scope, args) => {
-        info.push({
+        const callMention = {
           type: "call",
           id,
           path,
           loc: Std.classes.SourceReflector.getCallerLocation(),
           args,
-        });
+        };
+        if(info.at(-1).type === "access") {
+          Object.assign(info[info.length-1], callMention);
+        } else {
+          info.push(callMention);
+        }
         return proxy;
       },
     });
@@ -731,7 +1022,7 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
     return this.load(source, true);
   }
   async load(sourceInput = this.controller.source, reset = false) {
-    let sourceFormatted, outputData;
+    let sourceFormatted;
     Reset_data: {
       if (!reset) {
         this.reset();
@@ -761,7 +1052,6 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
     Export_data: {
       this.data = this.controller.reader.data;
     }
-    return outputData;
   }
   static Cacheable = class CalendarCacheableReader extends this {
   reload(indexOfEditedDay = -1, specificText = null) {
@@ -781,7 +1071,7 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
   }
 };
 },
-              CalendarController: class CalendarController {
+              CalendarController: Std.all.CalendarController = Std.classes.CalendarController = class CalendarController {
   static from(...args) {
     return new this(...args);
   }
@@ -809,6 +1099,9 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
   reload() {
     this.memory.reload();
     this.reader.reload();
+  }
+  clone() {
+    return new this.constructor(this);
   }
   static utils = {
     getMonthMatrix: function getMonthMatrix(date) {
