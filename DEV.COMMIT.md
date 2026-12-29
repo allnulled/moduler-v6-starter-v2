@@ -1,1 +1,1 @@
-arreglos en calendar y algunos ajustes en botones para móvil
+1 pixel, en fsview
