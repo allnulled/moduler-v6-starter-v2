@@ -34,17 +34,16 @@
         </div>
         <div class="calendar_side calendar_buttons" ref="calendarSide">
             <div class="button calendar_button" v-on:click="selectToday">
-                ☀️ {{ $locals.humanMonthsAbbreviated[explorer.$locals.selected.moment.pick.month-1] }}/{{ explorer.$locals.selected.moment.pick.year }}
+                <Icon size="16px" of="sun" />
             </div>
             <div class="button calendar_button" v-on:click="viewNextMonth">
-                <Icon size="12px" of="arrow-right" />
+                <Icon size="16px" of="arrow-right" />
             </div>
             <div class="button calendar_button" v-on:click="viewPreviousMonth">
-                <Icon size="12px" of="arrow-left" />
+                <Icon size="16px" of="arrow-left" />
             </div>
-            <div class="flex_1"></div>
             <div class="button calendar_button" v-on:click="editDay">
-                <Icon size="12px" of="pencil" />
+                <Icon size="16px" of="pencil" />
             </div>
         </div>
     </div>

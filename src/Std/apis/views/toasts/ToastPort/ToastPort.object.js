@@ -24,7 +24,12 @@ Std.classes.ViewsRegistry.set("ToastPort", {
         icon: null,
         timeout: this.$options.static.duration.SHORTEST,
       };
-      if(typeof input === "object") {
+      if(input instanceof Error) {
+        Object.assign(args, {
+          title: `Error of type ${input.name}`,
+          message: input.message,
+        });
+      } else if(typeof input === "object") {
         Object.assign(args, input);
       } else {
         args.message = input;

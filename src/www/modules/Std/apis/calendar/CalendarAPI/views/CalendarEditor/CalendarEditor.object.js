@@ -18,8 +18,6 @@ Std.classes.ViewsRegistry.set("CalendarEditor", {
       pageSelector: null,
       pageContent: null,
       // Secundarios:
-      readerForCache: null,
-      readerForPayload: null,
     };
   },
   async mounted() {
@@ -61,11 +59,19 @@ Std.classes.ViewsRegistry.set("CalendarEditor", {
       return this.explorer.goto("edit/" + this.explorer.$locals.selected.moment.newClone.increase({ day: 1 }).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT));
     },
     setSyntaxError(error) {
+      console.log(error);
       if(error === false) {
         this.$refs.editorTextarea.classList.remove("with_errors");
       } else {
         this.$refs.editorTextarea.classList.add("with_errors");
+        Std.objects.GlobalToastPort.log(error);
       }
+      return error;
+    },
+    async savePageAndGoToView() {
+      const result = await this.savePage();
+      if(result instanceof Error) return result;
+      return this.explorer.goto(this.explorer.$locals.selected.route.path.replace("edit", "view"));
     },
     savePage(withoutCache = true) {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarEditor.methods.savePage" });
@@ -101,14 +107,9 @@ Std.classes.ViewsRegistry.set("CalendarEditor", {
         new Function(newSourceInput);
         this.setSyntaxError(false);
       } catch (error) {
-        console.log(error);
         return this.setSyntaxError(error);
       }
-      this.explorer.saveFile(newSourceInput);
-      return Object.assign(this.explorer.$locals.cached.script, {
-        readerForCache: null,
-        readerForPayload: null,
-      });
+      return this.explorer.saveFile(newSourceInput);
     },
     viewHighlightedCode() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarEditor.methods.viewHighlightedCode" });

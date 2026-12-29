@@ -1,1 +1,1 @@
-calendario que saca markdown y json mixto para ver los registros
+arreglos en calendar y algunos ajustes en botones para móvil

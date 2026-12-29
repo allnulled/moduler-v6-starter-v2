@@ -33,7 +33,6 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    min-width: 90px;
 }
 
 /* CALENDAR SIDE */
@@ -44,10 +43,7 @@
 }
 
 .CalendarViewer .calendar_side .calendar_button {
-    height: 23px;
-    min-width: 60px;
-    padding-left: 4px;
-    padding-right: 4px;
+    
 }
 
 .CalendarViewer .calendar_side .month_chiber {
@@ -134,7 +130,7 @@
 
 .CalendarViewer .day_details {
     display: flex;
-    padding-top: 2px;
+    padding-top: 0px;
     padding-bottom: 2px;
 }
 
@@ -214,5 +210,5 @@
 
 div.selected_day_output {
     font-size: 10px;
-    padding: 12px;
+    padding: 4px;
 }

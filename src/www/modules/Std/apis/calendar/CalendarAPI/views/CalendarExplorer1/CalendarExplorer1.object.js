@@ -165,15 +165,13 @@ Std.classes.ViewsRegistry.set("CalendarExplorer1", {
             const ownPath = ownSubparts.join("/");
             const ownProps = partText in this.$options.static.iconsMap ? { icon: this.$options.static.iconsMap[partText] } : {};
             const ownClick = ((targetPath) => {
-              return () => {
-                if(targetPath === "edit") {
-                  return this.goto(routePath.replace("edit", "view"));
-                }
-                if(targetPath === "view") {
-                  return this.goto(routePath.replace("view", "edit"));
-                }
-                return this.goto(targetPath);
-              };
+              if(targetPath === "edit") {
+                return () => this.goto(routePath.replace("edit", "view"));
+              }
+              if(targetPath === "view") {
+                return () => this.goto(routePath.replace("view", "edit"));
+              }
+              return () => this.goto(targetPath);
             })(ownPath);
             const breadcrumbItem = {
               text: partText,

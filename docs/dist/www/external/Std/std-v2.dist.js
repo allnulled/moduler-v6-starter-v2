@@ -29359,7 +29359,12 @@ $moduler.toolkit.makeInterface([
         icon: null,
         timeout: this.$options.static.duration.SHORTEST,
       };
-      if(typeof input === "object") {
+      if(input instanceof Error) {
+        Object.assign(args, {
+          title: `Error of type ${input.name}`,
+          message: input.message,
+        });
+      } else if(typeof input === "object") {
         Object.assign(args, input);
       } else {
         args.message = input;
@@ -32578,7 +32583,7 @@ $moduler.toolkit.makeInterface([
   template: "<div class=\"LauncherView View\">\n"
   + "    <div class=\"launcher_list\">\n"
   + "        <div class=\"launcher_cell\"\n"
-  + "            v-on:click=\"() => $std.classes.Launcher.launch(name, {})\"\n"
+  + "            v-on:click=\"() => startLaunchable(name, {})\"\n"
   + "            v-for=\"launcher, name in $std.classes.Launcher.list()\"\n"
   + "            v-bind:key=\"'launcher_' + name\"\n"
   + "            v-if=\"launcher.name !== 'Lanzadera de aplicativos'\">\n"
@@ -32601,7 +32606,14 @@ $moduler.toolkit.makeInterface([
   data: function() {
     return {};
   },
-  methods: {},
+  methods: {
+    startLaunchable(name) {
+      Minimizar_el_actual: {
+        Std.classes.Dialogs.findByElement(this.$el).minimize();
+      }
+      return Std.classes.Launcher.launch(name, {})
+    }
+  },
 });
     Std.all.ErudaStarter = Std.classes.ErudaStarter = class ErudaStarter {
   static async start(...args) {
@@ -33567,6 +33579,9 @@ $moduler.toolkit.makeInterface([
     },
     goToDialog() {
       Std.all.Tracer?.globalInstance.log("Std.views.DialogsTree.methods.goToDialog", arguments || []);;
+      Minimizar_el_actual: {
+        Std.classes.Dialogs.findByElement(this.$el).minimize();
+      }
       // @RACECONDITION:
       // · DEBES ESPECIFICAR LA CLASE .unfocusable SI QUIERES QUE UN BOTÓN LLAME A ESTA FUNCIÓN Y NO TE DÉ PROBLEMAS DE RACE-CONDITION.
       // · SE CLASIFICÓ COMO LA SOLUCIÓN MÁS LIMPIA PARA EVITAR ESTE TIPO DE CONFLICTOS CON LA FUNCIÓN focusMe DEL DIÁLOGO.
@@ -34509,15 +34524,13 @@ $moduler.toolkit.makeInterface([
             const ownPath = ownSubparts.join("/");
             const ownProps = partText in this.$options.static.iconsMap ? { icon: this.$options.static.iconsMap[partText] } : {};
             const ownClick = ((targetPath) => {
-              return () => {
-                if(targetPath === "edit") {
-                  return this.goto(routePath.replace("edit", "view"));
-                }
-                if(targetPath === "view") {
-                  return this.goto(routePath.replace("view", "edit"));
-                }
-                return this.goto(targetPath);
-              };
+              if(targetPath === "edit") {
+                return () => this.goto(routePath.replace("edit", "view"));
+              }
+              if(targetPath === "view") {
+                return () => this.goto(routePath.replace("view", "edit"));
+              }
+              return () => this.goto(targetPath);
             })(ownPath);
             const breadcrumbItem = {
               text: partText,

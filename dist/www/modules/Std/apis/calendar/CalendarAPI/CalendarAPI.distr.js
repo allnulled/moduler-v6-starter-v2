@@ -25,6 +25,9 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
   + "            <div class=\"agenda_button button normal\" v-on:click=\"goToNextDay\">\n"
   + "                <Icon of=\"arrow-right\" size=\"16px\" />\n"
   + "            </div>\n"
+  + "            <div class=\"agenda_button button normal\" v-on:click=\"savePageAndGoToView\">\n"
+  + "                <Icon of=\"save-check\" size=\"16px\" />\n"
+  + "            </div>\n"
   + "            <div class=\"agenda_button button normal\" v-on:click=\"viewHighlightedCode\">\n"
   + "                <Icon of=\"rainbow\" size=\"16px\" />\n"
   + "            </div>\n"
@@ -48,8 +51,6 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
       pageSelector: null,
       pageContent: null,
       // Secundarios:
-      readerForCache: null,
-      readerForPayload: null,
     };
   },
   async mounted() {
@@ -91,11 +92,19 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
       return this.explorer.goto("edit/" + this.explorer.$locals.selected.moment.newClone.increase({ day: 1 }).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT));
     },
     setSyntaxError(error) {
+      console.log(error);
       if(error === false) {
         this.$refs.editorTextarea.classList.remove("with_errors");
       } else {
         this.$refs.editorTextarea.classList.add("with_errors");
+        Std.objects.GlobalToastPort.log(error);
       }
+      return error;
+    },
+    async savePageAndGoToView() {
+      const result = await this.savePage();
+      if(result instanceof Error) return result;
+      return this.explorer.goto(this.explorer.$locals.selected.route.path.replace("edit", "view"));
     },
     savePage(withoutCache = true) {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarEditor.methods.savePage", arguments || []);;
@@ -131,14 +140,9 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
         new Function(newSourceInput);
         this.setSyntaxError(false);
       } catch (error) {
-        console.log(error);
         return this.setSyntaxError(error);
       }
-      this.explorer.saveFile(newSourceInput);
-      return Object.assign(this.explorer.$locals.cached.script, {
-        readerForCache: null,
-        readerForPayload: null,
-      });
+      return this.explorer.saveFile(newSourceInput);
     },
     viewHighlightedCode() {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarEditor.methods.viewHighlightedCode", arguments || []);;
@@ -239,17 +243,16 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
   + "        </div>\n"
   + "        <div class=\"calendar_side calendar_buttons\" ref=\"calendarSide\">\n"
   + "            <div class=\"button calendar_button\" v-on:click=\"selectToday\">\n"
-  + "                ☀️ {{ $locals.humanMonthsAbbreviated[explorer.$locals.selected.moment.pick.month-1] }}/{{ explorer.$locals.selected.moment.pick.year }}\n"
+  + "                <Icon size=\"16px\" of=\"sun\" />\n"
   + "            </div>\n"
   + "            <div class=\"button calendar_button\" v-on:click=\"viewNextMonth\">\n"
-  + "                <Icon size=\"12px\" of=\"arrow-right\" />\n"
+  + "                <Icon size=\"16px\" of=\"arrow-right\" />\n"
   + "            </div>\n"
   + "            <div class=\"button calendar_button\" v-on:click=\"viewPreviousMonth\">\n"
-  + "                <Icon size=\"12px\" of=\"arrow-left\" />\n"
+  + "                <Icon size=\"16px\" of=\"arrow-left\" />\n"
   + "            </div>\n"
-  + "            <div class=\"flex_1\"></div>\n"
   + "            <div class=\"button calendar_button\" v-on:click=\"editDay\">\n"
-  + "                <Icon size=\"12px\" of=\"pencil\" />\n"
+  + "                <Icon size=\"16px\" of=\"pencil\" />\n"
   + "            </div>\n"
   + "        </div>\n"
   + "    </div>\n"

@@ -13,5 +13,12 @@ Std.classes.ViewsRegistry.set("LauncherView", {
   data: function() {
     return {};
   },
-  methods: {},
+  methods: {
+    startLaunchable(name) {
+      Minimizar_el_actual: {
+        Std.classes.Dialogs.findByElement(this.$el).minimize();
+      }
+      return Std.classes.Launcher.launch(name, {})
+    }
+  },
 })

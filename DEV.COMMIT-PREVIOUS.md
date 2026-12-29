@@ -1,1 +1,1 @@
-calendario muestra algo de las tareas en json
+calendario que saca markdown y json mixto para ver los registros

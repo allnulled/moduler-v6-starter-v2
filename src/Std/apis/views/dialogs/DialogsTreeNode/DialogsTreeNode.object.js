@@ -46,6 +46,9 @@ Std.classes.ViewsRegistry.set("DialogsTreeNode", {
     },
     goToDialog() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.DialogsTree.methods.goToDialog" });
+      Minimizar_el_actual: {
+        Std.classes.Dialogs.findByElement(this.$el).minimize();
+      }
       // @RACECONDITION:
       // · DEBES ESPECIFICAR LA CLASE .unfocusable SI QUIERES QUE UN BOTÓN LLAME A ESTA FUNCIÓN Y NO TE DÉ PROBLEMAS DE RACE-CONDITION.
       // · SE CLASIFICÓ COMO LA SOLUCIÓN MÁS LIMPIA PARA EVITAR ESTE TIPO DE CONFLICTOS CON LA FUNCIÓN focusMe DEL DIÁLOGO.

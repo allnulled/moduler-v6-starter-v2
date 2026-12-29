@@ -2,7 +2,8 @@
 .CalendarEditor textarea.calendar_editor {
     font-family: Arial;
     font-size: 12px;
-    border: 1px solid transparent;
+    border: var(--border_light_concept_1);
+    border-radius: 2pt;
     padding: 8px;
 }
 .CalendarEditor textarea.calendar_editor.with_errors {
@@ -15,6 +16,5 @@
     
 }
 .CalendarEditor .agenda_button {
-    min-width: 46px;
-    min-height: 23px;
+    
 }

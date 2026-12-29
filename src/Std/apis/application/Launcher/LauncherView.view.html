@@ -1,7 +1,7 @@
 <div class="LauncherView View">
     <div class="launcher_list">
         <div class="launcher_cell"
-            v-on:click="() => $std.classes.Launcher.launch(name, {})"
+            v-on:click="() => startLaunchable(name, {})"
             v-for="launcher, name in $std.classes.Launcher.list()"
             v-bind:key="'launcher_' + name"
             v-if="launcher.name !== 'Lanzadera de aplicativos'">

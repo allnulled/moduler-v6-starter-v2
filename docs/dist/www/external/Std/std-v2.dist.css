@@ -922,18 +922,24 @@ textarea.editor_textarea.saving {
     min-height: 2px;
 }
 
+.CalendarEditor .agenda_button,
+.CalendarViewer .calendar_side .calendar_button,
+.Breadcrumb .breacrumb_button,
 .CalendarExplorer1 .calendar_util_button,
 .FilesystemButtonsArea .filesystem_util_button {
     color: black;
     box-shadow: none;
     border: none;
     border-radius: 50%;
-    width: 38px;
+    width: auto;
     min-width: 38px;
     min-height: 38px;
     background-color: #91919185;
     color: currentColor;
     border-radius: 3pt;
+}
+.FilesystemButtonsArea .filesystem_util_button {
+    width: 38px;
 }
 .CalendarExplorer1 .calendar_util_button:hove,
 .FilesystemButtonsArea .filesystem_util_button:hover {
@@ -990,7 +996,7 @@ textarea.editor_textarea.saving {
 @container dialog_body (max-width: 680px) {
     .CalendarExplorer1 .calendar_util_button,
     .FilesystemView.is_in_directory .FilesystemButtonsArea.area_right .filesystem_util_button {
-        min-width: 80px;
+        /*min-width: 80px;*/
     }
 }
 .FilesystemExplorer.View {
@@ -1023,7 +1029,8 @@ textarea.editor_textarea.saving {
 .CalendarEditor textarea.calendar_editor {
     font-family: Arial;
     font-size: 12px;
-    border: 1px solid transparent;
+    border: var(--border_light_concept_1);
+    border-radius: 2pt;
     padding: 8px;
 }
 .CalendarEditor textarea.calendar_editor.with_errors {
@@ -1036,8 +1043,7 @@ textarea.editor_textarea.saving {
     
 }
 .CalendarEditor .agenda_button {
-    min-width: 46px;
-    min-height: 23px;
+    
 }
 
 .CalendarViewer {
@@ -1075,7 +1081,6 @@ textarea.editor_textarea.saving {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    min-width: 90px;
 }
 
 /* CALENDAR SIDE */
@@ -1086,10 +1091,7 @@ textarea.editor_textarea.saving {
 }
 
 .CalendarViewer .calendar_side .calendar_button {
-    height: 23px;
-    min-width: 60px;
-    padding-left: 4px;
-    padding-right: 4px;
+    
 }
 
 .CalendarViewer .calendar_side .month_chiber {
@@ -1176,7 +1178,7 @@ textarea.editor_textarea.saving {
 
 .CalendarViewer .day_details {
     display: flex;
-    padding-top: 2px;
+    padding-top: 0px;
     padding-bottom: 2px;
 }
 
@@ -1256,7 +1258,7 @@ textarea.editor_textarea.saving {
 
 div.selected_day_output {
     font-size: 10px;
-    padding: 12px;
+    padding: 4px;
 }
 
 .ApplicationBackgroundConfigurer {
