@@ -522,7 +522,7 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
       const allOutput = Std.classes.CalendarController.from(await this.explorer.$locals.cached.script.source).reader.data;
       const dayLog = allOutput.days[currentDay];
       const output = this.formatDayToView(dayLog, currentDate);
-      this.showDetails(`# ${currentDay}\n\n${output}`);
+      this.showDetails(`# DAY ${currentDay}\n\n${output}`);
     },
     hasWeekDays(week) {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.hasWeekDays", arguments || []);;
@@ -551,39 +551,59 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
       FROM_DAY_TO_JSON(day) {
         return JSON.stringify(day, null, 2);
       },
-      FROM_DAY_TO_MD(day) {
-        if(typeof day !== "object") return "no registered events for ";
+      FROM_DAY_TO_MD(day, currentDate) {
+        if(typeof day !== "object") return "no registered events for " + currentDate.format("dd-MM-YYYY");
         let out = "";
         const hours = Object.keys(day);
+        if(hours.length === 0) return "no registered events for " + currentDate.format("dd-MM-YYYY");
         Iterating_hours:
         for(let index=0; index<hours.length; index++) {
           const hourId = hours[index];
           const hourEvents = day[hourId];
-          out += `- TASK AT ${hourId}:\n`;
+          out += `- AT ${hourId}:`;
+          let preRow = index => `   - ${index+1}. `;
+          if(hourEvents.length === 1) preRow = () => " ";
+          else out += "\n";
           Iterating_events:
           for(let index=0; index<hourEvents.length; index++) {
             const event = hourEvents[index];
-            const simplification = this.simplifyEvent(event.args);
-            const textualization = JSON.stringify(simplification, null, 2).split("\n").map(line => `   ${line}`).join("\n").trim();
-            out += `   - ${index+1}. ${textualization}\n`;
+            const simplification = this.simplifyEvent_marrone001(event.args);
+            const textualization = typeof simplification === "string" ? simplification : JSON.stringify(simplification).split("\n").map(line => `   ${line}`).join("\n").trim();
+            out += `${preRow(index)}${textualization}\n`;
           }
         }
         return out;
       },
-      simplifyEvent(args) {
+      simplifyEvent_marrone001(args) {
         if(Array.isArray(args) && Array.isArray(args[0]) && (typeof args[0][0] === "object")) {
-          const input = args[0][0];
-          const formatted = {...input};
-          delete formatted.loc;
-          delete formatted.type;
-          delete formatted.day;
-          delete formatted.hour;
-          const lastId = input.id + (formatted.path.length ? "." + formatted.path.join(".") : "");
-          delete formatted.path;
-          const lastArgs = this.simplifyEvent(formatted.args);
-          return { [lastId]: lastArgs }
-          
+          const allArgs = [];
+          Iterating_args:
+          for(let indexArgs=0; indexArgs<args.length; indexArgs++) {
+            const row = args[indexArgs];
+            if(!Array.isArray(row)) {
+              allArgs.push(row);
+              continue Iterating_args;
+            }
+            const input = row[0];
+            if(typeof input !== "object") {
+              allArgs.push(input);
+              continue Iterating_args;
+            }
+            const formatted = {...input};
+            delete formatted.loc;
+            delete formatted.type;
+            delete formatted.day;
+            delete formatted.hour;
+            const lastId = input.id + (formatted.path.length ? "." + formatted.path.join(".") : "");
+            delete formatted.path;
+            const lastArgs = this.simplifyEvent_marrone001(formatted.args);
+            if(lastArgs === null) allArgs.push(lastId);
+            else allArgs.push({ [lastId]: lastArgs } );
+          }
+          return allArgs;
         }
+        if(typeof args === "string") return args;
+        if(typeof args === "undefined") return null;
         return args;
         return JSON.stringify(args);
       },
