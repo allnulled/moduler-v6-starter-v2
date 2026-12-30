@@ -34800,18 +34800,7 @@ $moduler.toolkit.makeInterface([
   },
   mounted() {
     Std.all.Tracer?.globalInstance.log("Std.views.ApplicationBackgroundWidget.mounted", arguments || []);;
-    (async () => {
-      const backgroundUrl = await Std.objects.Idbfs.import.try("sys/background.js");
-      if(typeof backgroundUrl !== "string") {
-        Me_siento_culpable: {
-          break Me_siento_culpable;
-          this.setBackgroundImage(`https://picsum.photos/id/${Std.classes.Randomizer.getRandomIntegerBetween(1,1080)}/800/1200`);
-        }
-      } else {
-        this.setBackgroundImage(backgroundUrl);
-      }
-    })();
-
+    this.refreshBackgroundImage();
   },
   data: function() {
     return {};
@@ -34824,7 +34813,16 @@ $moduler.toolkit.makeInterface([
         const url = $moduler.normalizationOf(urlBrute);
         this.$el.children[0].style.backgroundImage = `url(${url})`;
       }
-    }
+    },
+    async refreshBackgroundImage () {
+      const backgroundModule = await Std.objects.Idbfs.import.try("apps/escritorio/fondo.js");
+      if(typeof backgroundModule !== "string") {
+        return Std.objects.GlobalToastPort.log("🔴 No se cambió el fondo porque «apps/escritorio/fondo.js» no retornó una URL");
+      }
+      const backgroundUrl = typeof backgroundModule === "function" ? await backgroundModule : backgroundModule;
+      this.setBackgroundImage(backgroundUrl);
+      Std.objects.GlobalToastPort.log("🌠 Fondo de escritorio cambiado")
+    },
   },
 });
     Std.all.ApplicationBackgroundConfigurer = Std.views.ApplicationBackgroundConfigurer = Std.classes.ViewsRegistry.set("ApplicationBackgroundConfigurer", {
@@ -36706,6 +36704,7 @@ function peg$parse(input, options) {
   template: "<div class=\"FixedArea View\" :style=\"generateStyles()\">\n"
   + "    <div v-for=\"button, buttonIndex in $locals.buttons\" v-bind:key=\"'button_' + buttonIndex\"\n"
   + "        class=\"button flexible\"\n"
+  + "        :class=\"button.class || ''\"\n"
   + "        v-on:click=\"button.click\">\n"
   + "        <Icon v-if=\"button.icon\" :of=\"button.icon\" size=\"22px\" v-bind:key=\"'button_' + buttonIndex + '_icon_' + button.icon\" />\n"
   + "        <span v-else-if=\"button.text\">{{ button.text }}</span>\n"
@@ -36840,8 +36839,17 @@ function peg$parse(input, options) {
     Std.all.Tracer?.globalInstance.log("Std.views.FixedPanels.mounted", arguments || []);;
     this.application.setPanels(this);
     this.application.panels.top.center.addButton({
+      click: () => Std.objects.GlobalApplication.toggleDarkMode(),
+      icon: "lightbulb",
+      class: "dark_mode_toggle_button",
+    });
+    this.application.panels.top.center.addButton({
       click: () => Std.classes.Launcher.launch("Lanzadera de aplicativos"),
-      icon: "home"
+      icon: "ellipsis-vertical"
+    });
+    this.application.panels.top.center.addButton({
+      click: () => Std.objects.GlobalBackground.refreshBackgroundImage(),
+      icon: "balloon"
     });
     this.application.panels.bottom.center.addButton({
       click: () => Std.classes.Dialogs.focusPrevious(),
@@ -36849,7 +36857,7 @@ function peg$parse(input, options) {
     });
     this.application.panels.bottom.center.addButton({
       click: () => Std.classes.Launcher.launch("Visualizador de hilos"),
-      icon: "globe"
+      icon: "spool"
     });
     this.application.panels.bottom.center.addButton({
       click: () => Std.classes.Dialogs.focusNext(),

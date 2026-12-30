@@ -176,7 +176,7 @@ Std.classes.ViewsRegistry.set("CalendarEditor", {
         template: `<div class="pad_2">
           <h4>Funciones</h4>
           <ol>
-            <li><code>At(Hora|Tiempo restante, ...any)</code></li>
+            <li><code>At(Hora, ...any)</code></li>
             <li><code>Day(Fecha, string?)</code></li>
           </ol>
           <h4>Tipos</h4>

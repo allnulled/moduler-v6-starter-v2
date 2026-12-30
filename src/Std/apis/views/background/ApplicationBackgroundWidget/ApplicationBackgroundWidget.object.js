@@ -7,18 +7,7 @@ Std.classes.ViewsRegistry.set("ApplicationBackgroundWidget", {
   },
   mounted() {
     $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.views.ApplicationBackgroundWidget.mounted"});
-    (async () => {
-      const backgroundUrl = await Std.objects.Idbfs.import.try("sys/background.js");
-      if(typeof backgroundUrl !== "string") {
-        Me_siento_culpable: {
-          break Me_siento_culpable;
-          this.setBackgroundImage(`https://picsum.photos/id/${Std.classes.Randomizer.getRandomIntegerBetween(1,1080)}/800/1200`);
-        }
-      } else {
-        this.setBackgroundImage(backgroundUrl);
-      }
-    })();
-
+    this.refreshBackgroundImage();
   },
   data: function() {
     return {};
@@ -31,6 +20,15 @@ Std.classes.ViewsRegistry.set("ApplicationBackgroundWidget", {
         const url = $moduler.normalizationOf(urlBrute);
         this.$el.children[0].style.backgroundImage = `url(${url})`;
       }
-    }
+    },
+    async refreshBackgroundImage () {
+      const backgroundModule = await Std.objects.Idbfs.import.try("apps/escritorio/fondo.js");
+      if(typeof backgroundModule !== "string") {
+        return Std.objects.GlobalToastPort.log("🔴 No se cambió el fondo porque «apps/escritorio/fondo.js» no retornó una URL");
+      }
+      const backgroundUrl = typeof backgroundModule === "function" ? await backgroundModule : backgroundModule;
+      this.setBackgroundImage(backgroundUrl);
+      Std.objects.GlobalToastPort.log("🌠 Fondo de escritorio cambiado")
+    },
   },
 })

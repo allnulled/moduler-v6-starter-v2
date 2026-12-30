@@ -14,8 +14,17 @@ Std.classes.ViewsRegistry.set("FixedPanels", {
     $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.views.FixedPanels.mounted"});
     this.application.setPanels(this);
     this.application.panels.top.center.addButton({
+      click: () => Std.objects.GlobalApplication.toggleDarkMode(),
+      icon: "lightbulb",
+      class: "dark_mode_toggle_button",
+    });
+    this.application.panels.top.center.addButton({
       click: () => Std.classes.Launcher.launch("Lanzadera de aplicativos"),
-      icon: "home"
+      icon: "ellipsis-vertical"
+    });
+    this.application.panels.top.center.addButton({
+      click: () => Std.objects.GlobalBackground.refreshBackgroundImage(),
+      icon: "balloon"
     });
     this.application.panels.bottom.center.addButton({
       click: () => Std.classes.Dialogs.focusPrevious(),
@@ -23,7 +32,7 @@ Std.classes.ViewsRegistry.set("FixedPanels", {
     });
     this.application.panels.bottom.center.addButton({
       click: () => Std.classes.Launcher.launch("Visualizador de hilos"),
-      icon: "globe"
+      icon: "spool"
     });
     this.application.panels.bottom.center.addButton({
       click: () => Std.classes.Dialogs.focusNext(),

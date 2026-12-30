@@ -1,1 +1,1 @@
-menciones de calendario formateadas a json
+botones de fondo y oscuridad

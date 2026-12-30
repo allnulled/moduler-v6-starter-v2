@@ -54,3 +54,6 @@
 .FixedPanels > .panel_on_right {
     /*background-color: red;*/
 }
+.application.is_dark_mode .FixedPanels .dark_mode_toggle_button {
+    border: 1px solid transparent;
+}

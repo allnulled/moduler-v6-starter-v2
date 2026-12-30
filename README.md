@@ -36,5 +36,9 @@ Lo mismo que el starter original, pero CompilerV6 y DevBinaryV6 pasan a ~V7.
 Normalmente son ficheros que aceptan tanto `return` como `module.exports`, con un valor o con una función que lo genera:
 
 - `apps/calendario/script.js`: para el registro de eventos del calendario
-- `apps/configuraciones/fondo.js`: para la url del fondo de pantalla
-- `apps/configuraciones/inicio.js`: para un script al entrar en la página
+- `apps/escritorio/fondo.js`: para la url del fondo de pantalla
+   - Con este snippet tienes una imagen de fondo aleatoria, por ejemplo:
+   ```js
+   return `https://picsum.photos/id/${Std.classes.Randomizer.getRandomIntegerBetween(1,1080)}/800/1200`;
+   ```
+- `apps/escritorio/inicio.js`: para un script al entrar en la página

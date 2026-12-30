@@ -99,6 +99,7 @@
 }
 
 .CalendarViewer .calendar_grid .calendar_day.not_empty {
+    border-radius: 4pt;
     cursor: pointer;
 }
 
@@ -107,12 +108,17 @@
 }
 
 .CalendarViewer .calendar_grid .calendar_day.not_empty.today {
-    background-color: rgba(198, 188, 232, 0.4);
+    background-color: rgba(251, 251, 251, 0.4);
+    font-weight: bold;
 }
 
 .CalendarViewer .calendar_grid .calendar_day.not_empty.selected {
-    background: #ffffff69;
-    border: 1px solid rgb(229 225 225);
+    background: hwb(0 100% 0% / 0.693);
+    border: 1px solid blue;
+}
+
+.CalendarViewer .calendar_grid .calendar_day.not_empty.today.selected {
+    color: blue;
 }
 
 .CalendarViewer .calendar_grid .day_number {
