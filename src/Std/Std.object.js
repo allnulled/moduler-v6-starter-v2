@@ -272,6 +272,18 @@
     }
   }
 
+  Wave_27_Speech_and_text: {
+    Std.all.talkLongText = Std.functions.talkLongText = $compiler.inject.source("./apis/speech/function.talkLongText.js");
+    Std.all.talkRaw = Std.functions.talkRaw = $compiler.inject.source("./apis/speech/function.talkRaw.js");
+    Std.all.Speecher = Std.classes.Speecher = $compiler.inject.source("./apis/speech/Speecher/Speecher.class.js");
+  }
+
+  Wave_28_Markdown: {
+    Std.all.Markdowner = Std.classes.Markdowner = $compiler.inject.source("./apis/parser/Markdowner/Markdowner.class.js");
+    Std.all.talkRaw = Std.classes.talkRaw = $compiler.inject.source("./apis/speech/function.talkRaw.js");
+    Std.all.Speecher = Std.classes.Speecher = $compiler.inject.source("./apis/speech/Speecher/Speecher.class.js");
+  }
+
   Wave_95_Application_starter: {
     Std.all.Launcher = Std.classes.Launcher = $compiler.inject.source("./apis/application/Launcher/Launcher.class.js");
     Std.all.FixedArea = Std.views.FixedArea = $compiler.inject.source("./apis/application/FixedArea/FixedArea.object.js");

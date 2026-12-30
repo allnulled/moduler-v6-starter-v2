@@ -32070,6 +32070,20 @@ $moduler.toolkit.makeInterface([
     });
   },
 },
+            {
+  condition: function (fsview, { syncEventContext }) {
+    return fsview.$locals.locationInfo.isFile && fsview.$locals.location.match(/\.(md|txt)/g);
+  },
+  icon: "speech",
+  click: async ({ fsview, event, area }) => {
+    await Std.classes.ModuleLoader.load("Marked");
+    let content = fsview.$refs.editor_textarea.value;
+    if(fsview.$locals.location.endsWith(".md")) {
+      return Std.classes.Speecher.talkMarkdown(content);
+    }
+    return Std.classes.Speecher.talk(content);
+  },
+},
           ],
           tail: [],
         },
@@ -34853,7 +34867,11 @@ $moduler.toolkit.makeInterface([
     CompilerV7: () => $moduler.import("@/dist/www/external/CompilerV7/compiler-v7.dist.js"),
     DevBinaryV7: () => $moduler.import("@/dist/www/external/DevBinaryV7/dev-binary-v7.dist.js"),
     Refrescador: () => $moduler.import("@/dist/www/external/Refrescador/refrescador.dist.js"),
-    Marked: () => typeof marked !== "undefined" ? marked : import($moduler.normalizationOf("@/dist/www/external/Marked/marked.js")),
+    Marked: async () => {
+      if(typeof marked !== "undefined") return marked;
+      await import($moduler.normalizationOf("@/dist/www/external/Marked/marked.js"));
+      return Std.externals.marked = marked;
+    },
     SyntaxHighlight: async () => Std.externals.SyntaxHighlight = await import($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/index.js")),
     FastTaskParser: async () => await $moduler.import("@/dist/www/external/FastTaskParser/FastTaskParser.pegjs.dist.js"),
     StdCalendarAPI: async () => await $moduler.import("@/dist/www/modules/Std/apis/calendar/CalendarAPI/CalendarAPI.distr.js"),
@@ -36554,6 +36572,149 @@ function peg$parse(input, options) {
     } catch(error) {
       console.error(error);
     }
+  }
+
+  Wave_27_Speech_and_text: {
+    Std.all.talkLongText = Std.functions.talkLongText = function talkLongText(text, language = "es-ES") {
+  const synthesis = speechSynthesis;
+  const controller = new AbortController();
+  const sentences = text.split(/\n+/) || [];
+  let index = 0;
+  let currentSpeech;
+  let resolve;
+  let reject;
+  const promise = new Promise((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  const next = function () {
+    if (controller.signal.aborted) return;
+    if (index >= sentences.length) return resolve();
+    const currentSentence = sentences[index++];
+    currentSpeech = new SpeechSynthesisUtterance(currentSentence.trim());
+    currentSpeech.lang = language;
+    currentSpeech.onend = next;
+    currentSpeech.onerror = event => reject(event.error);
+    synthesis.speak(currentSpeech);
+  }
+  next();
+  return {
+    promise,
+    abort() {
+      controller.abort();
+      synthesis.cancel();
+      reject(new DOMException("Speech aborted", "AbortError"));
+    },
+    controller,
+    synthesis
+  };
+};
+    Std.all.talkRaw = Std.functions.talkRaw = function talkRaw(text, language = "es-ES") {
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = language;
+  speech.rate = 1;
+  speech.pitch = 1;
+  speech.volume = 1;
+  speechSynthesis.speak(speech);
+  return {
+    speech,
+    synthesis: speechSynthesis
+  };
+};
+    Std.all.Speecher = Std.classes.Speecher = class Speecher {
+  static talk(text) {
+    return Std.functions.talkLongText(text);
+  }
+  static talkMarkdown(mdCode) {
+    const text = Std.classes.Markdowner.extractPlainText(mdCode);
+    return this.talk(text);
+  }
+};
+  }
+
+  Wave_28_Markdown: {
+    Std.all.Markdowner = Std.classes.Markdowner = class Markdowner {
+  static extractPlainText_before(mdCodeOrAst) {
+    $moduler.assert(Std.externals.marked, "Required to wait for «Std.classes.ModuleLoader.load('marked')» before on «Markdowner.extractPlainText»");
+    console.log(mdCodeOrAst);
+    const tokens = typeof mdCodeOrAst === "string" ? Std.externals.marked.lexer(mdCodeOrAst) : mdCodeOrAst;
+    let output = "";
+    for (const token of tokens) {
+      if (token.type === "text" || token.type === "code") {
+        output += token.text + " ";
+      } else if (token.type === "codespan") {
+        output += token.text + " ";
+      } else if (token.type === "image") {
+        output += token.text + " ";
+      } else if (token.tokens) {
+        output += this.extractPlainText(token.tokens);
+      }
+    }
+    return output;
+  }
+  static extractPlainText_before2(mdCodeOrAst) {
+    $moduler.assert(Std.externals.marked, "Required to wait for «Std.classes.ModuleLoader.load('marked')» before on «Markdowner.extractPlainText»");
+    const tokens = typeof mdCodeOrAst === "string" ? Std.externals.marked.lexer(mdCodeOrAst) : mdCodeOrAst;
+    const paragraph = tokens.find(token => token.type === "paragraph");
+    if (!paragraph) return "";
+    return paragraph.tokens.map(token => token.text || "").join("");
+  }
+  static extractPlainText(mdCodeOrAst) {
+    $moduler.assert(Std.externals.marked, "Required to wait for «Std.classes.ModuleLoader.load('marked')» before on «Markdowner.extractPlainText»");
+    const tokens = typeof mdCodeOrAst === "string" ? Std.externals.marked.lexer(mdCodeOrAst) : mdCodeOrAst;
+    let output = "";
+    for (const token of tokens) {
+      if (token.type === "text" || token.type === "code" || token.type === "codespan") {
+        output += token.text + " ";
+      } else if (token.type === "image") {
+        output += token.text + " ";
+      } else if (token.tokens) {
+        output += this.extractPlainText(token.tokens);
+      } else if (token.items) {
+        output += this.extractPlainText(token.items);
+      }
+    }
+    return output;
+  }
+  static extractPlainText(mdCodeOrAst) {
+    $moduler.assert(Std.externals.marked, "Required to wait for «Std.classes.ModuleLoader.load('marked')» before on «Markdowner.extractPlainText»");
+    const tokens = typeof mdCodeOrAst === "string" ? Std.externals.marked.lexer(mdCodeOrAst) : mdCodeOrAst;
+    let output = "";
+    for (const token of tokens) {
+      if (token.tokens) {
+        output += this.extractPlainText(token.tokens);
+      } else if (token.items) {
+        output += this.extractPlainText(token.items);
+      } else if (token.type === "text" || token.type === "code" || token.type === "codespan") {
+        output += token.text + " ";
+      } else if (token.type === "image") {
+        output += token.text + " ";
+      }
+    }
+    return output;
+  }
+};
+    Std.all.talkRaw = Std.classes.talkRaw = function talkRaw(text, language = "es-ES") {
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = language;
+  speech.rate = 1;
+  speech.pitch = 1;
+  speech.volume = 1;
+  speechSynthesis.speak(speech);
+  return {
+    speech,
+    synthesis: speechSynthesis
+  };
+};
+    Std.all.Speecher = Std.classes.Speecher = class Speecher {
+  static talk(text) {
+    return Std.functions.talkLongText(text);
+  }
+  static talkMarkdown(mdCode) {
+    const text = Std.classes.Markdowner.extractPlainText(mdCode);
+    return this.talk(text);
+  }
+};
   }
 
   Wave_95_Application_starter: {

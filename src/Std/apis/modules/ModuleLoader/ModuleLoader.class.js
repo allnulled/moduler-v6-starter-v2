@@ -4,7 +4,11 @@ class ModuleLoader {
     CompilerV7: () => $moduler.import("@/dist/www/external/CompilerV7/compiler-v7.dist.js"),
     DevBinaryV7: () => $moduler.import("@/dist/www/external/DevBinaryV7/dev-binary-v7.dist.js"),
     Refrescador: () => $moduler.import("@/dist/www/external/Refrescador/refrescador.dist.js"),
-    Marked: () => typeof marked !== "undefined" ? marked : import($moduler.normalizationOf("@/dist/www/external/Marked/marked.js")),
+    Marked: async () => {
+      if(typeof marked !== "undefined") return marked;
+      await import($moduler.normalizationOf("@/dist/www/external/Marked/marked.js"));
+      return Std.externals.marked = marked;
+    },
     SyntaxHighlight: async () => Std.externals.SyntaxHighlight = await import($moduler.normalizationOf("@/dist/www/external/SpeedHighlight/index.js")),
     FastTaskParser: async () => await $moduler.import("@/dist/www/external/FastTaskParser/FastTaskParser.pegjs.dist.js"),
     StdCalendarAPI: async () => await $moduler.import("@/dist/www/modules/Std/apis/calendar/CalendarAPI/CalendarAPI.distr.js"),

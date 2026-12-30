@@ -79,6 +79,7 @@ Std.classes.ViewsRegistry.set("FilesystemView", {
             $compiler.inject.source("./DefaultButtons/VisualizeHtml.js"),
             $compiler.inject.source("./DefaultButtons/VisualizeJs.js"),
             $compiler.inject.source("./DefaultButtons/VisualizeCss.js"),
+            $compiler.inject.source("./DefaultButtons/Talk.js"),
           ],
           tail: [],
         },
