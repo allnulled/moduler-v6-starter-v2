@@ -1,1 +1,1 @@
-mejorados colores de calendario y fondo de visualizador de código
+de-bugged el pìxel del resize de dialogs

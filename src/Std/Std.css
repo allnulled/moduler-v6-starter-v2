@@ -15,6 +15,7 @@
 /*$compiler.inject.source("@/src/www/modules/Std/apis/calendar/CalendarAPI/views/CalendarEditor/CalendarEditor.styles.css")*/
 /*$compiler.inject.source("@/src/www/modules/Std/apis/calendar/CalendarAPI/views/CalendarExplorer1/CalendarExplorer1.style.css")*/
 /*$compiler.inject.source("@/src/www/modules/Std/apis/calendar/CalendarAPI/views/CalendarViewer/CalendarViewer.styles.css")*/
+/*$compiler.inject.source("@/src/www/modules/Std/apis/calendar/CalendarAPI/views/DayViewer/DayViewer.styles.css")*/
 
 /*$compiler.inject.source("@/src/Std/apis/views/background/ApplicationBackgroundConfigurer/ApplicationBackgroundConfigurer.styles.css")*/
 /*$compiler.inject.source("@/src/Std/apis/views/background/ApplicationBackgroundWidget/ApplicationBackgroundWidget.styles.css")*/

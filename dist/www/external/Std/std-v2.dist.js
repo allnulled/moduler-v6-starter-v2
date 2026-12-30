@@ -33034,6 +33034,7 @@ $moduler.toolkit.makeInterface([
   created() {
     Std.all.Tracer?.globalInstance.log("Std.views.DialogView.created", arguments || []);;
     this.$locals = {
+      BORDER_OFFSET_OR_BAD_CALCULUS: 1,
       self: this,
       isMaximized: undefined,
       isMinimized: undefined,
@@ -33126,8 +33127,8 @@ $moduler.toolkit.makeInterface([
         pointerId: event.pointerId,
         startX: event.clientX,
         startY: event.clientY,
-        left: rect.left,
-        top: rect.top,
+        left: rect.left-this.$locals.BORDER_OFFSET_OR_BAD_CALCULUS,
+        top: rect.top-this.$locals.BORDER_OFFSET_OR_BAD_CALCULUS,
         width: rect.width,
         height: rect.height,
       };
@@ -33160,10 +33161,12 @@ $moduler.toolkit.makeInterface([
         height = Math.max(this.$options.static.limits.minHeight, resize.height - deltaY);
         top = resize.top + resize.height - height;
       }
-      element.style.width = `${Math.round(width)}px`;
-      element.style.height = `${Math.round(height)}px`;
-      element.style.left = `${Math.round(left)}px`;
-      element.style.top = `${Math.round(top)}px`;
+      Antes_con_pixel_desubicado: {
+        element.style.width = `${Math.round(width)}px`;
+        element.style.height = `${Math.round(height)}px`;
+        element.style.left = `${Math.round(left)-this.$locals.BORDER_OFFSET_OR_BAD_CALCULUS}px`;
+        element.style.top = `${Math.round(top)-this.$locals.BORDER_OFFSET_OR_BAD_CALCULUS}px`;
+      }
     },
     moveResize_previo(event, position) {
       if (!this.$locals.isResizing) return -1;
@@ -35004,7 +35007,7 @@ $moduler.toolkit.makeInterface([
     });
     const dialogParams = {
       title: `Visualizado de código ${lang}`,
-      template: `<div><pre class="shj-lang-${lang}">${ highlightedCode }</pre></div>`,
+      template: `<div class=""><pre class="shj-lang-${lang}">${ highlightedCode }</pre></div>`,
       cssClasses: "visualizer_dialog",
       data: { highlightedCode },
       size: "big",

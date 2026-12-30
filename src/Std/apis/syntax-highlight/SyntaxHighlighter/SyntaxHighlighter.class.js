@@ -47,7 +47,7 @@ class SyntaxHighlighter {
     });
     const dialogParams = {
       title: `Visualizado de código ${lang}`,
-      template: `<div><pre class="shj-lang-${lang}">${ highlightedCode }</pre></div>`,
+      template: `<div class=""><pre class="shj-lang-${lang}">${ highlightedCode }</pre></div>`,
       cssClasses: "visualizer_dialog",
       data: { highlightedCode },
       size: "big",
