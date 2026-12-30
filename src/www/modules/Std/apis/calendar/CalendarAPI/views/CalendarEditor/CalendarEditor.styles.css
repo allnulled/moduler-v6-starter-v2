@@ -3,7 +3,8 @@
     font-family: Arial;
     font-size: 12px;
     border: var(--border_light_concept_1);
-    border-radius: 2pt;
+    border: 1px solid transparent;
+    border-radius: 0pt;
     padding: 8px;
 }
 .CalendarEditor textarea.calendar_editor.with_errors {

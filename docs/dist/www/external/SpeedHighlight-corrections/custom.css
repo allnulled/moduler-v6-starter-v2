@@ -1,15 +1,18 @@
 [class*="shj-lang-"] {
-    background-color: rgba(255, 255, 255, 0.8);
     border: none;
     border-radius: 0;
     max-width: min(100%,100vw);
     margin: 0;
     padding: 3px;
     font: 11px monospace;
+    background-color: transparent;
 }
-.application.is_dark_mode [class*="shj-lang-"] {
-    background-color: rgba(0, 0, 0, 0.8);
+[class*="shj-lang-"] > div {
     background-color: rgba(255, 255, 255, 0.8);
+}
+.application.is_dark_mode [class*="shj-lang-"] > div {
+    background-color: rgba(0, 0, 0, 0.8);
+    background-color: rgba(255, 255, 255, 0.4);
 }
 
 .visualizer_dialog [class*="shj-lang-"] {

@@ -1,1 +1,1 @@
-de-bugged el pìxel del resize de dialogs
+colores y bordes de textareas
