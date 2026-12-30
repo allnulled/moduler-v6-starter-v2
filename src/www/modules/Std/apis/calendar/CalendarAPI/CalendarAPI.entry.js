@@ -10,6 +10,8 @@ module.exports = $moduler.export("#CalendarAPI", async function () {
               CalendarExplorer: Std.all.CalendarExplorer1,
               CalendarEditor: Std.all.CalendarEditor = Std.classes.CalendarEditor = $compiler.inject.source("./views/CalendarEditor/CalendarEditor.object.js"),
               CalendarViewer: Std.all.CalendarViewer = Std.classes.CalendarViewer = $compiler.inject.source("./views/CalendarViewer/CalendarViewer.object.js"),
+              CalendarViewer: Std.all.CalendarViewer = Std.classes.CalendarViewer = $compiler.inject.source("./views/CalendarViewer/CalendarViewer.object.js"),
+              DayViewer: Std.all.DayViewer = Std.classes.DayViewer = $compiler.inject.source("./views/DayViewer/DayViewer.object.js"),
             },
             tools: {
               CalendarMemory: Std.all.CalendarMemory = Std.classes.CalendarMemory = $compiler.inject.source("./tools/CalendarMemory/CalendarMemory.class.js"),

@@ -297,8 +297,8 @@ At(21,cenar)</pre>
   + "    </div>\n"
   + "    <div class=\"day_details\">\n"
   + "        <div class=\"day_details_panel position_relative\">\n"
-  + "            <div class=\"position_absolute inset_0 selected_day_output\" ref=\"output\">\n"
-  + "                \n"
+  + "            <div class=\"position_absolute inset_0 selected_day_output\">\n"
+  + "                <DynamicView ref=\"dayViewer\" :view=\"$locals.dayViewer.view\" :args=\"$locals.dayViewer.args\" />\n"
   + "            </div>\n"
   + "        </div>\n"
   + "    </div>\n"
@@ -343,6 +343,10 @@ At(21,cenar)</pre>
       weeks: null,
       volatile: {
         viewingMonth: null,
+      },
+      dayViewer: {
+        view: Std.views.DayViewer,
+        args: {},
       }
     };
   },
@@ -391,7 +395,13 @@ At(21,cenar)</pre>
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncView", arguments || []);;
       this.updateData();
       this.syncCalendar();
+      this.syncDayViewer();
       this.$forceUpdate(true);
+    },
+    syncDayViewer() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncDayViewer", arguments || []);;
+      const { view, args } = this.$locals.dayViewer;
+      this.$refs.dayViewer.setView(view, args);
     },
     syncCalendar() {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncCalendar", arguments || []);;
@@ -459,8 +469,8 @@ At(21,cenar)</pre>
       const currentDay = currentDate.format("YYYY/MM/dd");
       const allOutput = Std.classes.CalendarController.from(await this.explorer.$locals.cached.script.source).reader.data;
       const dayLog = allOutput.days[currentDay];
-      const output = this.formatDayToView(dayLog, currentDate);
-      this.showDetails(`# DAY ${currentDay}\n\n${output}`);
+      this.$locals.dayViewer.args = { dayLog, currentDate, explorer: this.explorer };
+      this.syncDayViewer();
     },
     hasWeekDays(week) {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.hasWeekDays", arguments || []);;
@@ -477,12 +487,6 @@ At(21,cenar)</pre>
     getHumanMonthRef(date) {
       return this.$locals.humanMonths[date.getMonth()];
     },
-    showDetails(output) {
-      this.$refs.output.textContent = output;
-    },
-    formatDayToView(...args) {
-      return this.$options.static.formatters.FROM_DAY_TO_JSON(...args);
-    }
   },
   static: {
     formatters: {
@@ -551,6 +555,359 @@ At(21,cenar)</pre>
 
     }
   }
+})
+
+
+,
+              CalendarViewer: Std.all.CalendarViewer = Std.classes.CalendarViewer = Std.classes.ViewsRegistry.set("CalendarViewer", {
+  name: "CalendarViewer",
+  template: "<div class=\"CalendarViewer View\">\n"
+  + "    <div class=\"day_master\">\n"
+  + "        <div class=\"calendar_grid\">\n"
+  + "            <div class=\"calendar_header\">\n"
+  + "                <div class=\"calendar_header_cell\" v-for=\"day in $locals.weekDays\" :key=\"day\">\n"
+  + "                    {{ day }}\n"
+  + "                </div>\n"
+  + "            </div>\n"
+  + "            <div class=\"calendar_body\" ref=\"calendarBody\">\n"
+  + "                <div class=\"calendar_week\"\n"
+  + "                    v-if=\"hasWeekDays(week)\"\n"
+  + "                    v-for=\"(week, weekIndex) in $locals.weeks\" :key=\"weekIndex\"\n"
+  + "                    v-bind:key=\"'date_' + explorer.$locals.cached.moment.day + '_week_' + weekIndex\">\n"
+  + "                    <div class=\"calendar_day\"\n"
+  + "                        v-for=\"(day, dayIndex) in week\" :key=\"dayIndex\"\n"
+  + "                        :class=\"{\n"
+  + "                            empty: !day,\n"
+  + "                            not_empty: !!day,\n"
+  + "                            today: day && day.isToday,\n"
+  + "                            selected: day && day.isSelected\n"
+  + "                        }\"\n"
+  + "                        v-on:pointerdown=\"day && selectDay(day)\"\n"
+  + "                        v-on:dblclick=\"() => goToDay(day)\"\n"
+  + "                        :data-calendar-day=\"day ? day.number+'' : -1\">\n"
+  + "                        <template v-if=\"day\">\n"
+  + "                            <div class=\"day_number\">{{ day.number }}</div>\n"
+  + "                            <div class=\"day_content\">\n"
+  + "                                <!-- Contenido del día -->\n"
+  + "                            </div>\n"
+  + "                        </template>\n"
+  + "                    </div>\n"
+  + "                </div>\n"
+  + "            </div>\n"
+  + "        </div>\n"
+  + "        <div class=\"calendar_side calendar_buttons\" ref=\"calendarSide\">\n"
+  + "            <div class=\"button calendar_button\" v-on:click=\"selectToday\">\n"
+  + "                <Icon size=\"16px\" of=\"sun\" />\n"
+  + "            </div>\n"
+  + "            <div class=\"button calendar_button\" v-on:click=\"viewNextMonth\">\n"
+  + "                <Icon size=\"16px\" of=\"arrow-right\" />\n"
+  + "            </div>\n"
+  + "            <div class=\"button calendar_button\" v-on:click=\"viewPreviousMonth\">\n"
+  + "                <Icon size=\"16px\" of=\"arrow-left\" />\n"
+  + "            </div>\n"
+  + "            <div class=\"button calendar_button\" v-on:click=\"editDay\">\n"
+  + "                <Icon size=\"16px\" of=\"pencil\" />\n"
+  + "            </div>\n"
+  + "        </div>\n"
+  + "    </div>\n"
+  + "    <div class=\"day_details\">\n"
+  + "        <div class=\"day_details_panel position_relative\">\n"
+  + "            <div class=\"position_absolute inset_0 selected_day_output\">\n"
+  + "                <DynamicView ref=\"dayViewer\" :view=\"$locals.dayViewer.view\" :args=\"$locals.dayViewer.args\" />\n"
+  + "            </div>\n"
+  + "        </div>\n"
+  + "    </div>\n"
+  + "</div>\n",
+  props: {
+    explorer: {
+      type: Std.externals.Vue2,
+      required: true,
+    },
+  },
+  created() {
+    this.$locals = {
+      humanMonthsAbbreviated: {
+        0: "Ene",
+        1: "Feb",
+        2: "Mar",
+        3: "Abr",
+        4: "May",
+        5: "Jun",
+        6: "Jul",
+        7: "Ago",
+        8: "Set",
+        9: "Oct",
+        10: "Nov",
+        11: "Dic",
+      },
+      humanMonths: {
+        0: "Enero",
+        1: "Febrero",
+        2: "Marzo",
+        3: "Abril",
+        4: "Mayo",
+        5: "Junio",
+        6: "Julio",
+        7: "Agosto",
+        8: "Setiembre",
+        9: "Octubre",
+        10: "Noviembre",
+        11: "Diciembre",
+      },
+      weekDays: ["L", "M", "X", "J", "V", "S", "D"],
+      weeks: null,
+      volatile: {
+        viewingMonth: null,
+      },
+      dayViewer: {
+        view: Std.views.DayViewer,
+        args: {},
+      }
+    };
+  },
+  mounted() {
+    this.syncView(true);
+    window.lcv = this;
+  },
+  computed: {
+    dayCells() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.computed.dayCells", arguments || []);;
+      if (!this.$refs.calendarBody) return -2;
+      return [...this.$refs.calendarBody.querySelectorAll(".calendar_day")].filter(i => i.textContent.length);
+    },
+  },
+  methods: {
+    selectDay(day) {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.selectDay", arguments || []);;
+      return this.explorer.goto(`view/${StdDate.from(day.date).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`)
+    },
+    selectDate(date) {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.selectToday", arguments || []);;
+      return this.explorer.goto(`view/${StdDate.from(date).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`)
+    },
+    selectToday() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.selectToday", arguments || []);;
+      return this.explorer.goto("view/today");
+    },
+    editDay() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.editDay", arguments || []);;
+      return this.explorer.goto(`edit/${this.explorer.$locals.selected.moment.format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`)
+    },
+    viewNextMonth() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.viewNextMonth", arguments || []);;
+      return this.explorer.goto(`view/${this.explorer.$locals.selected.moment.newClone.set({ day: 1}).increase({ month: 1 }).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`);
+    },
+    viewPreviousMonth() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.viewPreviousMonth", arguments || []);;
+      return this.explorer.goto(`view/${this.explorer.$locals.selected.moment.newClone.set({ day: 0 }).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`);
+    },
+    updateData() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.updateData", arguments || []);;
+      this.updateMonth();
+      this.updateVolatileData();
+    },
+    syncView() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncView", arguments || []);;
+      this.updateData();
+      this.syncCalendar();
+      this.syncDayViewer();
+      this.$forceUpdate(true);
+    },
+    syncDayViewer() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncDayViewer", arguments || []);;
+      const { view, args } = this.$locals.dayViewer;
+      this.$refs.dayViewer.setView(view, args);
+    },
+    syncCalendar() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncCalendar", arguments || []);;
+      this.syncMonth();
+      this.syncDayDetails();
+    },
+    syncMonth() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncMonth", arguments || []);;
+      this.syncDays();
+    },
+    updateVolatileData() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.updateVolatileData", arguments || []);;
+      this.$locals.volatile = {
+        viewingMonth: null,
+      };
+    },
+    updateMonth() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.updateMonth", arguments || []);;
+      const currentDate = this.$locals.volatile.viewingMonth || this.explorer.$locals.selected.moment;
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      const offset = (firstDay.getDay() + 6) % 7;
+      const days = [];
+      for (let index = 0; index < offset; index++) {
+        days.push(null);
+      }
+      for (let day = 1; day <= lastDay.getDate(); day++) {
+        const date = new Date(year, month, day);
+        days.push({
+          number: day,
+          date: date,
+          isToday: date.toDateString() === new Date().toDateString(),
+          isSelected: date.toDateString() === this.explorer.$locals.selected.moment.toDateString(),
+        });
+      }
+      while (days.length < 42) {
+        days.push(null);
+      }
+      const weeks = [];
+      for (let index = 0; index < 42; index += 7) {
+        weeks.push(days.slice(index, index + 7));
+      }
+      this.$locals.weeks = weeks;
+    },
+    syncDays() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncDays", arguments || []);;
+      const allCells = this.dayCells;
+      if (!Array.isArray(allCells)) return -2;
+      const currentDay = this.explorer.$locals.selected.moment.format("dd").replace(/^0+/g, "");
+      for (let index = 0; index < allCells.length; index++) {
+        const cell = allCells[index];
+        cell.classList.remove("selected");
+        const cellDay = cell.getAttribute("data-calendar-day");
+        if (cellDay === currentDay) {
+          cell.classList.add("selected");
+        }
+      }
+    },
+    async syncDayDetails() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncDayDetails", arguments || []);;
+      // @TODO: leer con el reader en teoría.
+      const currentDate = this.explorer.$locals.selected.moment;
+      const currentDay = currentDate.format("YYYY/MM/dd");
+      const allOutput = Std.classes.CalendarController.from(await this.explorer.$locals.cached.script.source).reader.data;
+      const dayLog = allOutput.days[currentDay];
+      this.$locals.dayViewer.args = { dayLog, currentDate, explorer: this.explorer };
+      this.syncDayViewer();
+    },
+    hasWeekDays(week) {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.hasWeekDays", arguments || []);;
+      for (let index = 0; index < week.length; index++) {
+        const day = week[index];
+        if (day !== null) return true;
+      }
+      return false;
+    },
+    goToDay(day) {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.goToDay", arguments || []);;
+      return this.explorer.goto(`edit/${this.explorer.$locals.selected.moment.newClone.set({ day: day.date.getDate() }).format(Std.views.CalendarExplorer1.static.symbols.STANDARD_DATE_FORMAT)}`);
+    },
+    getHumanMonthRef(date) {
+      return this.$locals.humanMonths[date.getMonth()];
+    },
+  },
+  static: {
+    formatters: {
+      FROM_DAY_TO_JSON(day) {
+        console.log(day);
+        return JSON.stringify(day, null, 2);
+      },
+      FROM_DAY_TO_MD(day, currentDate) {
+        if(typeof day !== "object") return "no registered events for " + currentDate.format("dd-MM-YYYY");
+        let out = "";
+        const hours = Object.keys(day);
+        if(hours.length === 0) return "no registered events for " + currentDate.format("dd-MM-YYYY");
+        Iterating_hours:
+        for(let index=0; index<hours.length; index++) {
+          const hourId = hours[index];
+          const hourEvents = day[hourId];
+          out += `- AT ${hourId}:`;
+          let preRow = index => `   - ${index+1}. `;
+          if(hourEvents.length === 1) preRow = () => " ";
+          else out += "\n";
+          Iterating_events:
+          for(let index=0; index<hourEvents.length; index++) {
+            const event = hourEvents[index];
+            const simplification = this.simplifyEvent_marrone001(event.args);
+            const textualization = typeof simplification === "string" ? simplification : JSON.stringify(simplification).split("\n").map(line => `   ${line}`).join("\n").trim();
+            out += `${preRow(index)}${textualization}\n`;
+          }
+        }
+        return out;
+      },
+      simplifyEvent_marrone001(args) {
+        if(Array.isArray(args) && Array.isArray(args[0]) && (typeof args[0][0] === "object")) {
+          const allArgs = [];
+          Iterating_args:
+          for(let indexArgs=0; indexArgs<args.length; indexArgs++) {
+            const row = args[indexArgs];
+            if(!Array.isArray(row)) {
+              allArgs.push(row);
+              continue Iterating_args;
+            }
+            const input = row[0];
+            if(typeof input !== "object") {
+              allArgs.push(input);
+              continue Iterating_args;
+            }
+            const formatted = {...input};
+            delete formatted.loc;
+            delete formatted.type;
+            delete formatted.day;
+            delete formatted.hour;
+            const lastId = input.id + (formatted.path.length ? "." + formatted.path.join(".") : "");
+            delete formatted.path;
+            const lastArgs = this.simplifyEvent_marrone001(formatted.args);
+            if(lastArgs === null) allArgs.push(lastId);
+            else allArgs.push({ [lastId]: lastArgs } );
+          }
+          return allArgs;
+        }
+        if(typeof args === "string") return args;
+        if(typeof args === "undefined") return null;
+        return args;
+        return JSON.stringify(args);
+      },
+    },
+    utils: {
+
+    }
+  }
+})
+
+
+,
+              DayViewer: Std.all.DayViewer = Std.classes.DayViewer = Std.classes.ViewsRegistry.set("DayViewer", {
+  name: "DayViewer",
+  template: "<div class=\"DayViewer View\">\n"
+  + "    <pre>{{ dayLog }}</pre>\n"
+  + "</div>\n",
+  props: {
+    explorer: {
+      type: Std.externals.Vue2,
+      required: true,
+    },
+    dayLog: {
+      type: Object,
+      required: true,
+    },
+    currentDate: {
+      type: Date,
+      required: true,
+    },
+  },
+  created() {
+    this.$locals = {};
+  },
+  mounted() {
+    Std.all.Tracer?.globalInstance.log("Std.views.DayViewer.mounted", arguments || []);;
+    this.syncView();
+    window.dv = this;
+  },
+  computed: {},
+  methods: {
+    syncView() {
+      Std.all.Tracer?.globalInstance.log("Std.views.DayViewer.methods.syncView", arguments || []);;
+    }
+  },
+  static: {}
 })
 
 

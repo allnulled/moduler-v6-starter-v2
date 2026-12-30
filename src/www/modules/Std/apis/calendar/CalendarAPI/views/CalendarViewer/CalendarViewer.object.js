@@ -41,6 +41,10 @@ Std.classes.ViewsRegistry.set("CalendarViewer", {
       weeks: null,
       volatile: {
         viewingMonth: null,
+      },
+      dayViewer: {
+        view: Std.views.DayViewer,
+        args: {},
       }
     };
   },
@@ -89,7 +93,13 @@ Std.classes.ViewsRegistry.set("CalendarViewer", {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.syncView" });
       this.updateData();
       this.syncCalendar();
+      this.syncDayViewer();
       this.$forceUpdate(true);
+    },
+    syncDayViewer() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.syncDayViewer" });
+      const { view, args } = this.$locals.dayViewer;
+      this.$refs.dayViewer.setView(view, args);
     },
     syncCalendar() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.syncCalendar" });
@@ -157,8 +167,8 @@ Std.classes.ViewsRegistry.set("CalendarViewer", {
       const currentDay = currentDate.format("YYYY/MM/dd");
       const allOutput = Std.classes.CalendarController.from(await this.explorer.$locals.cached.script.source).reader.data;
       const dayLog = allOutput.days[currentDay];
-      const output = this.formatDayToView(dayLog, currentDate);
-      this.showDetails(`# DAY ${currentDay}\n\n${output}`);
+      this.$locals.dayViewer.args = { dayLog, currentDate, explorer: this.explorer };
+      this.syncDayViewer();
     },
     hasWeekDays(week) {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.hasWeekDays" });
@@ -175,12 +185,6 @@ Std.classes.ViewsRegistry.set("CalendarViewer", {
     getHumanMonthRef(date) {
       return this.$locals.humanMonths[date.getMonth()];
     },
-    showDetails(output) {
-      this.$refs.output.textContent = output;
-    },
-    formatDayToView(...args) {
-      return this.$options.static.formatters.FROM_DAY_TO_JSON(...args);
-    }
   },
   static: {
     formatters: {
