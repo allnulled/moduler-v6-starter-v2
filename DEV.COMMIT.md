@@ -1,1 +1,1 @@
-guardar partida. no, me da igual, guardar partida, aqui, ahora. gracias, microsoft.
+mejorados colores de calendario y fondo de visualizador de código

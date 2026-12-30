@@ -789,7 +789,6 @@ textarea.editor_textarea.saving {
     cursor: pointer;
     background-color: inherit;
     user-select: none;
-    min-height: 28px;
 }
 .FilesystemView .files_table > .file_row > .file_column.file_index {
     font-size: 10px;
@@ -803,7 +802,7 @@ textarea.editor_textarea.saving {
 .FilesystemView .files_table > .file_row > .file_column.file_icon > .file_column_content > .select_file_button {
     width: 100%;
     background-color: #91919161;
-    border-radius: 3pt;
+    border-radius: 0pt;
     border: none;
     background-color: rgba(255, 255, 255, 0.466);
     min-width: 24px;
@@ -824,6 +823,7 @@ textarea.editor_textarea.saving {
     text-align: right;
     padding-left: 4px;
     padding-right: 4px;
+    color: rgb(109, 109, 109);
 }
 .FilesystemView .files_table > .file_row > .file_column.file_button_to_delete {
     color: black;
@@ -891,11 +891,11 @@ textarea.editor_textarea.saving {
 /* DIALOG SPECIFICATIONS */
 
 .DialogView.visualizer_dialog .dialog_body {
-    background-color: rgba(255, 255, 255, 0.8);
+    background-color: transparent;
 }
 
 .application.is_dark_mode .DialogView.visualizer_dialog .dialog_body {
-    background-color: rgba(0, 0, 0, 0.8);
+    
 }
 .FilesystemButtonsArea {
     display: flex;
@@ -1151,7 +1151,7 @@ textarea.editor_textarea.saving {
 }
 
 .CalendarViewer .calendar_grid .calendar_day.not_empty {
-    border-radius: 4pt;
+    border-radius: 0pt;
     cursor: pointer;
 }
 
@@ -1162,15 +1162,19 @@ textarea.editor_textarea.saving {
 .CalendarViewer .calendar_grid .calendar_day.not_empty.today {
     background-color: rgba(251, 251, 251, 0.4);
     font-weight: bold;
+    border-radius: 0pt;
 }
 
 .CalendarViewer .calendar_grid .calendar_day.not_empty.selected {
     background: hwb(0 100% 0% / 0.693);
-    border: 1px solid blue;
 }
 
 .CalendarViewer .calendar_grid .calendar_day.not_empty.today.selected {
+    border-radius: 0pt;
     color: blue;
+    border-color: blue;
+    background-color: blue;
+    color: white;
 }
 
 .CalendarViewer .calendar_grid .day_number {
@@ -1201,6 +1205,11 @@ textarea.editor_textarea.saving {
     grid-template-columns: repeat(2, 1fr);
     grid-template-rows: repeat(2, 1fr);
     */
+}
+
+.application.is_dark_mode .CalendarViewer .day_details .day_details_panel {
+    border: var(--border_light_concept_1);
+    background-color: rgba(0,0,0,0.6);
 }
 
 .CalendarViewer .day_details .selected_day_output {

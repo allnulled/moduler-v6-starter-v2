@@ -36894,6 +36894,7 @@ function peg$parse(input, options) {
     Std.classes.ApplicationStarter.events.onStarted.evaluateEventSync({ application: this });
     this.synchronizeBackground();
     console.log("[*] Main application was started successfully.");
+    Std.objects.Idbfs.import.try("apps/escritorio/inicio.js");
   },
   data: function() {
     return {};

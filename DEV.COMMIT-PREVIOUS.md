@@ -1,1 +1,1 @@
-botones de fondo y oscuridad
+guardar partida. no, me da igual, guardar partida, aqui, ahora. gracias, microsoft.

@@ -136,7 +136,6 @@ textarea.editor_textarea.saving {
     cursor: pointer;
     background-color: inherit;
     user-select: none;
-    min-height: 28px;
 }
 .FilesystemView .files_table > .file_row > .file_column.file_index {
     font-size: 10px;
@@ -150,7 +149,7 @@ textarea.editor_textarea.saving {
 .FilesystemView .files_table > .file_row > .file_column.file_icon > .file_column_content > .select_file_button {
     width: 100%;
     background-color: #91919161;
-    border-radius: 3pt;
+    border-radius: 0pt;
     border: none;
     background-color: rgba(255, 255, 255, 0.466);
     min-width: 24px;
@@ -171,6 +170,7 @@ textarea.editor_textarea.saving {
     text-align: right;
     padding-left: 4px;
     padding-right: 4px;
+    color: rgb(109, 109, 109);
 }
 .FilesystemView .files_table > .file_row > .file_column.file_button_to_delete {
     color: black;
@@ -238,9 +238,9 @@ textarea.editor_textarea.saving {
 /* DIALOG SPECIFICATIONS */
 
 .DialogView.visualizer_dialog .dialog_body {
-    background-color: rgba(255, 255, 255, 0.8);
+    background-color: transparent;
 }
 
 .application.is_dark_mode .DialogView.visualizer_dialog .dialog_body {
-    background-color: rgba(0, 0, 0, 0.8);
+    
 }

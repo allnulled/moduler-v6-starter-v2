@@ -99,7 +99,7 @@
 }
 
 .CalendarViewer .calendar_grid .calendar_day.not_empty {
-    border-radius: 4pt;
+    border-radius: 0pt;
     cursor: pointer;
 }
 
@@ -110,15 +110,19 @@
 .CalendarViewer .calendar_grid .calendar_day.not_empty.today {
     background-color: rgba(251, 251, 251, 0.4);
     font-weight: bold;
+    border-radius: 0pt;
 }
 
 .CalendarViewer .calendar_grid .calendar_day.not_empty.selected {
     background: hwb(0 100% 0% / 0.693);
-    border: 1px solid blue;
 }
 
 .CalendarViewer .calendar_grid .calendar_day.not_empty.today.selected {
+    border-radius: 0pt;
     color: blue;
+    border-color: blue;
+    background-color: blue;
+    color: white;
 }
 
 .CalendarViewer .calendar_grid .day_number {
@@ -149,6 +153,11 @@
     grid-template-columns: repeat(2, 1fr);
     grid-template-rows: repeat(2, 1fr);
     */
+}
+
+.application.is_dark_mode .CalendarViewer .day_details .day_details_panel {
+    border: var(--border_light_concept_1);
+    background-color: rgba(0,0,0,0.6);
 }
 
 .CalendarViewer .day_details .selected_day_output {
