@@ -1,1 +1,1 @@
-1 pixel, en fsview
+menciones de calendario formateadas a json

@@ -135,6 +135,11 @@ class StdDate extends Date {
           },
           format(formatString) {
             return Std.classes.DateFormatter.formatDate(this, { format: formatString });
+          },
+          toNatural(lang = "es-ES") {
+            return this.toLocaleDateString(lang, {
+              dateStyle: "full"
+            });
           }
         }
       }

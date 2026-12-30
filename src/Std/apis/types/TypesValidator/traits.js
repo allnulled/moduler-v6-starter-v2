@@ -257,7 +257,7 @@
         return this.addValidationError({
           name: "FactoryTypeValidationNotAccomplished",
           memory: memory,
-          header: "Factory type validation was not accomplished",
+          header: "Function type validation was not accomplished",
           footer: "on method «TypesValidator._validateFactoryType»",
         });
       }

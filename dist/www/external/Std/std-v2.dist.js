@@ -15484,6 +15484,11 @@ $moduler.toolkit.makeInterface([
           },
           format(formatString) {
             return Std.classes.DateFormatter.formatDate(this, { format: formatString });
+          },
+          toNatural(lang = "es-ES") {
+            return this.toLocaleDateString(lang, {
+              dateStyle: "full"
+            });
           }
         }
       }
@@ -29879,6 +29884,22 @@ $moduler.toolkit.makeInterface([
     }
     Add_basic_primitives: {
       Object.assign(this.all, {
+        "any": $moduler.patchFile("@/dist/www/types/any/any.dist.js", {
+  abstraction: {
+    onValidate(memory) {
+      return true;
+    },
+    views: {
+  default: Std.classes.ViewsRegistry.initialize("TypeAnyDefaultView", {
+    name: "TypeAnyDefaultView",
+    mixins: [Std.views.TypesFormPrototype],
+    template: "<div>\n"
+  + "    Aqui el control para any.\n"
+  + "</div>\n",
+  })
+}
+  }
+}),
         "undefined": $moduler.patchFile("@/dist/www/types/undefined/undefined.dist.js", {
   abstraction: {
     onValidate(memory) {
@@ -30028,7 +30049,7 @@ $moduler.toolkit.makeInterface([
     name: "TypeArrayDefaultView",
     mixins: [Std.views.TypesFormPrototype],
     template: "<div>\n"
-  + "    Aqui el control para arrays.\n"
+  + "    Aqui el control para array.\n"
   + "</div>\n",
   })
 }
@@ -30318,7 +30339,7 @@ $moduler.toolkit.makeInterface([
         return this.addValidationError({
           name: "FactoryTypeValidationNotAccomplished",
           memory: memory,
-          header: "Factory type validation was not accomplished",
+          header: "Function type validation was not accomplished",
           footer: "on method «TypesValidator._validateFactoryType»",
         });
       }
@@ -34532,8 +34553,21 @@ $moduler.toolkit.makeInterface([
               }
               return () => this.goto(targetPath);
             })(ownPath);
+            const buttonText = (() => {
+              if(index === 1) {
+                if(pathParts.length > 1) {
+                  if(["view","edit"].includes(pathParts[0])) {
+                    const targetDate = StdDate.safelyFrom(pathParts[1]);
+                    if(!(targetDate instanceof Error)) {
+                      return Std.functions.capitalizeString(targetDate.toNatural());
+                    }
+                  }
+                }
+              }
+              return partText;
+            })();
             const breadcrumbItem = {
-              text: partText,
+              text: buttonText,
               click: ownClick,
               ...ownProps,
               ownPath,

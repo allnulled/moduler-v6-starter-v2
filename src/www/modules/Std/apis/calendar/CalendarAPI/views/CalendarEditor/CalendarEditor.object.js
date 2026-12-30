@@ -168,6 +168,42 @@ Std.classes.ViewsRegistry.set("CalendarEditor", {
         out[page.day || page.title] = page;
         return out;
       }, {});
+    },
+    showInfo() {
+      return Std.classes.Dialogs.findByElement(this.$el).openSubdialog({
+        uniqueActionId: "Chuleta de los scripts de calendario",
+        title: "Chuleta de los scripts de calendario",
+        template: `<div class="pad_2">
+          <h4>Funciones</h4>
+          <ol>
+            <li><code>At(Hora|Tiempo restante, ...any)</code></li>
+            <li><code>Day(Fecha, string?)</code></li>
+          </ol>
+          <h4>Tipos</h4>
+          <ol>
+            <li>Fecha: dd/MM/YYYY, YYYY/MM/dd, today</li>
+            <li>Hora: 08:00am, 08:00pm, 08:00, 20:00</li>
+            <li>Fecha y hora: dd/MM/YYYY 00:00am</li>
+            <li>Porcentaje: 99.99%, 0%</li>
+            <li>Fracción: 1/1</li>
+            <li>Puntos: 100p</li>
+            <li>Duración: 1y 1mon 1d 1h 1min 1s 1ms</li>
+            <li>Tiempo restante: +1y 1mon 1d 1h 1min 1s 1ms, -1y 1mon 1d 1h 1min 1s 1ms</li>
+            <li>Concepto: las variables no ocupadas, que tienen todas las propiedades recursivas con función final posible siempre</li>
+          </ol>
+          <h4>Ejemplos</h4>
+          <ol>
+            <pre>At(7,desayunar)
+At(8,tren({ a: trabajo }))
+At(9,trabajo,"8h")
+At(18,tren({ a: casa }))
+At(19,gimnasio)
+At(20,ducharse)
+At(21,cenar)</pre>
+          </ol>
+        </div>`,
+        size: "medium",
+      });
     }
   },
   static: {},

@@ -48,6 +48,17 @@ class CalendarReader {
       ScriptMemory: Std.classes.ScriptMemory,
     };
   }
+  static functions = {
+    proxyToJSON: function(it = this._scope) {
+      return it;
+      return JSON.stringify(it, function(prop, value) {
+        if(Array.isArray(value) && (value.length === 1) && (value[0].type === "access")) {
+          return value[0];
+        }
+        return value;
+      }, 2);
+    }
+  };
   parseIntelligently(source) {
     try {
       return Std.parsers.CommonFormatParserL1.parse(source);
@@ -58,13 +69,19 @@ class CalendarReader {
     if (typeof input === "string") {
       return this.parseIntelligently(input);
     } else if (typeof input === "number") {
-      return this.reduceTasks(input + "");
+      return input;
     } else if (typeof input === "function") {
       if (input.info) return this.reduceTasks(input.info);
     } else if (typeof input === "object") {
       if (Array.isArray(input)) {
+        if(input.length === 1) {
+          if(input[0].type === "access") {
+            return input[0];
+          }
+        }
         return input.map(it => this.reduceTasks(it));
       } else if (input.type === "call" && Array.isArray(input.args)) {
+        return input;
         return {
           ...input,
           args: this.reduceTasks(input.args),
@@ -99,9 +116,8 @@ class CalendarReader {
     };
     info.push({
       type: "access",
-      id,
-      path,
-      loc,
+      id:[id,...path],
+      //loc,
     });
     this.mentions.push(info);
     const proxy = new Proxy(extender, {
@@ -109,26 +125,23 @@ class CalendarReader {
         if (typeof property === "symbol") return undefined;
         if (property === "info") return info;
         if (property === "then") return undefined;
+        if(property === "toJSON") return (...args) => this.constructor.functions.proxyToJSON(info.length === 1 ? info[0] : info, ...args);
         return this.createMentionProxy(
           id,
           [...path, property],
-          Std.classes.SourceReflector.getCallerLocation()
+          //Std.classes.SourceReflector.getCallerLocation()
         );
       },
       apply: (target, scope, args) => {
         const callMention = {
           type: "call",
-          id,
-          path,
-          loc: Std.classes.SourceReflector.getCallerLocation(),
+          id: [id,...path],
+          //loc: Std.classes.SourceReflector.getCallerLocation(),
           args,
         };
-        if(info.at(-1).type === "access") {
-          Object.assign(info[info.length-1], callMention);
-        } else {
-          info.push(callMention);
-        }
-        return proxy;
+        $moduler.assert(info.at(-1).type === "access", "This is senseless and irrational (64821)");
+        info[info.length-1] = callMention;
+        return info.length === 1 ? info[0] : info;
       },
     });
     return proxy;
@@ -149,11 +162,13 @@ class CalendarReader {
       // las locals son para inyectar variables y no fallbackear a menciones del proxy
       this.locals = Object.assign({}, ...[
         this._api || (this._api = CalendarReader.createApiForController(this.controller)),
+        this._scope || (this._scope = {}),
       ]);
     }
     Set_proxy: {
       // el proxy es para hookear el acceso a variables de ámbito o globales, con el with({}) {} y crear menciones
-      this.proxy = new Proxy({}, {
+      
+      this.proxy = new Proxy(this._scope, {
         has() {
           return true;
         },

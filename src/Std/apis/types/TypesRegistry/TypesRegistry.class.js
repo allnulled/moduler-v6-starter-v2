@@ -56,6 +56,7 @@ class TypesRegistry {
     }
     Add_basic_primitives: {
       Object.assign(this.all, {
+        "any": $moduler.patchFile("@/dist/www/types/any/any.dist.js", $compiler.inject.source("@/src/www/types/any/any.type.js")),
         "undefined": $moduler.patchFile("@/dist/www/types/undefined/undefined.dist.js", $compiler.inject.source("@/src/www/types/undefined/undefined.type.js")),
         "null": $moduler.patchFile("@/dist/www/types/null/null.dist.js", $compiler.inject.source("@/src/www/types/null/null.type.js")),
         "string": $moduler.patchFile("@/dist/www/types/string/string.dist.js", $compiler.inject.source("@/src/www/types/string/string.type.js")),

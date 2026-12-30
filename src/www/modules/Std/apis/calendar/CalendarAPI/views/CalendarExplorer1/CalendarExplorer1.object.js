@@ -173,8 +173,21 @@ Std.classes.ViewsRegistry.set("CalendarExplorer1", {
               }
               return () => this.goto(targetPath);
             })(ownPath);
+            const buttonText = (() => {
+              if(index === 1) {
+                if(pathParts.length > 1) {
+                  if(["view","edit"].includes(pathParts[0])) {
+                    const targetDate = StdDate.safelyFrom(pathParts[1]);
+                    if(!(targetDate instanceof Error)) {
+                      return Std.functions.capitalizeString(targetDate.toNatural());
+                    }
+                  }
+                }
+              }
+              return partText;
+            })();
             const breadcrumbItem = {
-              text: partText,
+              text: buttonText,
               click: ownClick,
               ...ownProps,
               ownPath,

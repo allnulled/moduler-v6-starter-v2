@@ -179,12 +179,13 @@ Std.classes.ViewsRegistry.set("CalendarViewer", {
       this.$refs.output.textContent = output;
     },
     formatDayToView(...args) {
-      return this.$options.static.formatters.FROM_DAY_TO_MD(...args);
+      return this.$options.static.formatters.FROM_DAY_TO_JSON(...args);
     }
   },
   static: {
     formatters: {
       FROM_DAY_TO_JSON(day) {
+        console.log(day);
         return JSON.stringify(day, null, 2);
       },
       FROM_DAY_TO_MD(day, currentDate) {

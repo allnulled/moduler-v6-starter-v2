@@ -673,6 +673,7 @@ textarea.normal {
 }
 .FilesystemView .area_center {
     flex: 100;
+    padding-right: 1px;
 }
 .FilesystemView .area_left {
     flex: 1;
