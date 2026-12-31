@@ -1,1 +1,1 @@
-text to speech se visualiza
+calendar viewer con un dayviewer casi usable

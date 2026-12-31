@@ -298,7 +298,7 @@ At(21,cenar)</pre>
   + "    <div class=\"day_details\">\n"
   + "        <div class=\"day_details_panel position_relative\">\n"
   + "            <div class=\"position_absolute inset_0 selected_day_output\">\n"
-  + "                <DynamicView ref=\"dayViewer\" :view=\"$locals.dayViewer.view\" :args=\"$locals.dayViewer.args\" />\n"
+  + "                <DynamicView ref=\"dayViewer\" :view=\"$locals.dayViewer.view\" :args=\"$locals.dayViewer.args\" v-bind:key=\"$locals.uid\" />\n"
   + "            </div>\n"
   + "        </div>\n"
   + "    </div>\n"
@@ -311,6 +311,7 @@ At(21,cenar)</pre>
   },
   created() {
     this.$locals = {
+      uid: Std.classes.Randomizer.getRandomLetters(10),
       humanMonthsAbbreviated: {
         0: "Ene",
         1: "Feb",
@@ -346,11 +347,16 @@ At(21,cenar)</pre>
       },
       dayViewer: {
         view: Std.views.DayViewer,
-        args: {},
-      }
+        args: {
+          explorer: this.explorer,
+        },
+      },
+      hasBeenMounted: false,
     };
+    this.updateData();
   },
   mounted() {
+    this.$locals.hasBeenMounted = true;
     this.syncView(true);
     window.lcv = this;
   },
@@ -388,12 +394,28 @@ At(21,cenar)</pre>
     },
     updateData() {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.updateData", arguments || []);;
-      this.updateMonth();
+      this.updateUid();
+      this.updateWeeks();
       this.updateVolatileData();
+      this.updateDayViewerArgs();
     },
-    syncView() {
+    updateUid() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.updateUid", arguments || []);;
+      this.$locals.uid = Std.classes.Randomizer.getRandomLetters(10);
+    },
+    async updateDayViewerArgs() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.updateDayViewerArgs", arguments || []);;
+      const currentDate = this.explorer.$locals.selected.moment;
+      const currentDay = currentDate.format("YYYY/MM/dd");
+      const allOutput = Std.classes.CalendarController.from(await this.explorer.$locals.cached.script.source).reader.data;
+      const dayLog = allOutput.days[currentDay];
+      this.$locals.dayViewer.args.dayLog = dayLog;
+    },
+    syncView(updatingData = false) {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncView", arguments || []);;
-      this.updateData();
+      if(updatingData) {
+        this.updateData();
+      }
       this.syncCalendar();
       this.syncDayViewer();
       this.$forceUpdate(true);
@@ -418,8 +440,8 @@ At(21,cenar)</pre>
         viewingMonth: null,
       };
     },
-    updateMonth() {
-      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.updateMonth", arguments || []);;
+    updateWeeks() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.updateWeeks", arguments || []);;
       const currentDate = this.$locals.volatile.viewingMonth || this.explorer.$locals.selected.moment;
       const year = currentDate.getFullYear();
       const month = currentDate.getMonth();
@@ -465,11 +487,6 @@ At(21,cenar)</pre>
     async syncDayDetails() {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncDayDetails", arguments || []);;
       // @TODO: leer con el reader en teoría.
-      const currentDate = this.explorer.$locals.selected.moment;
-      const currentDay = currentDate.format("YYYY/MM/dd");
-      const allOutput = Std.classes.CalendarController.from(await this.explorer.$locals.cached.script.source).reader.data;
-      const dayLog = allOutput.days[currentDay];
-      this.$locals.dayViewer.args = { dayLog, currentDate, explorer: this.explorer };
       this.syncDayViewer();
     },
     hasWeekDays(week) {
@@ -613,7 +630,7 @@ At(21,cenar)</pre>
   + "    <div class=\"day_details\">\n"
   + "        <div class=\"day_details_panel position_relative\">\n"
   + "            <div class=\"position_absolute inset_0 selected_day_output\">\n"
-  + "                <DynamicView ref=\"dayViewer\" :view=\"$locals.dayViewer.view\" :args=\"$locals.dayViewer.args\" />\n"
+  + "                <DynamicView ref=\"dayViewer\" :view=\"$locals.dayViewer.view\" :args=\"$locals.dayViewer.args\" v-bind:key=\"$locals.uid\" />\n"
   + "            </div>\n"
   + "        </div>\n"
   + "    </div>\n"
@@ -626,6 +643,7 @@ At(21,cenar)</pre>
   },
   created() {
     this.$locals = {
+      uid: Std.classes.Randomizer.getRandomLetters(10),
       humanMonthsAbbreviated: {
         0: "Ene",
         1: "Feb",
@@ -661,11 +679,16 @@ At(21,cenar)</pre>
       },
       dayViewer: {
         view: Std.views.DayViewer,
-        args: {},
-      }
+        args: {
+          explorer: this.explorer,
+        },
+      },
+      hasBeenMounted: false,
     };
+    this.updateData();
   },
   mounted() {
+    this.$locals.hasBeenMounted = true;
     this.syncView(true);
     window.lcv = this;
   },
@@ -703,12 +726,28 @@ At(21,cenar)</pre>
     },
     updateData() {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.updateData", arguments || []);;
-      this.updateMonth();
+      this.updateUid();
+      this.updateWeeks();
       this.updateVolatileData();
+      this.updateDayViewerArgs();
     },
-    syncView() {
+    updateUid() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.updateUid", arguments || []);;
+      this.$locals.uid = Std.classes.Randomizer.getRandomLetters(10);
+    },
+    async updateDayViewerArgs() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.updateDayViewerArgs", arguments || []);;
+      const currentDate = this.explorer.$locals.selected.moment;
+      const currentDay = currentDate.format("YYYY/MM/dd");
+      const allOutput = Std.classes.CalendarController.from(await this.explorer.$locals.cached.script.source).reader.data;
+      const dayLog = allOutput.days[currentDay];
+      this.$locals.dayViewer.args.dayLog = dayLog;
+    },
+    syncView(updatingData = false) {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncView", arguments || []);;
-      this.updateData();
+      if(updatingData) {
+        this.updateData();
+      }
       this.syncCalendar();
       this.syncDayViewer();
       this.$forceUpdate(true);
@@ -733,8 +772,8 @@ At(21,cenar)</pre>
         viewingMonth: null,
       };
     },
-    updateMonth() {
-      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.updateMonth", arguments || []);;
+    updateWeeks() {
+      Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.updateWeeks", arguments || []);;
       const currentDate = this.$locals.volatile.viewingMonth || this.explorer.$locals.selected.moment;
       const year = currentDate.getFullYear();
       const month = currentDate.getMonth();
@@ -780,11 +819,6 @@ At(21,cenar)</pre>
     async syncDayDetails() {
       Std.all.Tracer?.globalInstance.log("Std.views.CalendarViewer.methods.syncDayDetails", arguments || []);;
       // @TODO: leer con el reader en teoría.
-      const currentDate = this.explorer.$locals.selected.moment;
-      const currentDay = currentDate.format("YYYY/MM/dd");
-      const allOutput = Std.classes.CalendarController.from(await this.explorer.$locals.cached.script.source).reader.data;
-      const dayLog = allOutput.days[currentDay];
-      this.$locals.dayViewer.args = { dayLog, currentDate, explorer: this.explorer };
       this.syncDayViewer();
     },
     hasWeekDays(week) {
@@ -877,7 +911,21 @@ At(21,cenar)</pre>
               DayViewer: Std.all.DayViewer = Std.classes.DayViewer = Std.classes.ViewsRegistry.set("DayViewer", {
   name: "DayViewer",
   template: "<div class=\"DayViewer View\">\n"
-  + "    <pre>{{ dayLog }}</pre>\n"
+  + "    <pre class=\"display_none\">{{ dayLog }}</pre>\n"
+  + "    <div class=\"display_nonee\"\n"
+  + "        v-if=\"typeof dayLog === 'object'\"\n"
+  + "        v-for=\"hourData, hourId in dayLog\"\n"
+  + "        v-bind:key=\"'hour_' + hourId\">\n"
+  + "        <span class=\"\">{{ hourId }}: </span>\n"
+  + "        <span class=\"\"\n"
+  + "            v-for=\"eventData, eventIndex in hourData\"\n"
+  + "            v-bind:key=\"'hour_' + hourId + '_event_' + eventIndex\">\n"
+  + "             <span v-for=\"arg, argIndex in eventData.args\"\n"
+  + "                v-bind:key=\"'hour_' + hourId + '_event_' + eventIndex + '_arg_' + argIndex\">\n"
+  + "                <DayViewerArgument :arg=\"arg\" :day-context=\"{ hourData, hourId, eventData, eventIndex, dayLog, dayViewer: this }\" />\n"
+  + "            </span>\n"
+  + "        </span>\n"
+  + "    </div>\n"
   + "</div>\n",
   props: {
     explorer: {
@@ -886,15 +934,13 @@ At(21,cenar)</pre>
     },
     dayLog: {
       type: Object,
-      required: true,
-    },
-    currentDate: {
-      type: Date,
-      required: true,
+      default: null,
     },
   },
   created() {
-    this.$locals = {};
+    this.$locals = {
+      self: this
+    };
   },
   mounted() {
     Std.all.Tracer?.globalInstance.log("Std.views.DayViewer.mounted", arguments || []);;
@@ -905,6 +951,54 @@ At(21,cenar)</pre>
   methods: {
     syncView() {
       Std.all.Tracer?.globalInstance.log("Std.views.DayViewer.methods.syncView", arguments || []);;
+    }
+  },
+  static: {}
+})
+
+
+,
+              DayViewerArgument: Std.all.DayViewerArgument = Std.classes.DayViewerArgument = Std.classes.ViewsRegistry.set("DayViewerArgument", {
+  name: "DayViewerArgument",
+  template: "<span class=\"DayViewerArgument View\">\n"
+  + "    {{ JSON.stringify(arg, null, 0) }}\n"
+  + "    <!--template v-if=\"typeof arg === 'object'\">\n"
+  + "        <template v-if=\"arg.type === 'access'\">\n"
+  + "            <span>{{ arg.id.join(\" \") }}</span>\n"
+  + "        </template>\n"
+  + "        <template v-else-if=\"arg.type === 'call'\">\n"
+  + "            <span>{{ arg.id.join(\" \") }}:</span>\n"
+  + "            <DayViewerArgument :arg=\"arg.args\" :day-context=\"dayContext\" />\n"
+  + "        </template>\n"
+  + "    </template>\n"
+  + "    <template else-if=\"Array.isArray(arg)\">\n"
+  + "        <template v-for=\"subarg, indexSubarg in arg\">\n"
+  + "            <DayViewerArgument :arg=\"subarg\" :day-context=\"dayContext\" v-bind:key=\"'subarg_' + indexSubarg\" />\n"
+  + "        </template>\n"
+  + "    </template>\n"
+  + "    <template else>{{ arg }}</template-->\n"
+  + "</span>\n",
+  props: {
+    arg: {
+      required: true,
+    },
+    dayContext: {
+      type: Object,
+      default: () => null
+    },
+  },
+  created() {
+    Std.all.Tracer?.globalInstance.log("Std.views.DayViewerArgument.created", arguments || []);;
+    this.$locals = {};
+  },
+  mounted() {
+    Std.all.Tracer?.globalInstance.log("Std.views.DayViewerArgument.mounted", arguments || []);;
+    this.syncView();
+  },
+  computed: {},
+  methods: {
+    syncView() {
+      Std.all.Tracer?.globalInstance.log("Std.views.DayViewerArgument.methods.syncView", arguments || []);;
     }
   },
   static: {}

@@ -8,15 +8,13 @@ Std.classes.ViewsRegistry.set("DayViewer", {
     },
     dayLog: {
       type: Object,
-      required: true,
-    },
-    currentDate: {
-      type: Date,
-      required: true,
+      default: null,
     },
   },
   created() {
-    this.$locals = {};
+    this.$locals = {
+      self: this
+    };
   },
   mounted() {
     $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.views.DayViewer.mounted"});

@@ -1,0 +1,18 @@
+<span class="DayViewerArgument View">
+    {{ JSON.stringify(arg, null, 0) }}
+    <!--template v-if="typeof arg === 'object'">
+        <template v-if="arg.type === 'access'">
+            <span>{{ arg.id.join(" ") }}</span>
+        </template>
+        <template v-else-if="arg.type === 'call'">
+            <span>{{ arg.id.join(" ") }}:</span>
+            <DayViewerArgument :arg="arg.args" :day-context="dayContext" />
+        </template>
+    </template>
+    <template else-if="Array.isArray(arg)">
+        <template v-for="subarg, indexSubarg in arg">
+            <DayViewerArgument :arg="subarg" :day-context="dayContext" v-bind:key="'subarg_' + indexSubarg" />
+        </template>
+    </template>
+    <template else>{{ arg }}</template-->
+</span>

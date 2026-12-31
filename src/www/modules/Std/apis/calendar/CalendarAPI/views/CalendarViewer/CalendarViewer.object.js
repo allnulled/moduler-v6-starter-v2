@@ -9,6 +9,7 @@ Std.classes.ViewsRegistry.set("CalendarViewer", {
   },
   created() {
     this.$locals = {
+      uid: Std.classes.Randomizer.getRandomLetters(10),
       humanMonthsAbbreviated: {
         0: "Ene",
         1: "Feb",
@@ -44,11 +45,16 @@ Std.classes.ViewsRegistry.set("CalendarViewer", {
       },
       dayViewer: {
         view: Std.views.DayViewer,
-        args: {},
-      }
+        args: {
+          explorer: this.explorer,
+        },
+      },
+      hasBeenMounted: false,
     };
+    this.updateData();
   },
   mounted() {
+    this.$locals.hasBeenMounted = true;
     this.syncView(true);
     window.lcv = this;
   },
@@ -86,12 +92,28 @@ Std.classes.ViewsRegistry.set("CalendarViewer", {
     },
     updateData() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.updateData" });
-      this.updateMonth();
+      this.updateUid();
+      this.updateWeeks();
       this.updateVolatileData();
+      this.updateDayViewerArgs();
     },
-    syncView() {
+    updateUid() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.updateUid" });
+      this.$locals.uid = Std.classes.Randomizer.getRandomLetters(10);
+    },
+    async updateDayViewerArgs() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.updateDayViewerArgs" });
+      const currentDate = this.explorer.$locals.selected.moment;
+      const currentDay = currentDate.format("YYYY/MM/dd");
+      const allOutput = Std.classes.CalendarController.from(await this.explorer.$locals.cached.script.source).reader.data;
+      const dayLog = allOutput.days[currentDay];
+      this.$locals.dayViewer.args.dayLog = dayLog;
+    },
+    syncView(updatingData = false) {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.syncView" });
-      this.updateData();
+      if(updatingData) {
+        this.updateData();
+      }
       this.syncCalendar();
       this.syncDayViewer();
       this.$forceUpdate(true);
@@ -116,8 +138,8 @@ Std.classes.ViewsRegistry.set("CalendarViewer", {
         viewingMonth: null,
       };
     },
-    updateMonth() {
-      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.updateMonth" });
+    updateWeeks() {
+      $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.updateWeeks" });
       const currentDate = this.$locals.volatile.viewingMonth || this.explorer.$locals.selected.moment;
       const year = currentDate.getFullYear();
       const month = currentDate.getMonth();
@@ -163,11 +185,6 @@ Std.classes.ViewsRegistry.set("CalendarViewer", {
     async syncDayDetails() {
       $compiler.inject.template("@/src/Std/snippets/methodLog.js", { name: "Std.views.CalendarViewer.methods.syncDayDetails" });
       // @TODO: leer con el reader en teoría.
-      const currentDate = this.explorer.$locals.selected.moment;
-      const currentDay = currentDate.format("YYYY/MM/dd");
-      const allOutput = Std.classes.CalendarController.from(await this.explorer.$locals.cached.script.source).reader.data;
-      const dayLog = allOutput.days[currentDay];
-      this.$locals.dayViewer.args = { dayLog, currentDate, explorer: this.explorer };
       this.syncDayViewer();
     },
     hasWeekDays(week) {

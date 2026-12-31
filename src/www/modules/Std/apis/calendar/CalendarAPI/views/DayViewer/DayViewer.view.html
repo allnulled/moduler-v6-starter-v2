@@ -1,3 +1,17 @@
 <div class="DayViewer View">
-    <pre>{{ dayLog }}</pre>
+    <pre class="display_none">{{ dayLog }}</pre>
+    <div class="display_nonee"
+        v-if="typeof dayLog === 'object'"
+        v-for="hourData, hourId in dayLog"
+        v-bind:key="'hour_' + hourId">
+        <span class="">{{ hourId }}: </span>
+        <span class=""
+            v-for="eventData, eventIndex in hourData"
+            v-bind:key="'hour_' + hourId + '_event_' + eventIndex">
+             <span v-for="arg, argIndex in eventData.args"
+                v-bind:key="'hour_' + hourId + '_event_' + eventIndex + '_arg_' + argIndex">
+                <DayViewerArgument :arg="arg" :day-context="{ hourData, hourId, eventData, eventIndex, dayLog, dayViewer: this }" />
+            </span>
+        </span>
+    </div>
 </div>

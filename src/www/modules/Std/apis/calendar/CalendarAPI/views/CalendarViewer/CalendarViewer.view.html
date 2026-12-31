@@ -50,7 +50,7 @@
     <div class="day_details">
         <div class="day_details_panel position_relative">
             <div class="position_absolute inset_0 selected_day_output">
-                <DynamicView ref="dayViewer" :view="$locals.dayViewer.view" :args="$locals.dayViewer.args" />
+                <DynamicView ref="dayViewer" :view="$locals.dayViewer.view" :args="$locals.dayViewer.args" v-bind:key="$locals.uid" />
             </div>
         </div>
     </div>
