@@ -1,1 +1,1 @@
-calendar viewer con un dayviewer casi usable
+day viewer casi usable y comprimido

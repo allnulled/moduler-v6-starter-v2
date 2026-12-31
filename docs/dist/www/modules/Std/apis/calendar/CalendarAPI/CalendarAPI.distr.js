@@ -911,7 +911,6 @@ At(21,cenar)</pre>
               DayViewer: Std.all.DayViewer = Std.classes.DayViewer = Std.classes.ViewsRegistry.set("DayViewer", {
   name: "DayViewer",
   template: "<div class=\"DayViewer View\">\n"
-  + "    <pre class=\"display_none\">{{ dayLog }}</pre>\n"
   + "    <div class=\"display_nonee\"\n"
   + "        v-if=\"typeof dayLog === 'object'\"\n"
   + "        v-for=\"hourData, hourId in dayLog\"\n"
@@ -960,7 +959,7 @@ At(21,cenar)</pre>
 ,
               DayViewerArgument: Std.all.DayViewerArgument = Std.classes.DayViewerArgument = Std.classes.ViewsRegistry.set("DayViewerArgument", {
   name: "DayViewerArgument",
-  template: "<span class=\"DayViewerArgument View\">\n"
+  template: "<span class=\"DayViewerArgument View nowrap\">\n"
   + "    {{ JSON.stringify(arg, null, 0) }}\n"
   + "    <!--template v-if=\"typeof arg === 'object'\">\n"
   + "        <template v-if=\"arg.type === 'access'\">\n"
