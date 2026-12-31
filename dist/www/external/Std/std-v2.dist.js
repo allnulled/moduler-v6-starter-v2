@@ -32079,9 +32079,9 @@ $moduler.toolkit.makeInterface([
     await Std.classes.ModuleLoader.load("Marked");
     let content = fsview.$refs.editor_textarea.value;
     if(fsview.$locals.location.endsWith(".md")) {
-      return Std.classes.Speecher.talkMarkdown(content);
+      return Std.classes.Speecher.showMarkdown(content);
     }
-    return Std.classes.Speecher.talk(content);
+    return Std.classes.Speecher.show(content, false, Std.classes.Dialogs.findByElement(fsview.$el));
   },
 },
           ],
@@ -32885,6 +32885,7 @@ $moduler.toolkit.makeInterface([
     $moduler.assert(this.port instanceof Std.externals.Vue2, "Required property «port» to be instance of Vue2 on «Dialogs.open»");
     return this.port.open(...args);
   }
+  static openSubdialog = this.open;
   static answer(...args) {
     Std.all.Tracer?.globalInstance.log("Std.classes.Dialogs.answer", arguments || []);;
     $moduler.assert(this.port instanceof Std.externals.Vue2, "Required property «port» to be instance of Vue2 on «Dialogs.answer»");
@@ -36622,14 +36623,85 @@ function peg$parse(input, options) {
   };
 };
     Std.all.Speecher = Std.classes.Speecher = class Speecher {
-  static talk(text) {
-    return Std.functions.talkLongText(text);
-  }
   static talkMarkdown(mdCode) {
     const text = Std.classes.Markdowner.extractPlainText(mdCode);
     return this.talk(text);
   }
+  static showMarkdown(mdCode) {
+    const text = Std.classes.Markdowner.extractPlainText(mdCode);
+    return this.show(text);
+  }
+  static talk(text) {
+    return Std.functions.talkLongText(text);
+  }
+  static show(text, title, parentDialog = null) {
+    return (parentDialog || Std.classes.Dialogs).openSubdialog({
+      title: title || "Texto a voz",
+      template: `<SpeechViewer :dynamicView="this" :text="text" />`,
+      data: { text },
+    });
+  }
 };
+    Std.all.SpeechView = Std.views.SpeechView = Std.classes.ViewsRegistry.set("SpeechViewer", {
+  name: "SpeechViewer",
+  template: "<div class=\"SpeechViewer View\">\n"
+  + "    <div class=\"pad_2\">Leyendo {{ $locals.currentIndex+1 }}/{{ $locals.parts.length }}:</div>\n"
+  + "    <div class=\"pad_2 current_speech_text\" ref=\"currentText\"></div>\n"
+  + "    <div class=\"pad_2\" style=\"font-size:9px;\">\n"
+  + "        <pre v-for=\"part, partIndex in $locals.parts\"\n"
+  + "            v-bind:key=\"'part_index_' + partIndex\"\n"
+  + "            class=\"speech_fragment\"\n"
+  + "            :class=\"$locals.currentIndex === partIndex ? 'selected' : ''\">{{ part }}</pre>\n"
+  + "    </div>\n"
+  + "</div>\n",
+  props: {
+    text: {
+      type: String,
+      required: true,
+    },
+    language: {
+      type: String,
+      default: () => "es-ES",
+    },
+  },
+  created() {
+    Std.all.Tracer?.globalInstance.log("Std.views.SpeechViewer.created", arguments || []);;
+    this.$locals = {
+      parts: this.text.split(/\.+\n+|\n|\.+/).filter(Boolean),
+      currentIndex: -1,
+      isClosed: false,
+    }
+  },
+  mounted() {
+    Std.all.Tracer?.globalInstance.log("Std.views.SpeechViewer.mounted", arguments || []);;
+    this.startReading();
+  },
+  data: function() {
+    return {};
+  },
+  methods: {
+    async startReading() {
+      const { $locals } = this;
+      const dialog = Std.classes.Dialogs.findByElement(this.$el);
+      while($locals.currentIndex < $locals.parts.length) {
+        const part = $locals.parts[++$locals.currentIndex];
+        if(!part) return this.finalizeReading();
+        if(!this.$refs.currentText) return this.finalizeReading();
+        if(dialog.thread.isClosed) return this.finalizeReading();
+        this.$refs.currentText.textContent = part;
+        this.$forceUpdate(true);
+        const speech = Std.functions.talkLongText(part);
+        this.$locals.currentSpeech = speech;
+        await speech.promise;
+      }
+      this.finalizeReading();
+    },
+    finalizeReading() {
+      const dialog = Std.classes.Dialogs.findByElement(this.$el);
+      dialog?.close();
+    }
+  },
+});
   }
 
   Wave_28_Markdown: {
@@ -36705,15 +36777,6 @@ function peg$parse(input, options) {
     speech,
     synthesis: speechSynthesis
   };
-};
-    Std.all.Speecher = Std.classes.Speecher = class Speecher {
-  static talk(text) {
-    return Std.functions.talkLongText(text);
-  }
-  static talkMarkdown(mdCode) {
-    const text = Std.classes.Markdowner.extractPlainText(mdCode);
-    return this.talk(text);
-  }
 };
   }
 

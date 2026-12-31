@@ -1,0 +1,10 @@
+<div class="SpeechViewer View">
+    <div class="pad_2">Leyendo {{ $locals.currentIndex+1 }}/{{ $locals.parts.length }}:</div>
+    <div class="pad_2 current_speech_text" ref="currentText"></div>
+    <div class="pad_2" style="font-size:9px;">
+        <pre v-for="part, partIndex in $locals.parts"
+            v-bind:key="'part_index_' + partIndex"
+            class="speech_fragment"
+            :class="$locals.currentIndex === partIndex ? 'selected' : ''">{{ part }}</pre>
+    </div>
+</div>

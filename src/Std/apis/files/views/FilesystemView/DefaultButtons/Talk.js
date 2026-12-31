@@ -7,8 +7,8 @@
     await Std.classes.ModuleLoader.load("Marked");
     let content = fsview.$refs.editor_textarea.value;
     if(fsview.$locals.location.endsWith(".md")) {
-      return Std.classes.Speecher.talkMarkdown(content);
+      return Std.classes.Speecher.showMarkdown(content);
     }
-    return Std.classes.Speecher.talk(content);
+    return Std.classes.Speecher.show(content, false, Std.classes.Dialogs.findByElement(fsview.$el));
   },
 }

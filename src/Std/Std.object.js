@@ -276,12 +276,12 @@
     Std.all.talkLongText = Std.functions.talkLongText = $compiler.inject.source("./apis/speech/function.talkLongText.js");
     Std.all.talkRaw = Std.functions.talkRaw = $compiler.inject.source("./apis/speech/function.talkRaw.js");
     Std.all.Speecher = Std.classes.Speecher = $compiler.inject.source("./apis/speech/Speecher/Speecher.class.js");
+    Std.all.SpeechView = Std.views.SpeechView = $compiler.inject.source("./apis/speech/views/SpeechViewer/SpeechViewer.object.js");
   }
 
   Wave_28_Markdown: {
     Std.all.Markdowner = Std.classes.Markdowner = $compiler.inject.source("./apis/parser/Markdowner/Markdowner.class.js");
     Std.all.talkRaw = Std.classes.talkRaw = $compiler.inject.source("./apis/speech/function.talkRaw.js");
-    Std.all.Speecher = Std.classes.Speecher = $compiler.inject.source("./apis/speech/Speecher/Speecher.class.js");
   }
 
   Wave_95_Application_starter: {

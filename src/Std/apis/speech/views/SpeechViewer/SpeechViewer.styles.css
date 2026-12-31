@@ -1,0 +1,18 @@
+.SpeechViewer.View {
+    padding: 2px;
+}
+.SpeechViewer.View .current_speech_text {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    background-color: rgba(0,0,0,0.5);
+    color: white;
+    text-shadow: 0 0 1px white;
+}
+
+.SpeechViewer.View .speech_fragment {
+    margin: 0px;
+    padding: 0px;
+}
+.SpeechViewer.View .speech_fragment.selected {
+    background-color: yellow;
+}

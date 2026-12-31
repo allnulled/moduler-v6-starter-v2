@@ -15,6 +15,7 @@ class Dialogs {
     $moduler.assert(this.port instanceof Std.externals.Vue2, "Required property «port» to be instance of Vue2 on «Dialogs.open»");
     return this.port.open(...args);
   }
+  static openSubdialog = this.open;
   static answer(...args) {
     $compiler.inject.template("@/src/Std/snippets/methodLog.js", {name:"Std.classes.Dialogs.answer"});
     $moduler.assert(this.port instanceof Std.externals.Vue2, "Required property «port» to be instance of Vue2 on «Dialogs.answer»");

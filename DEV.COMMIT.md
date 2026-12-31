@@ -1,1 +1,1 @@
-text to speech para .txt y .md
+text to speech se visualiza
